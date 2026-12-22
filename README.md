@@ -17,6 +17,7 @@ Instead of hand-maintaining `pom.xml`, `cdk.json`, and GitHub workflows, you dec
 | `JavaSpringBootProject` | Spring Boot on Maven, single- or multi-module, **no Docker** | - | `build`, `upgrade` (nightly report), `codeindex` |
 | `JavaServiceProject` | Spring Boot service deployed as a container | Docker Hub | `build`, `upgrade` (nightly report), `codeindex`, `publish-docker`, `deploy-cdk` |
 | `GitHubActionProject` | Reusable GitHub Action or Workflow | GitHub Releases | `build`, `test-dogfood`, `sonar`, `release` |
+| `ContainerImageProject` | Container images built from Containerfiles, with no application code | GHCR (signed, with provenance) | `image` (PR checks), `release`, `rebuild` (weekly), `reject-release` |
 
 The Java types are layered, so pick the lowest layer that does what you need:
 
@@ -29,7 +30,7 @@ JavaMavenProject            java_maven         Maven only; single- or multi-modu
     └── JavaServiceProject  java_service       + Docker publish, Flyway, CDK deploy hook (single-module)
 ```
 
-Any of them except `JavaLibraryProject` can also ship signed RPMs on GitHub Releases (see [Packaging deployables](#packaging-deployables)).
+Any of them except `JavaLibraryProject` can also ship signed RPMs on GitHub Releases, and signed container images on GHCR (see [Packaging deployables](#packaging-deployables)).
 
 Every Java type targets a configurable Java line (`javaVersion`: `17`, `21` or `25`; see [Java version support](#java-version-support)), and every one except `JavaServiceProject` can be a multi-module Maven reactor (see [JavaMavenProject](#javamavenproject)). Every Java type also generates the code index (`codeindex.yml`).
 
@@ -645,6 +646,40 @@ You get:
 
 Needs no secret for core projen's own automation - the action types emit no dependency-upgrade PR or self-mutation push, and the drift check's PR comment runs on the default `GITHUB_TOKEN` - and `SONAR_TOKEN` only when Sonar is enabled (see [SonarCloud (opt-in)](#sonarcloud-opt-in)). Onboard a brand-new action repo by running the `projen new` command above first (see [Getting started](#getting-started)), then replace the generated `.projenrc.ts` with the one above and run `npx projen`, then hand-write `action.yml`/`auto-commit.sh`/`test/fixtures/`. If you wrote the `.projenrc.ts` before running `projen new`, see [Starting from an existing `.projenrc.ts`](#starting-from-an-existing-projenrcts).
 
+### ContainerImageProject
+
+A repo of container images and nothing else, for example the base image that CI jobs run in. Each image is a `GhcrImagePublish` (see [Container images](#container-images)), and every image in the repo shares one version.
+
+Scaffold it with the `container_image` type:
+
+```bash
+npx projen new --from @xpertss/projen-types container_image --name job-images
+```
+
+```typescript
+// .projenrc.ts
+import { ContainerImageProject } from '@xpertss/projen-types';
+
+const project = new ContainerImageProject({
+  name: 'job-images',
+  images: [
+    { imageName: 'job-base', smokeTest: ['git --version', 'node --version'] },
+    { imageName: 'job-java', containerfile: 'java/Containerfile', context: 'java', smokeTest: ['java -version'] },
+  ],
+  rebuildSchedule: '0 6 * * 1',  // the default: Mondays 06:00 UTC
+});
+
+project.synth();
+```
+
+Without `images` the project has one image, named after the project. `projen new` writes a sample `Containerfile` on UBI 10 minimal, which you then own.
+
+- **`release.yml`**, manual, `main` only, in the `release` environment. It computes the version from the commits like `DeployableRelease`, then builds, scans, pushes, signs and attests each image, and creates the tag and the GitHub Release. A release is a **full release by default** here (`prerelease` input).
+- **`rebuild.yml`**, weekly and manual. It checks out the latest release tag, not `main`, rebuilds each image from it with `--pull` to pick up base-image fixes, and pushes it as `<version>-<yyyymmdd>`. The `<version>` tag never moves. A rebuild pushes even when the scan finds a fixable critical, because the old image has that critical too. A separate `scan` job then scans the pushed image and fails, so the problem is reported. Before the first release, the rebuild does nothing.
+- **`image.yml`** and **`reject-release.yml`**, as for any `GhcrImagePublish` and `DeployableRelease`.
+
+Needs no secret. Set up the `release` environment with required reviewers and a deployment-branch rule of `main` only.
+
 ## Java version support
 
 `javaVersion` picks the Java line a Java project targets. It defaults to `21`; the supported lines are `17`, `21` and `25`, and any other value fails the synth with that list. **Nothing in the generated build is hard-coded to one Java line.** Everything that depends on it comes from one table in this package, grouped by line:
@@ -763,6 +798,31 @@ What you get:
 With `indexRepo` set, the release, promotion, deletion and rejection each send that repo a `repository_dispatch` (`event_type` `package-release`, or `dispatchEventType`; payload `repo`, `tag`, `prerelease`, `action`). The token comes from a GitHub App installed only on the index repo with **Contents: write**. A failed dispatch warns and does not fail the run, because the Release is already published; rebuild the index by hand.
 
 Set up the `release` environment in each repo that releases: required reviewers, a deployment-branch rule of `main` only, and the signing secrets `RPM_GPG_PRIVATE_KEY` (ASCII-armored) and `RPM_GPG_PASSPHRASE`. Keep them as environment secrets, not organization secrets, so only an approved release job can read them.
+
+### Container images
+
+**`GhcrImagePublish`** adds one container image to a project, built from a Containerfile and pushed to `ghcr.io/<owner>/<imageName>`. With a `DeployableRelease`, the release builds the image after the RPMs, pushes it before it creates the Release, and lists each image and its digest in the Release notes. A project can have images and no RPMs.
+
+```typescript
+// .projenrc.ts, continuing the example above
+import { GhcrImagePublish } from '@xpertss/projen-types';
+
+new GhcrImagePublish(project, {
+  imageName: 'acme-server',
+  containerfile: 'packaging/Containerfile', // default Containerfile
+  context: '.',                             // default .
+  platforms: ['linux/amd64'],               // the default; exactly one, linux/amd64 or linux/arm64
+  smokeTest: ['java -version'],             // each run in the built image with /bin/sh -c
+  buildArgs: { JAVA_RELEASE: '21' },        // VERSION is always passed, set to the release version
+});
+```
+
+- **Tasks.** `npx projen image` builds what the image packages (`mvn package` on a Maven project), builds each image and runs its smoke tests. `image:build`, `image:smoke` and `image:scan` take `--image <name>`. The build uses Buildah, else Podman, else Docker (`IMAGE_BUILDER` picks one), and saves the image in `dist/images/` (an OCI layout directory; a `docker save` tar with Docker). Publishing needs Buildah or Podman.
+- **`image.yml`** on pull requests: one job per image that builds, smoke-tests and scans it with Trivy (pinned). It uploads the scan to code scanning and fails on nothing the scan finds. It pushes nothing.
+- **In the release**, a version whose image tag already exists is refused before anything is built. Each image is built with `--pull`, smoke-tested and scanned, and a **fixable critical** vulnerability fails the release. The image is then pushed by digest first, and its version tag is added only once an anonymous pull of that digest works. Last, it is signed with cosign (keyless, from the job's OIDC identity) and given a build-provenance attestation. The tags are `<version>` and `sha-<commit>`. No `latest` tag is pushed: deploy a version, or a digest. `dry_run` builds, smoke-tests and scans, and pushes nothing.
+- **Vulnerability exceptions** go in `.trivyignore.yaml` at the repo root (Trivy's YAML ignore file). Give each one a `statement` and an `expired_at` date, so that it lapses instead of living forever.
+
+A new GHCR package is **private**. The first release pushes the digest and then fails with "make the package public": change the package's visibility in GitHub, then run the release again. Nothing is tagged until then.
 
 ## Common options
 
@@ -920,6 +980,7 @@ Requires the `SONAR_TOKEN` secret (rename it with `sonarTokenSecret`).
 | `DOCKER_USERNAME` / `DOCKER_PASSWORD` | `JavaServiceProject` | Docker image push |
 | `MAVEN_GPG_PRIVATE_KEY`, `MAVEN_GPG_PASSPHRASE`, `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD` | `JavaLibraryProject` | Intended to be **organization** secrets, shared by every library repo; the workflow reads the names and does not care whether they are repo- or org-level. Passed only to the publish step. The key must be the primary signing key, published to a keyserver; the user is the Central user token. |
 | `RPM_GPG_PRIVATE_KEY`, `RPM_GPG_PASSPHRASE` | `DeployableRelease` | **Environment** secrets of the `release` environment (required reviewers, `main` only), so only an approved release job can read them. The key is ASCII-armored. |
+| none | `GhcrImagePublish`, `ContainerImageProject` | The push uses the job's `GITHUB_TOKEN` (`packages: write`); cosign signing and the provenance attestation use the job's OIDC token (`id-token: write`, `attestations: write`) |
 | `RELEASE_DISPATCH_APP_ID`, `RELEASE_DISPATCH_APP_PRIVATE_KEY` | `DeployableRelease` with `indexRepo` | A GitHub App installed only on the index repo, with only **Contents: write**; the job mints a token for that repo per run |
 
 ## Customizing `.gitignore`

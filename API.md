@@ -5886,6 +5886,870 @@ public readonly project: Project;
 ---
 
 
+### ContainerImageProject <a name="ContainerImageProject" id="@xpertss/projen-types.ContainerImageProject"></a>
+
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
+A repo whose product is container images, published to GHCR.
+
+Each image is a `GhcrImagePublish`: `image.yml` builds, smoke-tests and
+  scans it on pull requests.
+- `release.yml` (manual, `main` only, the `release` environment) computes
+  the version from the commits like every other release here, refuses a
+  version that is tagged or whose image tag exists, builds, smoke-tests and
+  scans each image (a fixable critical fails it), pushes, signs and attests
+  it, and creates the `vX.Y.Z` tag and GitHub Release with each image's
+  digest in the notes. It is a full release by default.
+- `rebuild.yml` (weekly by default, or by hand) rebuilds the **latest
+  release** with the base image's updates and pushes it as
+  `<version>-<yyyymmdd>`. The `<version>` tag never moves. It pushes even
+  when the scan finds a fixable critical (the rebuild has no more than the
+  image already published); a separate `scan` job then fails, so the run
+  goes red.
+
+No registry secret: `GITHUB_TOKEN` pushes, and cosign signs keyless with
+the workflow's OIDC identity. A new GHCR package starts private, and the
+first release fails before tagging until its owner makes it public.
+
+#### Initializers <a name="Initializers" id="@xpertss/projen-types.ContainerImageProject.Initializer"></a>
+
+```typescript
+import { ContainerImageProject } from '@xpertss/projen-types'
+
+new ContainerImageProject(options: ContainerImageProjectOptions)
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.Initializer.parameter.options">options</a></code> | <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions">ContainerImageProjectOptions</a></code> | *No description.* |
+
+---
+
+##### `options`<sup>Required</sup> <a name="options" id="@xpertss/projen-types.ContainerImageProject.Initializer.parameter.options"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.ContainerImageProjectOptions">ContainerImageProjectOptions</a>
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.toString">toString</a></code> | Returns a string representation of this construct. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.with">with</a></code> | Applies one or more mixins to this construct. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.addExcludeFromCleanup">addExcludeFromCleanup</a></code> | Exclude the matching files from pre-synth cleanup. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.addGitIgnore">addGitIgnore</a></code> | Adds a .gitignore pattern. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.addPackageIgnore">addPackageIgnore</a></code> | Exclude these files from the bundled package. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.addTask">addTask</a></code> | Adds a new task to this project. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.annotateGenerated">annotateGenerated</a></code> | Marks the provided file(s) as being generated. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.postSynthesize">postSynthesize</a></code> | Called after all components are synthesized. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.preSynthesize">preSynthesize</a></code> | Called before all components are synthesized. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.removeTask">removeTask</a></code> | Removes a task from a project. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.runTaskCommand">runTaskCommand</a></code> | Returns the shell command to execute in order to run a task. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.synth">synth</a></code> | Synthesize all project files into `outdir`. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.tryFindFile">tryFindFile</a></code> | Finds a file at the specified relative path within this project and all its subprojects. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.tryFindObjectFile">tryFindObjectFile</a></code> | Finds an object file (like JsonFile, YamlFile, etc.) by name. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.tryRemoveFile">tryRemoveFile</a></code> | Finds a file at the specified relative path within this project and removes it. |
+
+---
+
+##### `toString` <a name="toString" id="@xpertss/projen-types.ContainerImageProject.toString"></a>
+
+```typescript
+public toString(): string
+```
+
+Returns a string representation of this construct.
+
+##### `with` <a name="with" id="@xpertss/projen-types.ContainerImageProject.with"></a>
+
+```typescript
+public with(mixins: ...IMixin[]): IConstruct
+```
+
+Applies one or more mixins to this construct.
+
+Mixins are applied in order. The list of constructs is captured at the
+start of the call, so constructs added by a mixin will not be visited.
+Use multiple `with()` calls if subsequent mixins should apply to added
+constructs.
+
+###### `mixins`<sup>Required</sup> <a name="mixins" id="@xpertss/projen-types.ContainerImageProject.with.parameter.mixins"></a>
+
+- *Type:* ...constructs.IMixin[]
+
+The mixins to apply.
+
+---
+
+##### `addExcludeFromCleanup` <a name="addExcludeFromCleanup" id="@xpertss/projen-types.ContainerImageProject.addExcludeFromCleanup"></a>
+
+```typescript
+public addExcludeFromCleanup(globs: ...string[]): void
+```
+
+Exclude the matching files from pre-synth cleanup.
+
+Can be used when, for example, some
+source files include the projen marker and we don't want them to be erased during synth.
+
+###### `globs`<sup>Required</sup> <a name="globs" id="@xpertss/projen-types.ContainerImageProject.addExcludeFromCleanup.parameter.globs"></a>
+
+- *Type:* ...string[]
+
+The glob patterns to match.
+
+---
+
+##### `addGitIgnore` <a name="addGitIgnore" id="@xpertss/projen-types.ContainerImageProject.addGitIgnore"></a>
+
+```typescript
+public addGitIgnore(pattern: string): void
+```
+
+Adds a .gitignore pattern.
+
+###### `pattern`<sup>Required</sup> <a name="pattern" id="@xpertss/projen-types.ContainerImageProject.addGitIgnore.parameter.pattern"></a>
+
+- *Type:* string
+
+The glob pattern to ignore.
+
+---
+
+##### `addPackageIgnore` <a name="addPackageIgnore" id="@xpertss/projen-types.ContainerImageProject.addPackageIgnore"></a>
+
+```typescript
+public addPackageIgnore(_pattern: string): void
+```
+
+Exclude these files from the bundled package.
+
+Implemented by project types based on the
+packaging mechanism. For example, `NodeProject` delegates this to `.npmignore`.
+
+###### `_pattern`<sup>Required</sup> <a name="_pattern" id="@xpertss/projen-types.ContainerImageProject.addPackageIgnore.parameter._pattern"></a>
+
+- *Type:* string
+
+The glob pattern to exclude.
+
+---
+
+##### `addTask` <a name="addTask" id="@xpertss/projen-types.ContainerImageProject.addTask"></a>
+
+```typescript
+public addTask(name: string, props?: TaskOptions): Task
+```
+
+Adds a new task to this project.
+
+This will fail if the project already has
+a task with this name.
+
+###### `name`<sup>Required</sup> <a name="name" id="@xpertss/projen-types.ContainerImageProject.addTask.parameter.name"></a>
+
+- *Type:* string
+
+The task name to add.
+
+---
+
+###### `props`<sup>Optional</sup> <a name="props" id="@xpertss/projen-types.ContainerImageProject.addTask.parameter.props"></a>
+
+- *Type:* projen.TaskOptions
+
+Task properties.
+
+---
+
+##### `annotateGenerated` <a name="annotateGenerated" id="@xpertss/projen-types.ContainerImageProject.annotateGenerated"></a>
+
+```typescript
+public annotateGenerated(glob: string): void
+```
+
+Marks the provided file(s) as being generated.
+
+This is achieved using the
+github-linguist attributes. Generated files do not count against the
+repository statistics and language breakdown.
+
+> [https://github.com/github/linguist/blob/master/docs/overrides.md](https://github.com/github/linguist/blob/master/docs/overrides.md)
+
+###### `glob`<sup>Required</sup> <a name="glob" id="@xpertss/projen-types.ContainerImageProject.annotateGenerated.parameter.glob"></a>
+
+- *Type:* string
+
+the glob pattern to match (could be a file path).
+
+---
+
+##### `postSynthesize` <a name="postSynthesize" id="@xpertss/projen-types.ContainerImageProject.postSynthesize"></a>
+
+```typescript
+public postSynthesize(): void
+```
+
+Called after all components are synthesized.
+
+Order is *not* guaranteed.
+
+##### `preSynthesize` <a name="preSynthesize" id="@xpertss/projen-types.ContainerImageProject.preSynthesize"></a>
+
+```typescript
+public preSynthesize(): void
+```
+
+Called before all components are synthesized.
+
+##### `removeTask` <a name="removeTask" id="@xpertss/projen-types.ContainerImageProject.removeTask"></a>
+
+```typescript
+public removeTask(name: string): Task
+```
+
+Removes a task from a project.
+
+###### `name`<sup>Required</sup> <a name="name" id="@xpertss/projen-types.ContainerImageProject.removeTask.parameter.name"></a>
+
+- *Type:* string
+
+The name of the task to remove.
+
+---
+
+##### `runTaskCommand` <a name="runTaskCommand" id="@xpertss/projen-types.ContainerImageProject.runTaskCommand"></a>
+
+```typescript
+public runTaskCommand(task: Task): string
+```
+
+Returns the shell command to execute in order to run a task.
+
+By default, this is `npx projen@<version> <task>`
+
+###### `task`<sup>Required</sup> <a name="task" id="@xpertss/projen-types.ContainerImageProject.runTaskCommand.parameter.task"></a>
+
+- *Type:* projen.Task
+
+The task for which the command is required.
+
+---
+
+##### `synth` <a name="synth" id="@xpertss/projen-types.ContainerImageProject.synth"></a>
+
+```typescript
+public synth(): void
+```
+
+Synthesize all project files into `outdir`.
+
+1. Call "this.preSynthesize()"
+2. Delete all generated files
+3. Synthesize all subprojects
+4. Synthesize all components of this project
+5. Call "projectCreation()" for all components, only if the project is being created for the first time
+6. Call "postSynthesize()" for all components of this project
+7. Call "this.postSynthesize()"
+8. Call "postProjectCreation()" for all components, only if the project is being created for the first time
+
+##### `tryFindFile` <a name="tryFindFile" id="@xpertss/projen-types.ContainerImageProject.tryFindFile"></a>
+
+```typescript
+public tryFindFile(filePath: string): FileBase
+```
+
+Finds a file at the specified relative path within this project and all its subprojects.
+
+###### `filePath`<sup>Required</sup> <a name="filePath" id="@xpertss/projen-types.ContainerImageProject.tryFindFile.parameter.filePath"></a>
+
+- *Type:* string
+
+The file path.
+
+If this path is relative, it will be resolved
+from the root of _this_ project.
+
+---
+
+##### `tryFindObjectFile` <a name="tryFindObjectFile" id="@xpertss/projen-types.ContainerImageProject.tryFindObjectFile"></a>
+
+```typescript
+public tryFindObjectFile(filePath: string): ObjectFile
+```
+
+Finds an object file (like JsonFile, YamlFile, etc.) by name.
+
+###### `filePath`<sup>Required</sup> <a name="filePath" id="@xpertss/projen-types.ContainerImageProject.tryFindObjectFile.parameter.filePath"></a>
+
+- *Type:* string
+
+The file path.
+
+---
+
+##### `tryRemoveFile` <a name="tryRemoveFile" id="@xpertss/projen-types.ContainerImageProject.tryRemoveFile"></a>
+
+```typescript
+public tryRemoveFile(filePath: string): FileBase
+```
+
+Finds a file at the specified relative path within this project and removes it.
+
+###### `filePath`<sup>Required</sup> <a name="filePath" id="@xpertss/projen-types.ContainerImageProject.tryRemoveFile.parameter.filePath"></a>
+
+- *Type:* string
+
+The file path.
+
+If this path is relative, it will be
+resolved from the root of _this_ project.
+
+---
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.isProject">isProject</a></code> | Test whether the given construct is a project. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.of">of</a></code> | Find the closest ancestor project for given construct. |
+
+---
+
+##### `isConstruct` <a name="isConstruct" id="@xpertss/projen-types.ContainerImageProject.isConstruct"></a>
+
+```typescript
+import { ContainerImageProject } from '@xpertss/projen-types'
+
+ContainerImageProject.isConstruct(x: any)
+```
+
+Checks if `x` is a construct.
+
+Use this method instead of `instanceof` to properly detect `Construct`
+instances, even when the construct library is symlinked.
+
+Explanation: in JavaScript, multiple copies of the `constructs` library on
+disk are seen as independent, completely different libraries. As a
+consequence, the class `Construct` in each copy of the `constructs` library
+is seen as a different class, and an instance of one class will not test as
+`instanceof` the other class. `npm install` will not create installations
+like this, but users may manually symlink construct libraries together or
+use a monorepo tool: in those cases, multiple copies of the `constructs`
+library can be accidentally installed, and `instanceof` will behave
+unpredictably. It is safest to avoid using `instanceof`, and using
+this type-testing method instead.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.ContainerImageProject.isConstruct.parameter.x"></a>
+
+- *Type:* any
+
+Any object.
+
+---
+
+##### `isProject` <a name="isProject" id="@xpertss/projen-types.ContainerImageProject.isProject"></a>
+
+```typescript
+import { ContainerImageProject } from '@xpertss/projen-types'
+
+ContainerImageProject.isProject(x: any)
+```
+
+Test whether the given construct is a project.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.ContainerImageProject.isProject.parameter.x"></a>
+
+- *Type:* any
+
+---
+
+##### `of` <a name="of" id="@xpertss/projen-types.ContainerImageProject.of"></a>
+
+```typescript
+import { ContainerImageProject } from '@xpertss/projen-types'
+
+ContainerImageProject.of(construct: IConstruct)
+```
+
+Find the closest ancestor project for given construct.
+
+When given a project, this it the project itself.
+
+###### `construct`<sup>Required</sup> <a name="construct" id="@xpertss/projen-types.ContainerImageProject.of.parameter.construct"></a>
+
+- *Type:* constructs.IConstruct
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.buildTask">buildTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.commitGenerated">commitGenerated</a></code> | <code>boolean</code> | Whether to commit the managed files by default. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.compileTask">compileTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.components">components</a></code> | <code>projen.Component[]</code> | Returns all the components within this project. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.deps">deps</a></code> | <code>projen.Dependencies</code> | Project dependencies. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.ejected">ejected</a></code> | <code>boolean</code> | Whether or not the project is being ejected. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.files">files</a></code> | <code>projen.FileBase[]</code> | All files in this project. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.gitattributes">gitattributes</a></code> | <code>projen.GitAttributesFile</code> | The .gitattributes file for this repository. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.gitignore">gitignore</a></code> | <code>projen.IgnoreFile</code> | .gitignore. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.logger">logger</a></code> | <code>projen.Logger</code> | Logging utilities. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.name">name</a></code> | <code>string</code> | Project name. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.outdir">outdir</a></code> | <code>string</code> | Absolute output directory of this project. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.packageTask">packageTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.postCompileTask">postCompileTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.preCompileTask">preCompileTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.projectBuild">projectBuild</a></code> | <code>projen.ProjectBuild</code> | Manages the build process of the project. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.projenCommand">projenCommand</a></code> | <code>string</code> | The command to use in order to run the projen CLI. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.root">root</a></code> | <code>projen.Project</code> | The root project. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.subprojects">subprojects</a></code> | <code>projen.Project[]</code> | Returns all the subprojects within this project. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.tasks">tasks</a></code> | <code>projen.Tasks</code> | Project tasks. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.testTask">testTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.defaultTask">defaultTask</a></code> | <code>projen.Task</code> | This is the "default" task, the one that executes "projen". |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.initProject">initProject</a></code> | <code>projen.InitProject</code> | The options used when this project is bootstrapped via `projen new`. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.parent">parent</a></code> | <code>projen.Project</code> | A parent project. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.autoApprove">autoApprove</a></code> | <code>projen.github.AutoApprove</code> | Auto approve set up for this project. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.devContainer">devContainer</a></code> | <code>projen.vscode.DevContainer</code> | Access for .devcontainer.json (used for GitHub Codespaces). |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.github">github</a></code> | <code>projen.github.GitHub</code> | Access all github components. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.gitpod">gitpod</a></code> | <code>projen.Gitpod</code> | Access for Gitpod. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.vscode">vscode</a></code> | <code>projen.vscode.VsCode</code> | Access all VSCode components. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.images">images</a></code> | <code><a href="#@xpertss/projen-types.GhcrImagePublish">GhcrImagePublish</a>[]</code> | The images, in order. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.rebuildWorkflow">rebuildWorkflow</a></code> | <code>projen.github.GithubWorkflow</code> | `rebuild.yml`. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.release">release</a></code> | <code><a href="#@xpertss/projen-types.DeployableRelease">DeployableRelease</a></code> | The release (`release.yml`, `reject-release.yml`). |
+
+---
+
+##### `node`<sup>Required</sup> <a name="node" id="@xpertss/projen-types.ContainerImageProject.property.node"></a>
+
+```typescript
+public readonly node: Node;
+```
+
+- *Type:* constructs.Node
+
+The tree node.
+
+---
+
+##### `buildTask`<sup>Required</sup> <a name="buildTask" id="@xpertss/projen-types.ContainerImageProject.property.buildTask"></a>
+
+```typescript
+public readonly buildTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `commitGenerated`<sup>Required</sup> <a name="commitGenerated" id="@xpertss/projen-types.ContainerImageProject.property.commitGenerated"></a>
+
+```typescript
+public readonly commitGenerated: boolean;
+```
+
+- *Type:* boolean
+
+Whether to commit the managed files by default.
+
+---
+
+##### `compileTask`<sup>Required</sup> <a name="compileTask" id="@xpertss/projen-types.ContainerImageProject.property.compileTask"></a>
+
+```typescript
+public readonly compileTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `components`<sup>Required</sup> <a name="components" id="@xpertss/projen-types.ContainerImageProject.property.components"></a>
+
+```typescript
+public readonly components: Component[];
+```
+
+- *Type:* projen.Component[]
+
+Returns all the components within this project.
+
+---
+
+##### `deps`<sup>Required</sup> <a name="deps" id="@xpertss/projen-types.ContainerImageProject.property.deps"></a>
+
+```typescript
+public readonly deps: Dependencies;
+```
+
+- *Type:* projen.Dependencies
+
+Project dependencies.
+
+---
+
+##### `ejected`<sup>Required</sup> <a name="ejected" id="@xpertss/projen-types.ContainerImageProject.property.ejected"></a>
+
+```typescript
+public readonly ejected: boolean;
+```
+
+- *Type:* boolean
+
+Whether or not the project is being ejected.
+
+---
+
+##### `files`<sup>Required</sup> <a name="files" id="@xpertss/projen-types.ContainerImageProject.property.files"></a>
+
+```typescript
+public readonly files: FileBase[];
+```
+
+- *Type:* projen.FileBase[]
+
+All files in this project.
+
+---
+
+##### `gitattributes`<sup>Required</sup> <a name="gitattributes" id="@xpertss/projen-types.ContainerImageProject.property.gitattributes"></a>
+
+```typescript
+public readonly gitattributes: GitAttributesFile;
+```
+
+- *Type:* projen.GitAttributesFile
+
+The .gitattributes file for this repository.
+
+---
+
+##### `gitignore`<sup>Required</sup> <a name="gitignore" id="@xpertss/projen-types.ContainerImageProject.property.gitignore"></a>
+
+```typescript
+public readonly gitignore: IgnoreFile;
+```
+
+- *Type:* projen.IgnoreFile
+
+.gitignore.
+
+---
+
+##### `logger`<sup>Required</sup> <a name="logger" id="@xpertss/projen-types.ContainerImageProject.property.logger"></a>
+
+```typescript
+public readonly logger: Logger;
+```
+
+- *Type:* projen.Logger
+
+Logging utilities.
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="@xpertss/projen-types.ContainerImageProject.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+Project name.
+
+---
+
+##### `outdir`<sup>Required</sup> <a name="outdir" id="@xpertss/projen-types.ContainerImageProject.property.outdir"></a>
+
+```typescript
+public readonly outdir: string;
+```
+
+- *Type:* string
+
+Absolute output directory of this project.
+
+---
+
+##### `packageTask`<sup>Required</sup> <a name="packageTask" id="@xpertss/projen-types.ContainerImageProject.property.packageTask"></a>
+
+```typescript
+public readonly packageTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `postCompileTask`<sup>Required</sup> <a name="postCompileTask" id="@xpertss/projen-types.ContainerImageProject.property.postCompileTask"></a>
+
+```typescript
+public readonly postCompileTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `preCompileTask`<sup>Required</sup> <a name="preCompileTask" id="@xpertss/projen-types.ContainerImageProject.property.preCompileTask"></a>
+
+```typescript
+public readonly preCompileTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `projectBuild`<sup>Required</sup> <a name="projectBuild" id="@xpertss/projen-types.ContainerImageProject.property.projectBuild"></a>
+
+```typescript
+public readonly projectBuild: ProjectBuild;
+```
+
+- *Type:* projen.ProjectBuild
+
+Manages the build process of the project.
+
+---
+
+##### `projenCommand`<sup>Required</sup> <a name="projenCommand" id="@xpertss/projen-types.ContainerImageProject.property.projenCommand"></a>
+
+```typescript
+public readonly projenCommand: string;
+```
+
+- *Type:* string
+
+The command to use in order to run the projen CLI.
+
+---
+
+##### `root`<sup>Required</sup> <a name="root" id="@xpertss/projen-types.ContainerImageProject.property.root"></a>
+
+```typescript
+public readonly root: Project;
+```
+
+- *Type:* projen.Project
+
+The root project.
+
+---
+
+##### `subprojects`<sup>Required</sup> <a name="subprojects" id="@xpertss/projen-types.ContainerImageProject.property.subprojects"></a>
+
+```typescript
+public readonly subprojects: Project[];
+```
+
+- *Type:* projen.Project[]
+
+Returns all the subprojects within this project.
+
+---
+
+##### `tasks`<sup>Required</sup> <a name="tasks" id="@xpertss/projen-types.ContainerImageProject.property.tasks"></a>
+
+```typescript
+public readonly tasks: Tasks;
+```
+
+- *Type:* projen.Tasks
+
+Project tasks.
+
+---
+
+##### `testTask`<sup>Required</sup> <a name="testTask" id="@xpertss/projen-types.ContainerImageProject.property.testTask"></a>
+
+```typescript
+public readonly testTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `defaultTask`<sup>Optional</sup> <a name="defaultTask" id="@xpertss/projen-types.ContainerImageProject.property.defaultTask"></a>
+
+```typescript
+public readonly defaultTask: Task;
+```
+
+- *Type:* projen.Task
+
+This is the "default" task, the one that executes "projen".
+
+Undefined if
+the project is being ejected.
+
+---
+
+##### ~~`initProject`~~<sup>Optional</sup> <a name="initProject" id="@xpertss/projen-types.ContainerImageProject.property.initProject"></a>
+
+- *Deprecated:* use the `initProject` argument passed to `Component.projectCreation()` instead.
+
+```typescript
+public readonly initProject: InitProject;
+```
+
+- *Type:* projen.InitProject
+
+The options used when this project is bootstrapped via `projen new`.
+
+It
+includes the original set of options passed to the CLI and also the JSII
+FQN of the project type.
+
+---
+
+##### `parent`<sup>Optional</sup> <a name="parent" id="@xpertss/projen-types.ContainerImageProject.property.parent"></a>
+
+```typescript
+public readonly parent: Project;
+```
+
+- *Type:* projen.Project
+
+A parent project.
+
+If undefined, this is the root project.
+
+---
+
+##### `autoApprove`<sup>Optional</sup> <a name="autoApprove" id="@xpertss/projen-types.ContainerImageProject.property.autoApprove"></a>
+
+```typescript
+public readonly autoApprove: AutoApprove;
+```
+
+- *Type:* projen.github.AutoApprove
+
+Auto approve set up for this project.
+
+---
+
+##### `devContainer`<sup>Optional</sup> <a name="devContainer" id="@xpertss/projen-types.ContainerImageProject.property.devContainer"></a>
+
+```typescript
+public readonly devContainer: DevContainer;
+```
+
+- *Type:* projen.vscode.DevContainer
+
+Access for .devcontainer.json (used for GitHub Codespaces).
+
+This will be `undefined` if devContainer boolean is false
+
+---
+
+##### `github`<sup>Optional</sup> <a name="github" id="@xpertss/projen-types.ContainerImageProject.property.github"></a>
+
+```typescript
+public readonly github: GitHub;
+```
+
+- *Type:* projen.github.GitHub
+
+Access all github components.
+
+This will be `undefined` for subprojects.
+
+---
+
+##### `gitpod`<sup>Optional</sup> <a name="gitpod" id="@xpertss/projen-types.ContainerImageProject.property.gitpod"></a>
+
+```typescript
+public readonly gitpod: Gitpod;
+```
+
+- *Type:* projen.Gitpod
+
+Access for Gitpod.
+
+This will be `undefined` if gitpod boolean is false
+
+---
+
+##### `vscode`<sup>Optional</sup> <a name="vscode" id="@xpertss/projen-types.ContainerImageProject.property.vscode"></a>
+
+```typescript
+public readonly vscode: VsCode;
+```
+
+- *Type:* projen.vscode.VsCode
+
+Access all VSCode components.
+
+This will be `undefined` for subprojects.
+
+---
+
+##### `images`<sup>Required</sup> <a name="images" id="@xpertss/projen-types.ContainerImageProject.property.images"></a>
+
+```typescript
+public readonly images: GhcrImagePublish[];
+```
+
+- *Type:* <a href="#@xpertss/projen-types.GhcrImagePublish">GhcrImagePublish</a>[]
+
+The images, in order.
+
+---
+
+##### `rebuildWorkflow`<sup>Required</sup> <a name="rebuildWorkflow" id="@xpertss/projen-types.ContainerImageProject.property.rebuildWorkflow"></a>
+
+```typescript
+public readonly rebuildWorkflow: GithubWorkflow;
+```
+
+- *Type:* projen.github.GithubWorkflow
+
+`rebuild.yml`.
+
+---
+
+##### `release`<sup>Required</sup> <a name="release" id="@xpertss/projen-types.ContainerImageProject.property.release"></a>
+
+```typescript
+public readonly release: DeployableRelease;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.DeployableRelease">DeployableRelease</a>
+
+The release (`release.yml`, `reject-release.yml`).
+
+---
+
+#### Constants <a name="Constants" id="Constants"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.ContainerImageProject.property.DEFAULT_TASK">DEFAULT_TASK</a></code> | <code>string</code> | The name of the default task (the task executed when `projen` is run without arguments). |
+
+---
+
+##### `DEFAULT_TASK`<sup>Required</sup> <a name="DEFAULT_TASK" id="@xpertss/projen-types.ContainerImageProject.property.DEFAULT_TASK"></a>
+
+```typescript
+public readonly DEFAULT_TASK: string;
+```
+
+- *Type:* string
+
+The name of the default task (the task executed when `projen` is run without arguments).
+
+Normally
+this task should synthesize the project files.
+
+---
+
 ### DatabaseComponent <a name="DatabaseComponent" id="@xpertss/projen-types.DatabaseComponent"></a>
 
 - *Implements:* constructs.IConstruct, constructs.IDependable
@@ -6128,7 +6992,13 @@ public readonly project: Project;
 
 The release of a deployable (F049): a manual `release.yml` that versions from the commits exactly as the Maven libraries do, builds, builds every `RpmPackage` for every dist, signs them, and creates the tag and the GitHub Release with the RPMs and `SHA256SUMS`, as a pre-release by default.
 
-A version is never reused: the run refuses one whose tag or published
+With a `GhcrImagePublish` it also builds, smoke-tests and scans each
+image, refuses a version whose image tag exists, and pushes, signs and
+attests the images **before** it creates the Release, whose notes then list
+each image's digest. A project with images and no RPMs releases its images
+only.
+
+- A version is never reused: the run refuses one whose tag or published
   Release exists.
 - `release-promoted.yml` tells the index repo when a pre-release is marked a
   full release, or a Release is deleted. It builds nothing.
@@ -7331,6 +8201,262 @@ public readonly project: Project;
 ```
 
 - *Type:* projen.Project
+
+---
+
+
+### GhcrImagePublish <a name="GhcrImagePublish" id="@xpertss/projen-types.GhcrImagePublish"></a>
+
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
+One container image, built with Buildah, smoke-tested with rootless Podman, scanned with Trivy, and published to `ghcr.io/<owner>/<imageName>` with `GITHUB_TOKEN`: no registry secret.
+
+The first `GhcrImagePublish` of a project adds, once for all of them, the
+tasks `image` (build what the images package, then build and smoke-test
+them), `image:build`, `image:smoke`, `image:scan`, and the PR workflow
+`image.yml` (build, smoke test and scan report; nothing is pushed).
+
+The push is part of a release: `DeployableRelease` (next to RPMs) or
+`ContainerImageProject`. It pushes the digest first, checks that an
+anonymous pull works (a new GHCR package is private until its owner makes
+it public), and only then adds the version tag, which is never overwritten.
+There is no `latest`. The digest is signed with cosign keyless and gets a
+build provenance attestation.
+
+#### Initializers <a name="Initializers" id="@xpertss/projen-types.GhcrImagePublish.Initializer"></a>
+
+```typescript
+import { GhcrImagePublish } from '@xpertss/projen-types'
+
+new GhcrImagePublish(project: GitHubProject, options: GhcrImagePublishOptions)
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublish.Initializer.parameter.project">project</a></code> | <code>projen.github.GitHubProject</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublish.Initializer.parameter.options">options</a></code> | <code><a href="#@xpertss/projen-types.GhcrImagePublishOptions">GhcrImagePublishOptions</a></code> | *No description.* |
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.GhcrImagePublish.Initializer.parameter.project"></a>
+
+- *Type:* projen.github.GitHubProject
+
+---
+
+##### `options`<sup>Required</sup> <a name="options" id="@xpertss/projen-types.GhcrImagePublish.Initializer.parameter.options"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.GhcrImagePublishOptions">GhcrImagePublishOptions</a>
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublish.toString">toString</a></code> | Returns a string representation of this construct. |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublish.with">with</a></code> | Applies one or more mixins to this construct. |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublish.postProjectCreation">postProjectCreation</a></code> | Called once, right after `postSynthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublish.postSynthesize">postSynthesize</a></code> | Called after synthesis. |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublish.preSynthesize">preSynthesize</a></code> | Called before synthesis. |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublish.projectCreation">projectCreation</a></code> | Called once, right after `synthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublish.synthesize">synthesize</a></code> | Synthesizes files to the project output directory. |
+
+---
+
+##### `toString` <a name="toString" id="@xpertss/projen-types.GhcrImagePublish.toString"></a>
+
+```typescript
+public toString(): string
+```
+
+Returns a string representation of this construct.
+
+##### `with` <a name="with" id="@xpertss/projen-types.GhcrImagePublish.with"></a>
+
+```typescript
+public with(mixins: ...IMixin[]): IConstruct
+```
+
+Applies one or more mixins to this construct.
+
+Mixins are applied in order. The list of constructs is captured at the
+start of the call, so constructs added by a mixin will not be visited.
+Use multiple `with()` calls if subsequent mixins should apply to added
+constructs.
+
+###### `mixins`<sup>Required</sup> <a name="mixins" id="@xpertss/projen-types.GhcrImagePublish.with.parameter.mixins"></a>
+
+- *Type:* ...constructs.IMixin[]
+
+The mixins to apply.
+
+---
+
+##### `postProjectCreation` <a name="postProjectCreation" id="@xpertss/projen-types.GhcrImagePublish.postProjectCreation"></a>
+
+```typescript
+public postProjectCreation(initProject: InitProject): void
+```
+
+Called once, right after `postSynthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+It is also skipped when post-synthesis steps are disabled, e.g. `--no-post` or `PROJEN_DISABLE_POST`.
+Use it for one-off setup that can be turned off by the user, like running a task to give the user immediate
+feedback on their new project. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.GhcrImagePublish.postProjectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `postSynthesize` <a name="postSynthesize" id="@xpertss/projen-types.GhcrImagePublish.postSynthesize"></a>
+
+```typescript
+public postSynthesize(): void
+```
+
+Called after synthesis.
+
+Order is *not* guaranteed.
+
+##### `preSynthesize` <a name="preSynthesize" id="@xpertss/projen-types.GhcrImagePublish.preSynthesize"></a>
+
+```typescript
+public preSynthesize(): void
+```
+
+Called before synthesis.
+
+##### `projectCreation` <a name="projectCreation" id="@xpertss/projen-types.GhcrImagePublish.projectCreation"></a>
+
+```typescript
+public projectCreation(initProject: InitProject): void
+```
+
+Called once, right after `synthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+Use it for deterministic, one-off file generation. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.GhcrImagePublish.projectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `synthesize` <a name="synthesize" id="@xpertss/projen-types.GhcrImagePublish.synthesize"></a>
+
+```typescript
+public synthesize(): void
+```
+
+Synthesizes files to the project output directory.
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublish.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublish.isComponent">isComponent</a></code> | Test whether the given construct is a component. |
+
+---
+
+##### `isConstruct` <a name="isConstruct" id="@xpertss/projen-types.GhcrImagePublish.isConstruct"></a>
+
+```typescript
+import { GhcrImagePublish } from '@xpertss/projen-types'
+
+GhcrImagePublish.isConstruct(x: any)
+```
+
+Checks if `x` is a construct.
+
+Use this method instead of `instanceof` to properly detect `Construct`
+instances, even when the construct library is symlinked.
+
+Explanation: in JavaScript, multiple copies of the `constructs` library on
+disk are seen as independent, completely different libraries. As a
+consequence, the class `Construct` in each copy of the `constructs` library
+is seen as a different class, and an instance of one class will not test as
+`instanceof` the other class. `npm install` will not create installations
+like this, but users may manually symlink construct libraries together or
+use a monorepo tool: in those cases, multiple copies of the `constructs`
+library can be accidentally installed, and `instanceof` will behave
+unpredictably. It is safest to avoid using `instanceof`, and using
+this type-testing method instead.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.GhcrImagePublish.isConstruct.parameter.x"></a>
+
+- *Type:* any
+
+Any object.
+
+---
+
+##### `isComponent` <a name="isComponent" id="@xpertss/projen-types.GhcrImagePublish.isComponent"></a>
+
+```typescript
+import { GhcrImagePublish } from '@xpertss/projen-types'
+
+GhcrImagePublish.isComponent(x: any)
+```
+
+Test whether the given construct is a component.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.GhcrImagePublish.isComponent.parameter.x"></a>
+
+- *Type:* any
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublish.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublish.property.project">project</a></code> | <code>projen.Project</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublish.property.imageName">imageName</a></code> | <code>string</code> | The image name. |
+
+---
+
+##### `node`<sup>Required</sup> <a name="node" id="@xpertss/projen-types.GhcrImagePublish.property.node"></a>
+
+```typescript
+public readonly node: Node;
+```
+
+- *Type:* constructs.Node
+
+The tree node.
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.GhcrImagePublish.property.project"></a>
+
+```typescript
+public readonly project: Project;
+```
+
+- *Type:* projen.Project
+
+---
+
+##### `imageName`<sup>Required</sup> <a name="imageName" id="@xpertss/projen-types.GhcrImagePublish.property.imageName"></a>
+
+```typescript
+public readonly imageName: string;
+```
+
+- *Type:* string
+
+The image name.
 
 ---
 
@@ -20788,6 +21914,545 @@ public readonly version: string;
 
 ---
 
+### ContainerImageProjectOptions <a name="ContainerImageProjectOptions" id="@xpertss/projen-types.ContainerImageProjectOptions"></a>
+
+Options for {@link ContainerImageProject }.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.ContainerImageProjectOptions.Initializer"></a>
+
+```typescript
+import { ContainerImageProjectOptions } from '@xpertss/projen-types'
+
+const containerImageProjectOptions: ContainerImageProjectOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.name">name</a></code> | <code>string</code> | This is the name of your project. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.commitGenerated">commitGenerated</a></code> | <code>boolean</code> | Whether to commit the managed files by default. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.gitIgnoreOptions">gitIgnoreOptions</a></code> | <code>projen.IgnoreFileOptions</code> | Configuration options for .gitignore file. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.gitOptions">gitOptions</a></code> | <code>projen.GitOptions</code> | Configuration options for git. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.logging">logging</a></code> | <code>projen.LoggerOptions</code> | Configure logging options such as verbosity. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.outdir">outdir</a></code> | <code>string</code> | The root directory of the project. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.parent">parent</a></code> | <code>projen.Project</code> | The parent project, if this project is part of a bigger project. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.projectTree">projectTree</a></code> | <code>boolean</code> | Generate a project tree file (`.projen/tree.json`) that shows all components and their relationships. Useful for understanding your project structure and debugging. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.projenCommand">projenCommand</a></code> | <code>string</code> | The shell command to use in order to run the projen CLI. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.projenrcJson">projenrcJson</a></code> | <code>boolean</code> | Generate (once) .projenrc.json (in JSON). Set to `false` in order to disable .projenrc.json generation. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.projenrcJsonOptions">projenrcJsonOptions</a></code> | <code>projen.ProjenrcJsonOptions</code> | Options for .projenrc.json. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.renovatebot">renovatebot</a></code> | <code>boolean</code> | Use renovatebot to handle dependency upgrades. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.renovatebotOptions">renovatebotOptions</a></code> | <code>projen.RenovatebotOptions</code> | Options for renovatebot. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.autoApproveOptions">autoApproveOptions</a></code> | <code>projen.github.AutoApproveOptions</code> | Enable and configure the 'auto approve' workflow. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.autoMerge">autoMerge</a></code> | <code>boolean</code> | Enable automatic merging on GitHub. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.autoMergeOptions">autoMergeOptions</a></code> | <code>projen.github.AutoMergeOptions</code> | Configure options for automatic merging on GitHub. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.clobber">clobber</a></code> | <code>boolean</code> | Add a `clobber` task which resets the repo to origin. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.devContainer">devContainer</a></code> | <code>boolean</code> | Add a VSCode development environment (used for GitHub Codespaces). |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.github">github</a></code> | <code>boolean</code> | Enable GitHub integration. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.githubOptions">githubOptions</a></code> | <code>projen.github.GitHubOptions</code> | Options for GitHub integration. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.gitpod">gitpod</a></code> | <code>boolean</code> | Add a Gitpod development environment. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.projenCredentials">projenCredentials</a></code> | <code>projen.github.GithubCredentials</code> | Choose a method of providing GitHub API access for projen workflows. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.readme">readme</a></code> | <code>projen.SampleReadmeProps</code> | The README setup. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.stale">stale</a></code> | <code>boolean</code> | Auto-close of stale issues and pull request. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.staleOptions">staleOptions</a></code> | <code>projen.github.StaleOptions</code> | Auto-close stale issues and pull requests. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.vscode">vscode</a></code> | <code>boolean</code> | Enable VSCode integration. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.copyrightOwner">copyrightOwner</a></code> | <code>string</code> | Copyright owner named in the `LICENSE`. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.copyrightPeriod">copyrightPeriod</a></code> | <code>string</code> | Copyright period named in the `LICENSE`. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.description">description</a></code> | <code>string</code> | One-line description of the repo, recorded in the private `package.json`. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.editorconfig">editorconfig</a></code> | <code>boolean</code> | Write a projen-managed `.editorconfig`. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.images">images</a></code> | <code><a href="#@xpertss/projen-types.GhcrImagePublishOptions">GhcrImagePublishOptions</a>[]</code> | The images the repo builds and publishes. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.license">license</a></code> | <code>string</code> | SPDX identifier for the generated `LICENSE`. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.minMajorVersion">minMajorVersion</a></code> | <code>number</code> | When the computed version's major is below this, the release is `<minMajorVersion>.0.0`. |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.rebuildSchedule">rebuildSchedule</a></code> | <code>string</code> | When `rebuild.yml` rebuilds the latest release with the base image's updates (cron, UTC). |
+| <code><a href="#@xpertss/projen-types.ContainerImageProjectOptions.property.version">version</a></code> | <code>string</code> | The version released first, when the repository has no `vX.Y.Z` tag yet. |
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="@xpertss/projen-types.ContainerImageProjectOptions.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+- *Default:* $BASEDIR
+
+This is the name of your project.
+
+---
+
+##### `commitGenerated`<sup>Optional</sup> <a name="commitGenerated" id="@xpertss/projen-types.ContainerImageProjectOptions.property.commitGenerated"></a>
+
+```typescript
+public readonly commitGenerated: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Whether to commit the managed files by default.
+
+---
+
+##### `gitIgnoreOptions`<sup>Optional</sup> <a name="gitIgnoreOptions" id="@xpertss/projen-types.ContainerImageProjectOptions.property.gitIgnoreOptions"></a>
+
+```typescript
+public readonly gitIgnoreOptions: IgnoreFileOptions;
+```
+
+- *Type:* projen.IgnoreFileOptions
+
+Configuration options for .gitignore file.
+
+---
+
+##### `gitOptions`<sup>Optional</sup> <a name="gitOptions" id="@xpertss/projen-types.ContainerImageProjectOptions.property.gitOptions"></a>
+
+```typescript
+public readonly gitOptions: GitOptions;
+```
+
+- *Type:* projen.GitOptions
+
+Configuration options for git.
+
+---
+
+##### `logging`<sup>Optional</sup> <a name="logging" id="@xpertss/projen-types.ContainerImageProjectOptions.property.logging"></a>
+
+```typescript
+public readonly logging: LoggerOptions;
+```
+
+- *Type:* projen.LoggerOptions
+- *Default:* {}
+
+Configure logging options such as verbosity.
+
+---
+
+##### `outdir`<sup>Optional</sup> <a name="outdir" id="@xpertss/projen-types.ContainerImageProjectOptions.property.outdir"></a>
+
+```typescript
+public readonly outdir: string;
+```
+
+- *Type:* string
+- *Default:* "."
+
+The root directory of the project.
+
+Relative to this directory, all files are synthesized.
+
+If this project has a parent, this directory is relative to the parent
+directory and it cannot be the same as the parent or any of it's other
+subprojects.
+
+---
+
+##### `parent`<sup>Optional</sup> <a name="parent" id="@xpertss/projen-types.ContainerImageProjectOptions.property.parent"></a>
+
+```typescript
+public readonly parent: Project;
+```
+
+- *Type:* projen.Project
+
+The parent project, if this project is part of a bigger project.
+
+---
+
+##### `projectTree`<sup>Optional</sup> <a name="projectTree" id="@xpertss/projen-types.ContainerImageProjectOptions.property.projectTree"></a>
+
+```typescript
+public readonly projectTree: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Generate a project tree file (`.projen/tree.json`) that shows all components and their relationships. Useful for understanding your project structure and debugging.
+
+---
+
+##### `projenCommand`<sup>Optional</sup> <a name="projenCommand" id="@xpertss/projen-types.ContainerImageProjectOptions.property.projenCommand"></a>
+
+```typescript
+public readonly projenCommand: string;
+```
+
+- *Type:* string
+- *Default:* "npx projen"
+
+The shell command to use in order to run the projen CLI.
+
+Inserted verbatim into task steps, workflows and IDE configuration, and run
+by each of their shells - locally, in CI and in dev containers. Keep it a
+plain unquoted command, since shell syntax in it executes in all of them.
+
+Can be used to customize in special environments.
+
+---
+
+##### `projenrcJson`<sup>Optional</sup> <a name="projenrcJson" id="@xpertss/projen-types.ContainerImageProjectOptions.property.projenrcJson"></a>
+
+```typescript
+public readonly projenrcJson: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Generate (once) .projenrc.json (in JSON). Set to `false` in order to disable .projenrc.json generation.
+
+---
+
+##### `projenrcJsonOptions`<sup>Optional</sup> <a name="projenrcJsonOptions" id="@xpertss/projen-types.ContainerImageProjectOptions.property.projenrcJsonOptions"></a>
+
+```typescript
+public readonly projenrcJsonOptions: ProjenrcJsonOptions;
+```
+
+- *Type:* projen.ProjenrcJsonOptions
+- *Default:* default options
+
+Options for .projenrc.json.
+
+---
+
+##### `renovatebot`<sup>Optional</sup> <a name="renovatebot" id="@xpertss/projen-types.ContainerImageProjectOptions.property.renovatebot"></a>
+
+```typescript
+public readonly renovatebot: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Use renovatebot to handle dependency upgrades.
+
+---
+
+##### `renovatebotOptions`<sup>Optional</sup> <a name="renovatebotOptions" id="@xpertss/projen-types.ContainerImageProjectOptions.property.renovatebotOptions"></a>
+
+```typescript
+public readonly renovatebotOptions: RenovatebotOptions;
+```
+
+- *Type:* projen.RenovatebotOptions
+- *Default:* default options
+
+Options for renovatebot.
+
+---
+
+##### `autoApproveOptions`<sup>Optional</sup> <a name="autoApproveOptions" id="@xpertss/projen-types.ContainerImageProjectOptions.property.autoApproveOptions"></a>
+
+```typescript
+public readonly autoApproveOptions: AutoApproveOptions;
+```
+
+- *Type:* projen.github.AutoApproveOptions
+- *Default:* auto approve is disabled
+
+Enable and configure the 'auto approve' workflow.
+
+---
+
+##### `autoMerge`<sup>Optional</sup> <a name="autoMerge" id="@xpertss/projen-types.ContainerImageProjectOptions.property.autoMerge"></a>
+
+```typescript
+public readonly autoMerge: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Enable automatic merging on GitHub.
+
+Has no effect if `github.mergify`
+is set to false.
+
+---
+
+##### `autoMergeOptions`<sup>Optional</sup> <a name="autoMergeOptions" id="@xpertss/projen-types.ContainerImageProjectOptions.property.autoMergeOptions"></a>
+
+```typescript
+public readonly autoMergeOptions: AutoMergeOptions;
+```
+
+- *Type:* projen.github.AutoMergeOptions
+- *Default:* see defaults in `AutoMergeOptions`
+
+Configure options for automatic merging on GitHub.
+
+Has no effect if
+`github.mergify` or `autoMerge` is set to false.
+
+---
+
+##### `clobber`<sup>Optional</sup> <a name="clobber" id="@xpertss/projen-types.ContainerImageProjectOptions.property.clobber"></a>
+
+```typescript
+public readonly clobber: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true, but false for subprojects
+
+Add a `clobber` task which resets the repo to origin.
+
+---
+
+##### `devContainer`<sup>Optional</sup> <a name="devContainer" id="@xpertss/projen-types.ContainerImageProjectOptions.property.devContainer"></a>
+
+```typescript
+public readonly devContainer: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Add a VSCode development environment (used for GitHub Codespaces).
+
+---
+
+##### `github`<sup>Optional</sup> <a name="github" id="@xpertss/projen-types.ContainerImageProjectOptions.property.github"></a>
+
+```typescript
+public readonly github: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Enable GitHub integration.
+
+Enabled by default for root projects. Disabled for non-root projects.
+
+---
+
+##### `githubOptions`<sup>Optional</sup> <a name="githubOptions" id="@xpertss/projen-types.ContainerImageProjectOptions.property.githubOptions"></a>
+
+```typescript
+public readonly githubOptions: GitHubOptions;
+```
+
+- *Type:* projen.github.GitHubOptions
+- *Default:* see GitHubOptions
+
+Options for GitHub integration.
+
+---
+
+##### `gitpod`<sup>Optional</sup> <a name="gitpod" id="@xpertss/projen-types.ContainerImageProjectOptions.property.gitpod"></a>
+
+```typescript
+public readonly gitpod: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Add a Gitpod development environment.
+
+---
+
+##### `projenCredentials`<sup>Optional</sup> <a name="projenCredentials" id="@xpertss/projen-types.ContainerImageProjectOptions.property.projenCredentials"></a>
+
+```typescript
+public readonly projenCredentials: GithubCredentials;
+```
+
+- *Type:* projen.github.GithubCredentials
+- *Default:* use a personal access token named PROJEN_GITHUB_TOKEN
+
+Choose a method of providing GitHub API access for projen workflows.
+
+---
+
+##### `readme`<sup>Optional</sup> <a name="readme" id="@xpertss/projen-types.ContainerImageProjectOptions.property.readme"></a>
+
+```typescript
+public readonly readme: SampleReadmeProps;
+```
+
+- *Type:* projen.SampleReadmeProps
+- *Default:* { filename: 'README.md', contents: '# replace this' }
+
+The README setup.
+
+---
+
+*Example*
+
+```typescript
+"{ filename: 'readme.md', contents: '# title' }"
+```
+
+
+##### `stale`<sup>Optional</sup> <a name="stale" id="@xpertss/projen-types.ContainerImageProjectOptions.property.stale"></a>
+
+```typescript
+public readonly stale: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Auto-close of stale issues and pull request.
+
+See `staleOptions` for options.
+
+---
+
+##### `staleOptions`<sup>Optional</sup> <a name="staleOptions" id="@xpertss/projen-types.ContainerImageProjectOptions.property.staleOptions"></a>
+
+```typescript
+public readonly staleOptions: StaleOptions;
+```
+
+- *Type:* projen.github.StaleOptions
+- *Default:* see defaults in `StaleOptions`
+
+Auto-close stale issues and pull requests.
+
+To disable set `stale` to `false`.
+
+---
+
+##### `vscode`<sup>Optional</sup> <a name="vscode" id="@xpertss/projen-types.ContainerImageProjectOptions.property.vscode"></a>
+
+```typescript
+public readonly vscode: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Enable VSCode integration.
+
+Enabled by default for root projects. Disabled for non-root projects.
+
+---
+
+##### `copyrightOwner`<sup>Optional</sup> <a name="copyrightOwner" id="@xpertss/projen-types.ContainerImageProjectOptions.property.copyrightOwner"></a>
+
+```typescript
+public readonly copyrightOwner: string;
+```
+
+- *Type:* string
+- *Default:* "Xpert Software"
+
+Copyright owner named in the `LICENSE`.
+
+---
+
+##### `copyrightPeriod`<sup>Optional</sup> <a name="copyrightPeriod" id="@xpertss/projen-types.ContainerImageProjectOptions.property.copyrightPeriod"></a>
+
+```typescript
+public readonly copyrightPeriod: string;
+```
+
+- *Type:* string
+- *Default:* the current year
+
+Copyright period named in the `LICENSE`.
+
+---
+
+##### `description`<sup>Optional</sup> <a name="description" id="@xpertss/projen-types.ContainerImageProjectOptions.property.description"></a>
+
+```typescript
+public readonly description: string;
+```
+
+- *Type:* string
+- *Default:* none
+
+One-line description of the repo, recorded in the private `package.json`.
+
+---
+
+##### `editorconfig`<sup>Optional</sup> <a name="editorconfig" id="@xpertss/projen-types.ContainerImageProjectOptions.property.editorconfig"></a>
+
+```typescript
+public readonly editorconfig: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Write a projen-managed `.editorconfig`.
+
+---
+
+##### `images`<sup>Optional</sup> <a name="images" id="@xpertss/projen-types.ContainerImageProjectOptions.property.images"></a>
+
+```typescript
+public readonly images: GhcrImagePublishOptions[];
+```
+
+- *Type:* <a href="#@xpertss/projen-types.GhcrImagePublishOptions">GhcrImagePublishOptions</a>[]
+- *Default:* one image named after the project, from `Containerfile` (a sample is written when there is none)
+
+The images the repo builds and publishes.
+
+---
+
+##### `license`<sup>Optional</sup> <a name="license" id="@xpertss/projen-types.ContainerImageProjectOptions.property.license"></a>
+
+```typescript
+public readonly license: string;
+```
+
+- *Type:* string
+- *Default:* "MIT"
+
+SPDX identifier for the generated `LICENSE`.
+
+---
+
+##### `minMajorVersion`<sup>Optional</sup> <a name="minMajorVersion" id="@xpertss/projen-types.ContainerImageProjectOptions.property.minMajorVersion"></a>
+
+```typescript
+public readonly minMajorVersion: number;
+```
+
+- *Type:* number
+- *Default:* unset
+
+When the computed version's major is below this, the release is `<minMajorVersion>.0.0`.
+
+---
+
+##### `rebuildSchedule`<sup>Optional</sup> <a name="rebuildSchedule" id="@xpertss/projen-types.ContainerImageProjectOptions.property.rebuildSchedule"></a>
+
+```typescript
+public readonly rebuildSchedule: string;
+```
+
+- *Type:* string
+- *Default:* "0 6 * * 1" (Mondays 06:00)
+
+When `rebuild.yml` rebuilds the latest release with the base image's updates (cron, UTC).
+
+---
+
+##### `version`<sup>Optional</sup> <a name="version" id="@xpertss/projen-types.ContainerImageProjectOptions.property.version"></a>
+
+```typescript
+public readonly version: string;
+```
+
+- *Type:* string
+- *Default:* "0.1.0"
+
+The version released first, when the repository has no `vX.Y.Z` tag yet.
+
+---
+
 ### DatabaseOptions <a name="DatabaseOptions" id="@xpertss/projen-types.DatabaseOptions"></a>
 
 #### Initializer <a name="Initializer" id="@xpertss/projen-types.DatabaseOptions.Initializer"></a>
@@ -20850,6 +22515,7 @@ const deployableReleaseOptions: DeployableReleaseOptions = { ... }
 | <code><a href="#@xpertss/projen-types.DeployableReleaseOptions.property.environment">environment</a></code> | <code>string</code> | The GitHub environment of the release and rejection jobs. |
 | <code><a href="#@xpertss/projen-types.DeployableReleaseOptions.property.indexRepo">indexRepo</a></code> | <code>string</code> | The repository (`owner/repo`) that indexes the RPMs: each release, promotion, deletion and rejection sends it a `repository_dispatch`. |
 | <code><a href="#@xpertss/projen-types.DeployableReleaseOptions.property.minMajorVersion">minMajorVersion</a></code> | <code>number</code> | When the computed version's major is below this, the release is `<minMajorVersion>.0.0`. |
+| <code><a href="#@xpertss/projen-types.DeployableReleaseOptions.property.prerelease">prerelease</a></code> | <code>boolean</code> | The default of the release's `prerelease` input. |
 | <code><a href="#@xpertss/projen-types.DeployableReleaseOptions.property.version">version</a></code> | <code>string</code> | The version released first, when the repository has no `vX.Y.Z` tag yet. |
 
 ---
@@ -20907,6 +22573,22 @@ public readonly minMajorVersion: number;
 - *Default:* unset
 
 When the computed version's major is below this, the release is `<minMajorVersion>.0.0`.
+
+---
+
+##### `prerelease`<sup>Optional</sup> <a name="prerelease" id="@xpertss/projen-types.DeployableReleaseOptions.property.prerelease"></a>
+
+```typescript
+public readonly prerelease: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+The default of the release's `prerelease` input.
+
+A deployable's release
+is a candidate first; an image repo's release is usually final.
 
 ---
 
@@ -21064,6 +22746,116 @@ public readonly requiresApproval: boolean;
 - *Default:* false
 
 Whether this environment requires a GitHub Environment approval gate before the deploy job is allowed to run.
+
+---
+
+### GhcrImagePublishOptions <a name="GhcrImagePublishOptions" id="@xpertss/projen-types.GhcrImagePublishOptions"></a>
+
+Options for {@link GhcrImagePublish }.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.GhcrImagePublishOptions.Initializer"></a>
+
+```typescript
+import { GhcrImagePublishOptions } from '@xpertss/projen-types'
+
+const ghcrImagePublishOptions: GhcrImagePublishOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublishOptions.property.imageName">imageName</a></code> | <code>string</code> | The image name: lowercase letters, digits and `._-`. It is pushed as `ghcr.io/<owner>/<imageName>`, where the owner is the repository's. |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublishOptions.property.buildArgs">buildArgs</a></code> | <code>{[ key: string ]: string}</code> | Build arguments. |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublishOptions.property.containerfile">containerfile</a></code> | <code>string</code> | The Containerfile, relative to the repo root. |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublishOptions.property.context">context</a></code> | <code>string</code> | The build context, relative to the repo root. |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublishOptions.property.platforms">platforms</a></code> | <code>string[]</code> | The platforms to build for. |
+| <code><a href="#@xpertss/projen-types.GhcrImagePublishOptions.property.smokeTest">smokeTest</a></code> | <code>string[]</code> | Commands run inside the built image with `/bin/sh -c`, each in its own container (`git --version`). |
+
+---
+
+##### `imageName`<sup>Required</sup> <a name="imageName" id="@xpertss/projen-types.GhcrImagePublishOptions.property.imageName"></a>
+
+```typescript
+public readonly imageName: string;
+```
+
+- *Type:* string
+
+The image name: lowercase letters, digits and `._-`. It is pushed as `ghcr.io/<owner>/<imageName>`, where the owner is the repository's.
+
+---
+
+##### `buildArgs`<sup>Optional</sup> <a name="buildArgs" id="@xpertss/projen-types.GhcrImagePublishOptions.property.buildArgs"></a>
+
+```typescript
+public readonly buildArgs: {[ key: string ]: string};
+```
+
+- *Type:* {[ key: string ]: string}
+- *Default:* none
+
+Build arguments.
+
+`VERSION` is always set: the release version, or
+`0.0.0` in a local or PR build.
+
+---
+
+##### `containerfile`<sup>Optional</sup> <a name="containerfile" id="@xpertss/projen-types.GhcrImagePublishOptions.property.containerfile"></a>
+
+```typescript
+public readonly containerfile: string;
+```
+
+- *Type:* string
+- *Default:* "Containerfile"
+
+The Containerfile, relative to the repo root.
+
+---
+
+##### `context`<sup>Optional</sup> <a name="context" id="@xpertss/projen-types.GhcrImagePublishOptions.property.context"></a>
+
+```typescript
+public readonly context: string;
+```
+
+- *Type:* string
+- *Default:* "."
+
+The build context, relative to the repo root.
+
+---
+
+##### `platforms`<sup>Optional</sup> <a name="platforms" id="@xpertss/projen-types.GhcrImagePublishOptions.property.platforms"></a>
+
+```typescript
+public readonly platforms: string[];
+```
+
+- *Type:* string[]
+- *Default:* ["linux/amd64"]
+
+The platforms to build for.
+
+One for now: `linux/amd64`, or `linux/arm64`
+on an arm64 runner.
+
+---
+
+##### `smokeTest`<sup>Optional</sup> <a name="smokeTest" id="@xpertss/projen-types.GhcrImagePublishOptions.property.smokeTest"></a>
+
+```typescript
+public readonly smokeTest: string[];
+```
+
+- *Type:* string[]
+- *Default:* none
+
+Commands run inside the built image with `/bin/sh -c`, each in its own container (`git --version`).
+
+Every one must exit 0.
 
 ---
 

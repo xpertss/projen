@@ -4,12 +4,12 @@ import * as ts from 'typescript';
 import * as src from '../../src';
 import { synthSnapshot } from '../util';
 
-// Every Java `.projenrc.ts` example in the README is type-checked against
+// Every Java (and ContainerImageProject) `.projenrc.ts` example in the README is type-checked against
 // this package's source and then synthesized, so the documentation cannot
 // drift from the API it documents.
 
 const ROOT = path.join(__dirname, '../..');
-const JAVA_TYPES = /\b(JavaMavenProject|JavaLibraryProject|OpenApiContractProject|JavaAppProject|JavaSpringBootProject|JavaServiceProject)\b/;
+const JAVA_TYPES = /\b(JavaMavenProject|JavaLibraryProject|OpenApiContractProject|JavaAppProject|JavaSpringBootProject|JavaServiceProject|ContainerImageProject)\b/;
 
 const examples = [...fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8').matchAll(/```typescript\n([\s\S]*?)```/g)]
   .map((m) => m[1])
@@ -64,5 +64,9 @@ test.each(examples.map((code, i) => [i, code]))('README Java example %i synthesi
   new Function('require', 'exports', '__synth', js)(requireShim, {}, (p: any) => {
     synthesized = synthSnapshot(p);
   });
-  expect(synthesized?.['pom.xml']).toContain('<modelVersion>4.0.0</modelVersion>');
+  if ((code as string).includes('new ContainerImageProject(')) {
+    expect(synthesized?.['.projen/images.json'].images.length).toBeGreaterThan(0);
+  } else {
+    expect(synthesized?.['pom.xml']).toContain('<modelVersion>4.0.0</modelVersion>');
+  }
 });

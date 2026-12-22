@@ -50,3 +50,26 @@ export const RPMLINT_VERSION = '2.10.0';
 
 /** The `pip` that installs `rpmlint` (el9's own pip 21 cannot build its sdist). */
 export const RPMLINT_PIP_VERSION = '25.2';
+
+// Container images, pinned exactly. Buildah, Podman and
+// skopeo are the ones the hosted Ubuntu runner ships; each job prints their
+// versions.
+
+/** `cosign`: keyless signing of the pushed digest. */
+export const COSIGN_VERSION = '3.1.7';
+
+/**
+ * sha256 of `cosign-linux-amd64` for {@link COSIGN_VERSION}, from the
+ * release's `cosign_checksums.txt`. Pinned here so a replaced asset fails the
+ * job. Update it with the version.
+ */
+export const COSIGN_LINUX_AMD64_SHA256 = '51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe';
+
+/** `trivy`: the image vulnerability scanner. */
+export const TRIVY_VERSION = '0.77.0';
+
+/**
+ * sha256 of `trivy_<TRIVY_VERSION>_Linux-64bit.tar.gz`, from the release's
+ * checksums file. Update it with the version.
+ */
+export const TRIVY_LINUX_64BIT_SHA256 = 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6';

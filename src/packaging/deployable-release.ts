@@ -3,6 +3,16 @@ import { DeployableReleaseOptions } from './options';
 import { CHECKSUMS_FILE, OUTPUT_DIR } from './rpm-build';
 import { RpmPackaging, setupSteps } from './rpm-packaging';
 import { noteWorkflowPurpose } from '../common/workflow-purpose';
+import {
+  IMAGE_PUSH_PERMISSIONS,
+  ImagePublishing,
+  imageBuildSteps,
+  imagePublishSteps,
+  installCosignStep,
+  installTrivyStep,
+  registryLoginStep,
+  toolVersionsStep,
+} from '../containers/image-publishing';
 import { JavaLibraryProject } from '../java/java-library-project';
 import { JavaMavenProject } from '../java/java-maven-base';
 import { VERSIONS_MAVEN_PLUGIN } from '../java/java-versions';
@@ -21,6 +31,12 @@ const REJECTED_PREFIX = '[REJECTED] ';
  * from the commits exactly as the Maven libraries do, builds, builds every
  * `RpmPackage` for every dist, signs them, and creates the tag and the GitHub
  * Release with the RPMs and `SHA256SUMS`, as a pre-release by default.
+ *
+ * With a `GhcrImagePublish` it also builds, smoke-tests and scans each
+ * image, refuses a version whose image tag exists, and pushes, signs and
+ * attests the images **before** it creates the Release, whose notes then list
+ * each image's digest. A project with images and no RPMs releases its images
+ * only.
  *
  * - A version is never reused: the run refuses one whose tag or published
  *   Release exists.
@@ -54,6 +70,7 @@ export class DeployableRelease extends Component {
   private readonly indexRepo?: string;
   private readonly eventType: string;
   private readonly environment: string;
+  private readonly prereleaseByDefault: boolean;
 
   constructor(project: github.GitHubProject, options: DeployableReleaseOptions = {}) {
     super(project, 'DeployableRelease');
@@ -78,6 +95,7 @@ export class DeployableRelease extends Component {
     this.indexRepo = options.indexRepo;
     this.eventType = eventType;
     this.environment = options.environment ?? 'release';
+    this.prereleaseByDefault = options.prerelease ?? true;
 
     const minMajor = options.minMajorVersion === undefined ? '' : ` --min-major ${options.minMajorVersion}`;
     project.addTask('release:version', {
@@ -85,7 +103,7 @@ export class DeployableRelease extends Component {
       exec: `node ${RELEASE_VERSION_SCRIPT} --baseline ${options.version ?? '0.1.0'}${minMajor}`,
     });
     const build = project.addTask('release:build', {
-      description: 'Build the release (VERSION in the environment) before its RPMs are built',
+      description: 'Build the release (VERSION in the environment) before it is packaged',
     });
     if (project instanceof JavaMavenProject) {
       // The pom keeps its version; the release build sets it, uncommitted
@@ -99,10 +117,6 @@ export class DeployableRelease extends Component {
     }
 
     this.releaseWorkflow = new github.GithubWorkflow(gh, 'release');
-    noteWorkflowPurpose(
-      this.releaseWorkflow.file,
-      'Release on demand: build and sign the RPMs, then create the tag and the GitHub Release (a pre-release by default).',
-    );
     this.rejectWorkflow = new github.GithubWorkflow(gh, 'reject-release');
     noteWorkflowPurpose(this.rejectWorkflow.file, 'Mark a pre-release rejected, so the index drops it.');
     if (this.indexRepo) {
@@ -117,17 +131,25 @@ export class DeployableRelease extends Component {
   public preSynthesize(): void {
     super.preSynthesize();
     const packaging = this.gitHubProject.components.find((c) => c instanceof RpmPackaging) as RpmPackaging | undefined;
-    if (!packaging) {
-      throw new Error('DeployableRelease has nothing to release: add an RpmPackage.');
+    const images = ImagePublishing.find(this.gitHubProject);
+    if (!packaging && !images) {
+      throw new Error('DeployableRelease has nothing to release: add an RpmPackage or a GhcrImagePublish.');
     }
-    this.addReleaseJob();
+    const what = [packaging ? 'build and sign the RPMs' : undefined, images ? 'build, push and sign the images' : undefined]
+      .filter(Boolean).join(', ');
+    const prerelease = this.prereleaseByDefault ? ' (a pre-release by default)' : '';
+    noteWorkflowPurpose(
+      this.releaseWorkflow.file,
+      `Release on demand: ${what}, then create the tag and the GitHub Release${prerelease}.`,
+    );
+    this.addReleaseJob(packaging !== undefined, images?.names() ?? []);
     this.addRejectJob();
     if (this.promotedWorkflow) {
       this.addPromotedJob(this.promotedWorkflow);
     }
   }
 
-  private addReleaseJob(): void {
+  private addReleaseJob(rpms: boolean, images: string[]): void {
     const workflow = this.releaseWorkflow;
     workflow.on({
       workflowDispatch: {
@@ -141,7 +163,7 @@ export class DeployableRelease extends Component {
             description: 'Release as a pre-release (a candidate); promote it later by marking it a full release',
             required: false,
             type: 'boolean',
-            default: true as unknown as string, // typed string; a boolean input needs a YAML boolean
+            default: this.prereleaseByDefault as unknown as string, // typed string; a boolean input needs a YAML boolean
           },
           dry_run: {
             description: 'Build and sign only: attach nothing, tag nothing',
@@ -158,10 +180,13 @@ export class DeployableRelease extends Component {
       if: "github.ref == 'refs/heads/main'",
       environment: this.environment,
       concurrency: { 'group': 'release', 'cancel-in-progress': false },
-      permissions: { contents: github.workflows.JobPermission.WRITE },
+      permissions: images.length > 0
+        ? { contents: github.workflows.JobPermission.WRITE, ...IMAGE_PUSH_PERMISSIONS }
+        : { contents: github.workflows.JobPermission.WRITE },
       steps: [
         { name: 'Checkout', uses: 'actions/checkout@v7', with: { 'fetch-depth': 0 } },
         ...setupSteps(this.gitHubProject),
+        ...(images.length > 0 ? [toolVersionsStep()] : []),
         {
           name: 'Compute release version',
           id: 'version',
@@ -190,51 +215,35 @@ export class DeployableRelease extends Component {
             'fi',
           ].join('\n'),
         },
+        ...(images.length > 0
+          ? [
+            registryLoginStep(RELEASING, false),
+            {
+              name: 'Refuse a version whose image tag exists',
+              if: RELEASING,
+              env: { VERSION, IMAGE_OWNER: '${{ github.repository_owner }}' },
+              run: 'npx projen image:check-tags --tag "$VERSION"',
+            },
+          ]
+          : []),
         {
           name: 'Build',
           if: RELEASING,
           env: { VERSION },
           run: 'npx projen release:build',
         },
-        {
-          name: 'Build the RPMs',
-          if: RELEASING,
-          env: { RPM_VERSION: VERSION },
-          run: 'npx projen rpm:build',
-        },
-        {
-          name: 'Sign the RPMs',
-          if: RELEASING,
-          env: {
-            RPM_GPG_PRIVATE_KEY: '${{ secrets.RPM_GPG_PRIVATE_KEY }}',
-            RPM_GPG_PASSPHRASE: '${{ secrets.RPM_GPG_PASSPHRASE }}',
-          },
-          run: 'npx projen rpm:sign',
-        },
-        {
-          name: 'Keep the signed RPMs (dry run)',
-          if: `${RELEASING} && inputs.dry_run`,
-          uses: 'actions/upload-artifact@v7',
-          with: {
-            'name': 'rpm-dry-run',
-            'path': OUTPUT_DIR,
-            'retention-days': 7,
-            'if-no-files-found': 'error',
-          },
-        },
-        {
-          // GitHub creates the tag when it publishes the Release, after the
-          // assets are uploaded: a failed upload leaves an untagged draft.
-          name: 'Create the tag and the GitHub Release',
-          if: `${RELEASING} && !inputs.dry_run`,
-          env: { VERSION, PRERELEASE: '${{ inputs.prerelease }}', GH_TOKEN: '${{ github.token }}' },
-          run: [
-            'flag=""',
-            'if [ "$PRERELEASE" = true ]; then flag=--prerelease; fi',
-            'gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes $flag \\',
-            `  ${OUTPUT_DIR}/*/*/*.rpm ${OUTPUT_DIR}/${CHECKSUMS_FILE}`,
-          ].join('\n'),
-        },
+        ...(rpms ? this.rpmSteps() : []),
+        ...(images.length > 0
+          ? [
+            installTrivyStep(RELEASING),
+            ...imageBuildSteps(images, RELEASING, VERSION, true),
+            installCosignStep(`${RELEASING} && !inputs.dry_run`),
+            registryLoginStep(`${RELEASING} && !inputs.dry_run`, true),
+            // Before the Release: a failed push leaves no Release and no RPM.
+            ...imagePublishSteps(images, `${RELEASING} && !inputs.dry_run`, ['$VERSION'], { VERSION }),
+          ]
+          : []),
+        this.createReleaseStep(rpms, images),
         ...this.dispatchSteps(`${RELEASING} && !inputs.dry_run`, {
           tag: `v${VERSION}`,
           prerelease: '${{ inputs.prerelease }}',
@@ -242,6 +251,67 @@ export class DeployableRelease extends Component {
         }),
       ],
     });
+  }
+
+  private rpmSteps(): github.workflows.JobStep[] {
+    return [
+      {
+        name: 'Build the RPMs',
+        if: RELEASING,
+        env: { RPM_VERSION: VERSION },
+        run: 'npx projen rpm:build',
+      },
+      {
+        name: 'Sign the RPMs',
+        if: RELEASING,
+        env: {
+          RPM_GPG_PRIVATE_KEY: '${{ secrets.RPM_GPG_PRIVATE_KEY }}',
+          RPM_GPG_PASSPHRASE: '${{ secrets.RPM_GPG_PASSPHRASE }}',
+        },
+        run: 'npx projen rpm:sign',
+      },
+      {
+        name: 'Keep the signed RPMs (dry run)',
+        if: `${RELEASING} && inputs.dry_run`,
+        uses: 'actions/upload-artifact@v7',
+        with: {
+          'name': 'rpm-dry-run',
+          'path': OUTPUT_DIR,
+          'retention-days': 7,
+          'if-no-files-found': 'error',
+        },
+      },
+    ];
+  }
+
+  /**
+   * GitHub creates the tag when it publishes the Release, after the assets
+   * are uploaded: a failed upload leaves an untagged draft. With images, the
+   * notes start with each image's digest.
+   */
+  private createReleaseStep(rpms: boolean, images: string[]): github.workflows.JobStep {
+    const env: Record<string, string> = { VERSION, PRERELEASE: '${{ inputs.prerelease }}', GH_TOKEN: '${{ github.token }}' };
+    const run = ['flag=""', 'if [ "$PRERELEASE" = true ]; then flag=--prerelease; fi'];
+    let notes = '';
+    if (images.length > 0) {
+      run.push('notes="$RUNNER_TEMP/image-notes.md"', 'printf \'## Images\\n\\n\' > "$notes"');
+      // The backticks are Markdown, not command substitution.
+      run.push('# shellcheck disable=SC2016');
+      images.forEach((_name, i) => {
+        env[`IMAGE_${i}`] = `\${{ steps.image-${i}.outputs.image }}`;
+        env[`DIGEST_${i}`] = `\${{ steps.image-${i}.outputs.digest }}`;
+        run.push(`printf -- '- \`%s:%s\` (\`%s\`)\\n' "$IMAGE_${i}" "$VERSION" "$DIGEST_${i}" >> "$notes"`);
+      });
+      notes = ' --notes-file "$notes"';
+    }
+    const assets = rpms ? ` \\\n  ${OUTPUT_DIR}/*/*/*.rpm ${OUTPUT_DIR}/${CHECKSUMS_FILE}` : '';
+    run.push(`gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION"${notes} --generate-notes $flag${assets}`);
+    return {
+      name: 'Create the tag and the GitHub Release',
+      if: `${RELEASING} && !inputs.dry_run`,
+      env,
+      run: run.join('\n'),
+    };
   }
 
   private addRejectJob(): void {

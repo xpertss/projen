@@ -254,6 +254,13 @@ export interface DeployableReleaseOptions {
   readonly dispatchEventType?: string;
 
   /**
+   * The default of the release's `prerelease` input. A deployable's release
+   * is a candidate first; an image repo's release is usually final.
+   * @default true
+   */
+  readonly prerelease?: boolean;
+
+  /**
    * The GitHub environment of the release and rejection jobs. It holds the
    * signing secrets (`RPM_GPG_PRIVATE_KEY`, `RPM_GPG_PASSPHRASE`) and is where
    * the owner sets required reviewers and a `main`-only branch rule.
