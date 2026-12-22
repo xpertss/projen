@@ -80,6 +80,19 @@ function parse(version: string, what: string): number[] {
   return [Number(m[1]), Number(m[2]), Number(m[3])];
 }
 
+/**
+ * True for a releasable commit marked breaking: `feat!:`/`fix!:` (with or
+ * without a scope), or a `feat:`/`fix:` with a `BREAKING CHANGE:` paragraph. A
+ * breaking marker on any other type never releases (release-publishing.md).
+ */
+export function isBreakingCommit(commit: CommitMessage): boolean {
+  const m = RELEASABLE.exec(commit.subject);
+  if (!m || commit.subject.startsWith(RELEASE_COMMIT_PREFIX)) {
+    return false;
+  }
+  return Boolean(m[3]) || BREAKING_BODY.test(commit.body);
+}
+
 function highestLevel(commits: CommitMessage[]): Level | undefined {
   const rank: Level[] = ['patch', 'minor', 'major'];
   let highest = -1;
@@ -142,7 +155,8 @@ function gitExecutable(): string {
   return gitExe;
 }
 
-function git(args: string[]): string {
+/** Runs `git` (resolved once, see {@link gitExecutable}) and returns its stdout. */
+export function git(args: string[]): string {
   const exe = gitExecutable();
   // A Windows .cmd shim cannot be spawned without a shell, so go through cmd.
   const command = exe.endsWith('.cmd')

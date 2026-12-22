@@ -9716,6 +9716,7 @@ When given a project, this it the project itself.
 | <code><a href="#@xpertss/projen-types.JavaLibraryProject.property.pom">pom</a></code> | <code><a href="#@xpertss/projen-types.MavenPom">MavenPom</a></code> | The root `pom.xml`. |
 | <code><a href="#@xpertss/projen-types.JavaLibraryProject.property.upgradeTask">upgradeTask</a></code> | <code>projen.Task</code> | Prints available dependency/plugin updates (`npx projen upgrade`). |
 | <code><a href="#@xpertss/projen-types.JavaLibraryProject.property.sonarWorkflow">sonarWorkflow</a></code> | <code><a href="#@xpertss/projen-types.SonarWorkflow">SonarWorkflow</a></code> | Set only when `sonarHostUrl` is provided. |
+| <code><a href="#@xpertss/projen-types.JavaLibraryProject.property.centralPublish">centralPublish</a></code> | <code><a href="#@xpertss/projen-types.MavenCentralPublish">MavenCentralPublish</a></code> | The Maven Central publish workflow. |
 
 ---
 
@@ -10167,6 +10168,21 @@ public readonly sonarWorkflow: SonarWorkflow;
 - *Type:* <a href="#@xpertss/projen-types.SonarWorkflow">SonarWorkflow</a>
 
 Set only when `sonarHostUrl` is provided.
+
+---
+
+##### `centralPublish`<sup>Required</sup> <a name="centralPublish" id="@xpertss/projen-types.JavaLibraryProject.property.centralPublish"></a>
+
+```typescript
+public readonly centralPublish: MavenCentralPublish;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.MavenCentralPublish">MavenCentralPublish</a>
+
+The Maven Central publish workflow.
+
+A type built on this one adds its own
+publish steps with `addPostUploadSteps` (F048).
 
 ---
 
@@ -13403,6 +13419,8 @@ new MavenCentralPublish(project: JavaMavenProject, options?: MavenCentralPublish
 | <code><a href="#@xpertss/projen-types.MavenCentralPublish.preSynthesize">preSynthesize</a></code> | Called before synthesis. |
 | <code><a href="#@xpertss/projen-types.MavenCentralPublish.projectCreation">projectCreation</a></code> | Called once, right after `synthesize()`, only when the project is created for the first time. |
 | <code><a href="#@xpertss/projen-types.MavenCentralPublish.synthesize">synthesize</a></code> | Synthesizes files to the project output directory. |
+| <code><a href="#@xpertss/projen-types.MavenCentralPublish.addPostUploadSteps">addPostUploadSteps</a></code> | Adds steps that publish elsewhere once the Central release is public (F048). |
+| <code><a href="#@xpertss/projen-types.MavenCentralPublish.useReleaseNotes">useReleaseNotes</a></code> | Writes the GitHub Release body with this command instead of GitHub's generated notes. |
 
 ---
 
@@ -13501,6 +13519,43 @@ public synthesize(): void
 
 Synthesizes files to the project output directory.
 
+##### `addPostUploadSteps` <a name="addPostUploadSteps" id="@xpertss/projen-types.MavenCentralPublish.addPostUploadSteps"></a>
+
+```typescript
+public addPostUploadSteps(options: PostUploadStepsOptions): void
+```
+
+Adds steps that publish elsewhere once the Central release is public (F048).
+
+It also adds the `skip_central` input: when that second
+registry fails after Central succeeded, re-run with the same `version`
+and `skip_central: true` to publish the rest and tag. Central cannot be
+rolled back, so the run refuses `skip_central` unless that version is
+already on Central.
+
+###### `options`<sup>Required</sup> <a name="options" id="@xpertss/projen-types.MavenCentralPublish.addPostUploadSteps.parameter.options"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.PostUploadStepsOptions">PostUploadStepsOptions</a>
+
+---
+
+##### `useReleaseNotes` <a name="useReleaseNotes" id="@xpertss/projen-types.MavenCentralPublish.useReleaseNotes"></a>
+
+```typescript
+public useReleaseNotes(command: string): void
+```
+
+Writes the GitHub Release body with this command instead of GitHub's generated notes.
+
+It runs before the tag exists, with `VERSION` and
+`NOTES_FILE` (where to write the Markdown) in its environment.
+
+###### `command`<sup>Required</sup> <a name="command" id="@xpertss/projen-types.MavenCentralPublish.useReleaseNotes.parameter.command"></a>
+
+- *Type:* string
+
+---
+
 #### Static Functions <a name="Static Functions" id="Static Functions"></a>
 
 | **Name** | **Description** |
@@ -13564,6 +13619,7 @@ Test whether the given construct is a component.
 | --- | --- | --- |
 | <code><a href="#@xpertss/projen-types.MavenCentralPublish.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
 | <code><a href="#@xpertss/projen-types.MavenCentralPublish.property.project">project</a></code> | <code>projen.Project</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.MavenCentralPublish.property.workflow">workflow</a></code> | <code>projen.github.GithubWorkflow</code> | The `publish-maven-central` workflow. |
 
 ---
 
@@ -13586,6 +13642,20 @@ public readonly project: Project;
 ```
 
 - *Type:* projen.Project
+
+---
+
+##### `workflow`<sup>Required</sup> <a name="workflow" id="@xpertss/projen-types.MavenCentralPublish.property.workflow"></a>
+
+```typescript
+public readonly workflow: GithubWorkflow;
+```
+
+- *Type:* projen.github.GithubWorkflow
+
+The `publish-maven-central` workflow.
+
+Its trigger and job are added at synth time.
 
 ---
 
@@ -14025,7 +14095,9 @@ new MavenPom(project: Project, options: MavenPomOptions)
 | <code><a href="#@xpertss/projen-types.MavenPom.addPluginRepository">addPluginRepository</a></code> | Adds a `<pluginRepository>`. |
 | <code><a href="#@xpertss/projen-types.MavenPom.addProperty">addProperty</a></code> | Sets a `<properties>` entry. |
 | <code><a href="#@xpertss/projen-types.MavenPom.addRepository">addRepository</a></code> | Adds a `<repository>`. |
+| <code><a href="#@xpertss/projen-types.MavenPom.addResource">addResource</a></code> | Adds a `<build><resources>` entry. |
 | <code><a href="#@xpertss/projen-types.MavenPom.addTestDependency">addTestDependency</a></code> | Adds a `test`-scoped dependency. |
+| <code><a href="#@xpertss/projen-types.MavenPom.hasBom">hasBom</a></code> | True if a BOM with these `groupId/artifactId` coordinates is imported. |
 | <code><a href="#@xpertss/projen-types.MavenPom.hasPlugin">hasPlugin</a></code> | True if a plugin with these `groupId/artifactId` coordinates is in `<plugins>`. |
 | <code><a href="#@xpertss/projen-types.MavenPom.removeBom">removeBom</a></code> | Removes a BOM import added by `addBom`, if present. |
 | <code><a href="#@xpertss/projen-types.MavenPom.setScm">setScm</a></code> | Sets the `<scm>` block. |
@@ -14324,6 +14396,33 @@ Adds a `<repository>`.
 
 ---
 
+##### `addResource` <a name="addResource" id="@xpertss/projen-types.MavenPom.addResource"></a>
+
+```typescript
+public addResource(directory: string, targetPath?: string): void
+```
+
+Adds a `<build><resources>` entry.
+
+Once any is added, Maven uses only the
+listed ones, so add `src/main/resources` too if the module has its own.
+
+###### `directory`<sup>Required</sup> <a name="directory" id="@xpertss/projen-types.MavenPom.addResource.parameter.directory"></a>
+
+- *Type:* string
+
+the directory to copy, relative to this pom.
+
+---
+
+###### `targetPath`<sup>Optional</sup> <a name="targetPath" id="@xpertss/projen-types.MavenPom.addResource.parameter.targetPath"></a>
+
+- *Type:* string
+
+where under the output directory it goes.
+
+---
+
 ##### `addTestDependency` <a name="addTestDependency" id="@xpertss/projen-types.MavenPom.addTestDependency"></a>
 
 ```typescript
@@ -14333,6 +14432,20 @@ public addTestDependency(spec: string): void
 Adds a `test`-scoped dependency.
 
 ###### `spec`<sup>Required</sup> <a name="spec" id="@xpertss/projen-types.MavenPom.addTestDependency.parameter.spec"></a>
+
+- *Type:* string
+
+---
+
+##### `hasBom` <a name="hasBom" id="@xpertss/projen-types.MavenPom.hasBom"></a>
+
+```typescript
+public hasBom(coordinates: string): boolean
+```
+
+True if a BOM with these `groupId/artifactId` coordinates is imported.
+
+###### `coordinates`<sup>Required</sup> <a name="coordinates" id="@xpertss/projen-types.MavenPom.hasBom.parameter.coordinates"></a>
 
 - *Type:* string
 
@@ -14840,6 +14953,2647 @@ public readonly workflow: GithubWorkflow;
 ```
 
 - *Type:* projen.github.GithubWorkflow
+
+---
+
+
+### OpenApiBreakingCheck <a name="OpenApiBreakingCheck" id="@xpertss/projen-types.OpenApiBreakingCheck"></a>
+
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
+The contract checks of a pull request (F048), against the specs at the latest `vX.Y.Z` tag, classified by `oasdiff`:.
+
+protocol version: each spec's `info.version` must get a new major for a
+  breaking change and at least a new minor for any other API change;
+- breaking change: a breaking change needs a breaking release, i.e. the PR
+  title (which the squash merge makes the commit) is `feat!:`/`fix!:`, or a
+  commit already merged since the tag is marked breaking.
+
+Also adds `openapi:release-notes`, which writes the GitHub Release body.
+Both run `lib/openapi/contract-check.js` from this package.
+
+#### Initializers <a name="Initializers" id="@xpertss/projen-types.OpenApiBreakingCheck.Initializer"></a>
+
+```typescript
+import { OpenApiBreakingCheck } from '@xpertss/projen-types'
+
+new OpenApiBreakingCheck(project: JavaMavenProject, options: OpenApiBreakingCheckOptions)
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiBreakingCheck.Initializer.parameter.project">project</a></code> | <code><a href="#@xpertss/projen-types.JavaMavenProject">JavaMavenProject</a></code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiBreakingCheck.Initializer.parameter.options">options</a></code> | <code><a href="#@xpertss/projen-types.OpenApiBreakingCheckOptions">OpenApiBreakingCheckOptions</a></code> | *No description.* |
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.OpenApiBreakingCheck.Initializer.parameter.project"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.JavaMavenProject">JavaMavenProject</a>
+
+---
+
+##### `options`<sup>Required</sup> <a name="options" id="@xpertss/projen-types.OpenApiBreakingCheck.Initializer.parameter.options"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiBreakingCheckOptions">OpenApiBreakingCheckOptions</a>
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiBreakingCheck.toString">toString</a></code> | Returns a string representation of this construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiBreakingCheck.with">with</a></code> | Applies one or more mixins to this construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiBreakingCheck.postProjectCreation">postProjectCreation</a></code> | Called once, right after `postSynthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.OpenApiBreakingCheck.postSynthesize">postSynthesize</a></code> | Called after synthesis. |
+| <code><a href="#@xpertss/projen-types.OpenApiBreakingCheck.preSynthesize">preSynthesize</a></code> | Called before synthesis. |
+| <code><a href="#@xpertss/projen-types.OpenApiBreakingCheck.projectCreation">projectCreation</a></code> | Called once, right after `synthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.OpenApiBreakingCheck.synthesize">synthesize</a></code> | Synthesizes files to the project output directory. |
+
+---
+
+##### `toString` <a name="toString" id="@xpertss/projen-types.OpenApiBreakingCheck.toString"></a>
+
+```typescript
+public toString(): string
+```
+
+Returns a string representation of this construct.
+
+##### `with` <a name="with" id="@xpertss/projen-types.OpenApiBreakingCheck.with"></a>
+
+```typescript
+public with(mixins: ...IMixin[]): IConstruct
+```
+
+Applies one or more mixins to this construct.
+
+Mixins are applied in order. The list of constructs is captured at the
+start of the call, so constructs added by a mixin will not be visited.
+Use multiple `with()` calls if subsequent mixins should apply to added
+constructs.
+
+###### `mixins`<sup>Required</sup> <a name="mixins" id="@xpertss/projen-types.OpenApiBreakingCheck.with.parameter.mixins"></a>
+
+- *Type:* ...constructs.IMixin[]
+
+The mixins to apply.
+
+---
+
+##### `postProjectCreation` <a name="postProjectCreation" id="@xpertss/projen-types.OpenApiBreakingCheck.postProjectCreation"></a>
+
+```typescript
+public postProjectCreation(initProject: InitProject): void
+```
+
+Called once, right after `postSynthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+It is also skipped when post-synthesis steps are disabled, e.g. `--no-post` or `PROJEN_DISABLE_POST`.
+Use it for one-off setup that can be turned off by the user, like running a task to give the user immediate
+feedback on their new project. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.OpenApiBreakingCheck.postProjectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `postSynthesize` <a name="postSynthesize" id="@xpertss/projen-types.OpenApiBreakingCheck.postSynthesize"></a>
+
+```typescript
+public postSynthesize(): void
+```
+
+Called after synthesis.
+
+Order is *not* guaranteed.
+
+##### `preSynthesize` <a name="preSynthesize" id="@xpertss/projen-types.OpenApiBreakingCheck.preSynthesize"></a>
+
+```typescript
+public preSynthesize(): void
+```
+
+Called before synthesis.
+
+##### `projectCreation` <a name="projectCreation" id="@xpertss/projen-types.OpenApiBreakingCheck.projectCreation"></a>
+
+```typescript
+public projectCreation(initProject: InitProject): void
+```
+
+Called once, right after `synthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+Use it for deterministic, one-off file generation. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.OpenApiBreakingCheck.projectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `synthesize` <a name="synthesize" id="@xpertss/projen-types.OpenApiBreakingCheck.synthesize"></a>
+
+```typescript
+public synthesize(): void
+```
+
+Synthesizes files to the project output directory.
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiBreakingCheck.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiBreakingCheck.isComponent">isComponent</a></code> | Test whether the given construct is a component. |
+
+---
+
+##### `isConstruct` <a name="isConstruct" id="@xpertss/projen-types.OpenApiBreakingCheck.isConstruct"></a>
+
+```typescript
+import { OpenApiBreakingCheck } from '@xpertss/projen-types'
+
+OpenApiBreakingCheck.isConstruct(x: any)
+```
+
+Checks if `x` is a construct.
+
+Use this method instead of `instanceof` to properly detect `Construct`
+instances, even when the construct library is symlinked.
+
+Explanation: in JavaScript, multiple copies of the `constructs` library on
+disk are seen as independent, completely different libraries. As a
+consequence, the class `Construct` in each copy of the `constructs` library
+is seen as a different class, and an instance of one class will not test as
+`instanceof` the other class. `npm install` will not create installations
+like this, but users may manually symlink construct libraries together or
+use a monorepo tool: in those cases, multiple copies of the `constructs`
+library can be accidentally installed, and `instanceof` will behave
+unpredictably. It is safest to avoid using `instanceof`, and using
+this type-testing method instead.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.OpenApiBreakingCheck.isConstruct.parameter.x"></a>
+
+- *Type:* any
+
+Any object.
+
+---
+
+##### `isComponent` <a name="isComponent" id="@xpertss/projen-types.OpenApiBreakingCheck.isComponent"></a>
+
+```typescript
+import { OpenApiBreakingCheck } from '@xpertss/projen-types'
+
+OpenApiBreakingCheck.isComponent(x: any)
+```
+
+Test whether the given construct is a component.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.OpenApiBreakingCheck.isComponent.parameter.x"></a>
+
+- *Type:* any
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiBreakingCheck.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
+| <code><a href="#@xpertss/projen-types.OpenApiBreakingCheck.property.project">project</a></code> | <code>projen.Project</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiBreakingCheck.property.releaseNotesTask">releaseNotesTask</a></code> | <code>projen.Task</code> | `openapi:release-notes`. |
+| <code><a href="#@xpertss/projen-types.OpenApiBreakingCheck.property.task">task</a></code> | <code>projen.Task</code> | `openapi:check`. |
+
+---
+
+##### `node`<sup>Required</sup> <a name="node" id="@xpertss/projen-types.OpenApiBreakingCheck.property.node"></a>
+
+```typescript
+public readonly node: Node;
+```
+
+- *Type:* constructs.Node
+
+The tree node.
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.OpenApiBreakingCheck.property.project"></a>
+
+```typescript
+public readonly project: Project;
+```
+
+- *Type:* projen.Project
+
+---
+
+##### `releaseNotesTask`<sup>Required</sup> <a name="releaseNotesTask" id="@xpertss/projen-types.OpenApiBreakingCheck.property.releaseNotesTask"></a>
+
+```typescript
+public readonly releaseNotesTask: Task;
+```
+
+- *Type:* projen.Task
+
+`openapi:release-notes`.
+
+---
+
+##### `task`<sup>Required</sup> <a name="task" id="@xpertss/projen-types.OpenApiBreakingCheck.property.task"></a>
+
+```typescript
+public readonly task: Task;
+```
+
+- *Type:* projen.Task
+
+`openapi:check`.
+
+Needs `oasdiff` on `PATH` (or in `OASDIFF`).
+
+---
+
+
+### OpenApiContractProject <a name="OpenApiContractProject" id="@xpertss/projen-types.OpenApiContractProject"></a>
+
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
+A repo of OpenAPI specs that publishes everything its consumers build against from one release (F048): the specs jar (`api-specs`) and a Java client (`java-client`) to Maven Central, and optionally a TypeScript client (`ts-client`) to npmjs.com.
+
+It is a `JavaLibraryProject` (multi-module), so it keeps that type's Central
+release: the version computed from the commits, `release:version`, signing,
+and the on-demand `publish-maven-central` workflow, which here also publishes
+the TypeScript client (after Central, before the tag; `skip_central` finishes
+a run whose npm step failed) and writes the GitHub Release from the commits
+grouped by scope plus every spec's protocol version. There is no changelog
+file.
+
+Each spec's `info.version` is its protocol version. Pull requests run
+Spectral (in the build) and the contract job: `oasdiff` against the latest
+tag, requiring a major `info.version` bump for a breaking change and a
+minor one for any other API change, and a breaking PR title for a breaking
+change (`breakingChangeCheck`).
+
+#### Initializers <a name="Initializers" id="@xpertss/projen-types.OpenApiContractProject.Initializer"></a>
+
+```typescript
+import { OpenApiContractProject } from '@xpertss/projen-types'
+
+new OpenApiContractProject(options: OpenApiContractProjectOptions)
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.Initializer.parameter.options">options</a></code> | <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions">OpenApiContractProjectOptions</a></code> | *No description.* |
+
+---
+
+##### `options`<sup>Required</sup> <a name="options" id="@xpertss/projen-types.OpenApiContractProject.Initializer.parameter.options"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiContractProjectOptions">OpenApiContractProjectOptions</a>
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.toString">toString</a></code> | Returns a string representation of this construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.with">with</a></code> | Applies one or more mixins to this construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.addExcludeFromCleanup">addExcludeFromCleanup</a></code> | Exclude the matching files from pre-synth cleanup. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.addGitIgnore">addGitIgnore</a></code> | Adds a .gitignore pattern. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.addPackageIgnore">addPackageIgnore</a></code> | Exclude these files from the bundled package. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.addTask">addTask</a></code> | Adds a new task to this project. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.annotateGenerated">annotateGenerated</a></code> | Marks the provided file(s) as being generated. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.postSynthesize">postSynthesize</a></code> | Called after all components are synthesized. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.preSynthesize">preSynthesize</a></code> | Called before all components are synthesized. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.removeTask">removeTask</a></code> | Removes a task from a project. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.runTaskCommand">runTaskCommand</a></code> | Returns the shell command to execute in order to run a task. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.synth">synth</a></code> | Synthesize all project files into `outdir`. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.tryFindFile">tryFindFile</a></code> | Finds a file at the specified relative path within this project and all its subprojects. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.tryFindObjectFile">tryFindObjectFile</a></code> | Finds an object file (like JsonFile, YamlFile, etc.) by name. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.tryRemoveFile">tryRemoveFile</a></code> | Finds a file at the specified relative path within this project and removes it. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.addBom">addBom</a></code> | Imports a BOM into the root `<dependencyManagement>` (`type=pom`, `scope=import`). |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.addDependency">addDependency</a></code> | Adds a compile-scope dependency to the root pom. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.addManagedDependency">addManagedDependency</a></code> | Pins a version in the root `<dependencyManagement>` without adding the dependency, so modules (or the root) can use it versionless. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.addModule">addModule</a></code> | Adds a Maven module in `dir` (relative to the repo root; |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.addPlugin">addPlugin</a></code> | Adds a build plugin to the root pom (inherited by every module). |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.addTestDependency">addTestDependency</a></code> | Adds a test-scope dependency to the root pom (inherited by every module). |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.pinnedVersion">pinnedVersion</a></code> | The exact version this project uses for a `groupId/artifactId` it pins by default: the `pluginVersions` override if set, otherwise the default for `javaVersion`. |
+
+---
+
+##### `toString` <a name="toString" id="@xpertss/projen-types.OpenApiContractProject.toString"></a>
+
+```typescript
+public toString(): string
+```
+
+Returns a string representation of this construct.
+
+##### `with` <a name="with" id="@xpertss/projen-types.OpenApiContractProject.with"></a>
+
+```typescript
+public with(mixins: ...IMixin[]): IConstruct
+```
+
+Applies one or more mixins to this construct.
+
+Mixins are applied in order. The list of constructs is captured at the
+start of the call, so constructs added by a mixin will not be visited.
+Use multiple `with()` calls if subsequent mixins should apply to added
+constructs.
+
+###### `mixins`<sup>Required</sup> <a name="mixins" id="@xpertss/projen-types.OpenApiContractProject.with.parameter.mixins"></a>
+
+- *Type:* ...constructs.IMixin[]
+
+The mixins to apply.
+
+---
+
+##### `addExcludeFromCleanup` <a name="addExcludeFromCleanup" id="@xpertss/projen-types.OpenApiContractProject.addExcludeFromCleanup"></a>
+
+```typescript
+public addExcludeFromCleanup(globs: ...string[]): void
+```
+
+Exclude the matching files from pre-synth cleanup.
+
+Can be used when, for example, some
+source files include the projen marker and we don't want them to be erased during synth.
+
+###### `globs`<sup>Required</sup> <a name="globs" id="@xpertss/projen-types.OpenApiContractProject.addExcludeFromCleanup.parameter.globs"></a>
+
+- *Type:* ...string[]
+
+The glob patterns to match.
+
+---
+
+##### `addGitIgnore` <a name="addGitIgnore" id="@xpertss/projen-types.OpenApiContractProject.addGitIgnore"></a>
+
+```typescript
+public addGitIgnore(pattern: string): void
+```
+
+Adds a .gitignore pattern.
+
+###### `pattern`<sup>Required</sup> <a name="pattern" id="@xpertss/projen-types.OpenApiContractProject.addGitIgnore.parameter.pattern"></a>
+
+- *Type:* string
+
+The glob pattern to ignore.
+
+---
+
+##### `addPackageIgnore` <a name="addPackageIgnore" id="@xpertss/projen-types.OpenApiContractProject.addPackageIgnore"></a>
+
+```typescript
+public addPackageIgnore(_pattern: string): void
+```
+
+Exclude these files from the bundled package.
+
+Implemented by project types based on the
+packaging mechanism. For example, `NodeProject` delegates this to `.npmignore`.
+
+###### `_pattern`<sup>Required</sup> <a name="_pattern" id="@xpertss/projen-types.OpenApiContractProject.addPackageIgnore.parameter._pattern"></a>
+
+- *Type:* string
+
+The glob pattern to exclude.
+
+---
+
+##### `addTask` <a name="addTask" id="@xpertss/projen-types.OpenApiContractProject.addTask"></a>
+
+```typescript
+public addTask(name: string, props?: TaskOptions): Task
+```
+
+Adds a new task to this project.
+
+This will fail if the project already has
+a task with this name.
+
+###### `name`<sup>Required</sup> <a name="name" id="@xpertss/projen-types.OpenApiContractProject.addTask.parameter.name"></a>
+
+- *Type:* string
+
+The task name to add.
+
+---
+
+###### `props`<sup>Optional</sup> <a name="props" id="@xpertss/projen-types.OpenApiContractProject.addTask.parameter.props"></a>
+
+- *Type:* projen.TaskOptions
+
+Task properties.
+
+---
+
+##### `annotateGenerated` <a name="annotateGenerated" id="@xpertss/projen-types.OpenApiContractProject.annotateGenerated"></a>
+
+```typescript
+public annotateGenerated(glob: string): void
+```
+
+Marks the provided file(s) as being generated.
+
+This is achieved using the
+github-linguist attributes. Generated files do not count against the
+repository statistics and language breakdown.
+
+> [https://github.com/github/linguist/blob/master/docs/overrides.md](https://github.com/github/linguist/blob/master/docs/overrides.md)
+
+###### `glob`<sup>Required</sup> <a name="glob" id="@xpertss/projen-types.OpenApiContractProject.annotateGenerated.parameter.glob"></a>
+
+- *Type:* string
+
+the glob pattern to match (could be a file path).
+
+---
+
+##### `postSynthesize` <a name="postSynthesize" id="@xpertss/projen-types.OpenApiContractProject.postSynthesize"></a>
+
+```typescript
+public postSynthesize(): void
+```
+
+Called after all components are synthesized.
+
+Order is *not* guaranteed.
+
+##### `preSynthesize` <a name="preSynthesize" id="@xpertss/projen-types.OpenApiContractProject.preSynthesize"></a>
+
+```typescript
+public preSynthesize(): void
+```
+
+Called before all components are synthesized.
+
+##### `removeTask` <a name="removeTask" id="@xpertss/projen-types.OpenApiContractProject.removeTask"></a>
+
+```typescript
+public removeTask(name: string): Task
+```
+
+Removes a task from a project.
+
+###### `name`<sup>Required</sup> <a name="name" id="@xpertss/projen-types.OpenApiContractProject.removeTask.parameter.name"></a>
+
+- *Type:* string
+
+The name of the task to remove.
+
+---
+
+##### `runTaskCommand` <a name="runTaskCommand" id="@xpertss/projen-types.OpenApiContractProject.runTaskCommand"></a>
+
+```typescript
+public runTaskCommand(task: Task): string
+```
+
+Returns the shell command to execute in order to run a task.
+
+By default, this is `npx projen@<version> <task>`
+
+###### `task`<sup>Required</sup> <a name="task" id="@xpertss/projen-types.OpenApiContractProject.runTaskCommand.parameter.task"></a>
+
+- *Type:* projen.Task
+
+The task for which the command is required.
+
+---
+
+##### `synth` <a name="synth" id="@xpertss/projen-types.OpenApiContractProject.synth"></a>
+
+```typescript
+public synth(): void
+```
+
+Synthesize all project files into `outdir`.
+
+1. Call "this.preSynthesize()"
+2. Delete all generated files
+3. Synthesize all subprojects
+4. Synthesize all components of this project
+5. Call "projectCreation()" for all components, only if the project is being created for the first time
+6. Call "postSynthesize()" for all components of this project
+7. Call "this.postSynthesize()"
+8. Call "postProjectCreation()" for all components, only if the project is being created for the first time
+
+##### `tryFindFile` <a name="tryFindFile" id="@xpertss/projen-types.OpenApiContractProject.tryFindFile"></a>
+
+```typescript
+public tryFindFile(filePath: string): FileBase
+```
+
+Finds a file at the specified relative path within this project and all its subprojects.
+
+###### `filePath`<sup>Required</sup> <a name="filePath" id="@xpertss/projen-types.OpenApiContractProject.tryFindFile.parameter.filePath"></a>
+
+- *Type:* string
+
+The file path.
+
+If this path is relative, it will be resolved
+from the root of _this_ project.
+
+---
+
+##### `tryFindObjectFile` <a name="tryFindObjectFile" id="@xpertss/projen-types.OpenApiContractProject.tryFindObjectFile"></a>
+
+```typescript
+public tryFindObjectFile(filePath: string): ObjectFile
+```
+
+Finds an object file (like JsonFile, YamlFile, etc.) by name.
+
+###### `filePath`<sup>Required</sup> <a name="filePath" id="@xpertss/projen-types.OpenApiContractProject.tryFindObjectFile.parameter.filePath"></a>
+
+- *Type:* string
+
+The file path.
+
+---
+
+##### `tryRemoveFile` <a name="tryRemoveFile" id="@xpertss/projen-types.OpenApiContractProject.tryRemoveFile"></a>
+
+```typescript
+public tryRemoveFile(filePath: string): FileBase
+```
+
+Finds a file at the specified relative path within this project and removes it.
+
+###### `filePath`<sup>Required</sup> <a name="filePath" id="@xpertss/projen-types.OpenApiContractProject.tryRemoveFile.parameter.filePath"></a>
+
+- *Type:* string
+
+The file path.
+
+If this path is relative, it will be
+resolved from the root of _this_ project.
+
+---
+
+##### `addBom` <a name="addBom" id="@xpertss/projen-types.OpenApiContractProject.addBom"></a>
+
+```typescript
+public addBom(spec: string): void
+```
+
+Imports a BOM into the root `<dependencyManagement>` (`type=pom`, `scope=import`).
+
+###### `spec`<sup>Required</sup> <a name="spec" id="@xpertss/projen-types.OpenApiContractProject.addBom.parameter.spec"></a>
+
+- *Type:* string
+
+`groupId/artifactId@version`.
+
+---
+
+##### `addDependency` <a name="addDependency" id="@xpertss/projen-types.OpenApiContractProject.addDependency"></a>
+
+```typescript
+public addDependency(spec: string): void
+```
+
+Adds a compile-scope dependency to the root pom.
+
+In a multi-module
+project every module inherits it; use `MavenModule.addDependency` for
+one module.
+
+###### `spec`<sup>Required</sup> <a name="spec" id="@xpertss/projen-types.OpenApiContractProject.addDependency.parameter.spec"></a>
+
+- *Type:* string
+
+`groupId/artifactId[@version]` - exact version, or none when a BOM manages it.
+
+---
+
+##### `addManagedDependency` <a name="addManagedDependency" id="@xpertss/projen-types.OpenApiContractProject.addManagedDependency"></a>
+
+```typescript
+public addManagedDependency(spec: string): void
+```
+
+Pins a version in the root `<dependencyManagement>` without adding the dependency, so modules (or the root) can use it versionless.
+
+###### `spec`<sup>Required</sup> <a name="spec" id="@xpertss/projen-types.OpenApiContractProject.addManagedDependency.parameter.spec"></a>
+
+- *Type:* string
+
+`groupId/artifactId@version`.
+
+---
+
+##### `addModule` <a name="addModule" id="@xpertss/projen-types.OpenApiContractProject.addModule"></a>
+
+```typescript
+public addModule(options: MavenModuleOptions): MavenModule
+```
+
+Adds a Maven module in `dir` (relative to the repo root;
+
+may be nested,
+e.g. `tools/stub-model`) and turns the root pom into the reactor parent
+(`packaging=pom`, `<modules>` in the order added). The parent manages
+every module at `${project.version}`, so modules depend on each other
+with `addModuleDependency()`, versionless.
+
+###### `options`<sup>Required</sup> <a name="options" id="@xpertss/projen-types.OpenApiContractProject.addModule.parameter.options"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.MavenModuleOptions">MavenModuleOptions</a>
+
+---
+
+##### `addPlugin` <a name="addPlugin" id="@xpertss/projen-types.OpenApiContractProject.addPlugin"></a>
+
+```typescript
+public addPlugin(spec: string, options?: PluginOptions): void
+```
+
+Adds a build plugin to the root pom (inherited by every module).
+
+###### `spec`<sup>Required</sup> <a name="spec" id="@xpertss/projen-types.OpenApiContractProject.addPlugin.parameter.spec"></a>
+
+- *Type:* string
+
+---
+
+###### `options`<sup>Optional</sup> <a name="options" id="@xpertss/projen-types.OpenApiContractProject.addPlugin.parameter.options"></a>
+
+- *Type:* projen.java.PluginOptions
+
+---
+
+##### `addTestDependency` <a name="addTestDependency" id="@xpertss/projen-types.OpenApiContractProject.addTestDependency"></a>
+
+```typescript
+public addTestDependency(spec: string): void
+```
+
+Adds a test-scope dependency to the root pom (inherited by every module).
+
+###### `spec`<sup>Required</sup> <a name="spec" id="@xpertss/projen-types.OpenApiContractProject.addTestDependency.parameter.spec"></a>
+
+- *Type:* string
+
+---
+
+##### `pinnedVersion` <a name="pinnedVersion" id="@xpertss/projen-types.OpenApiContractProject.pinnedVersion"></a>
+
+```typescript
+public pinnedVersion(coordinates: string): string
+```
+
+The exact version this project uses for a `groupId/artifactId` it pins by default: the `pluginVersions` override if set, otherwise the default for `javaVersion`.
+
+###### `coordinates`<sup>Required</sup> <a name="coordinates" id="@xpertss/projen-types.OpenApiContractProject.pinnedVersion.parameter.coordinates"></a>
+
+- *Type:* string
+
+---
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.isProject">isProject</a></code> | Test whether the given construct is a project. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.of">of</a></code> | Find the closest ancestor project for given construct. |
+
+---
+
+##### `isConstruct` <a name="isConstruct" id="@xpertss/projen-types.OpenApiContractProject.isConstruct"></a>
+
+```typescript
+import { OpenApiContractProject } from '@xpertss/projen-types'
+
+OpenApiContractProject.isConstruct(x: any)
+```
+
+Checks if `x` is a construct.
+
+Use this method instead of `instanceof` to properly detect `Construct`
+instances, even when the construct library is symlinked.
+
+Explanation: in JavaScript, multiple copies of the `constructs` library on
+disk are seen as independent, completely different libraries. As a
+consequence, the class `Construct` in each copy of the `constructs` library
+is seen as a different class, and an instance of one class will not test as
+`instanceof` the other class. `npm install` will not create installations
+like this, but users may manually symlink construct libraries together or
+use a monorepo tool: in those cases, multiple copies of the `constructs`
+library can be accidentally installed, and `instanceof` will behave
+unpredictably. It is safest to avoid using `instanceof`, and using
+this type-testing method instead.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.OpenApiContractProject.isConstruct.parameter.x"></a>
+
+- *Type:* any
+
+Any object.
+
+---
+
+##### `isProject` <a name="isProject" id="@xpertss/projen-types.OpenApiContractProject.isProject"></a>
+
+```typescript
+import { OpenApiContractProject } from '@xpertss/projen-types'
+
+OpenApiContractProject.isProject(x: any)
+```
+
+Test whether the given construct is a project.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.OpenApiContractProject.isProject.parameter.x"></a>
+
+- *Type:* any
+
+---
+
+##### `of` <a name="of" id="@xpertss/projen-types.OpenApiContractProject.of"></a>
+
+```typescript
+import { OpenApiContractProject } from '@xpertss/projen-types'
+
+OpenApiContractProject.of(construct: IConstruct)
+```
+
+Find the closest ancestor project for given construct.
+
+When given a project, this it the project itself.
+
+###### `construct`<sup>Required</sup> <a name="construct" id="@xpertss/projen-types.OpenApiContractProject.of.parameter.construct"></a>
+
+- *Type:* constructs.IConstruct
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.buildTask">buildTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.commitGenerated">commitGenerated</a></code> | <code>boolean</code> | Whether to commit the managed files by default. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.compileTask">compileTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.components">components</a></code> | <code>projen.Component[]</code> | Returns all the components within this project. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.deps">deps</a></code> | <code>projen.Dependencies</code> | Project dependencies. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.ejected">ejected</a></code> | <code>boolean</code> | Whether or not the project is being ejected. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.files">files</a></code> | <code>projen.FileBase[]</code> | All files in this project. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.gitattributes">gitattributes</a></code> | <code>projen.GitAttributesFile</code> | The .gitattributes file for this repository. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.gitignore">gitignore</a></code> | <code>projen.IgnoreFile</code> | .gitignore. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.logger">logger</a></code> | <code>projen.Logger</code> | Logging utilities. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.name">name</a></code> | <code>string</code> | Project name. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.outdir">outdir</a></code> | <code>string</code> | Absolute output directory of this project. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.packageTask">packageTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.postCompileTask">postCompileTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.preCompileTask">preCompileTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.projectBuild">projectBuild</a></code> | <code>projen.ProjectBuild</code> | Manages the build process of the project. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.projenCommand">projenCommand</a></code> | <code>string</code> | The command to use in order to run the projen CLI. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.root">root</a></code> | <code>projen.Project</code> | The root project. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.subprojects">subprojects</a></code> | <code>projen.Project[]</code> | Returns all the subprojects within this project. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.tasks">tasks</a></code> | <code>projen.Tasks</code> | Project tasks. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.testTask">testTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.defaultTask">defaultTask</a></code> | <code>projen.Task</code> | This is the "default" task, the one that executes "projen". |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.initProject">initProject</a></code> | <code>projen.InitProject</code> | The options used when this project is bootstrapped via `projen new`. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.parent">parent</a></code> | <code>projen.Project</code> | A parent project. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.autoApprove">autoApprove</a></code> | <code>projen.github.AutoApprove</code> | Auto approve set up for this project. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.devContainer">devContainer</a></code> | <code>projen.vscode.DevContainer</code> | Access for .devcontainer.json (used for GitHub Codespaces). |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.github">github</a></code> | <code>projen.github.GitHub</code> | Access all github components. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.gitpod">gitpod</a></code> | <code>projen.Gitpod</code> | Access for Gitpod. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.vscode">vscode</a></code> | <code>projen.vscode.VsCode</code> | Access all VSCode components. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.buildVerifyWorkflow">buildVerifyWorkflow</a></code> | <code>projen.github.TaskWorkflow</code> | The PR build workflow (`build.yml`). Add jobs to it with `buildVerifyWorkflow.addJob(id, job)`; use `ciSetupSteps` for a job that needs Node, the projen toolchain, and the JDK. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.ciSetupSteps">ciSetupSteps</a></code> | <code>projen.github.workflows.JobStep[]</code> | Steps that install Node (pinned), `npm ci`, and the project's JDK with a Maven cache - the setup every Maven CI job in this repo needs. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.javaVersion">javaVersion</a></code> | <code>string</code> | The canonical Java line the build targets (`17`, `21`, `25`). |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.modules">modules</a></code> | <code><a href="#@xpertss/projen-types.MavenModule">MavenModule</a>[]</code> | The modules added with `addModule()`, in order. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.pom">pom</a></code> | <code><a href="#@xpertss/projen-types.MavenPom">MavenPom</a></code> | The root `pom.xml`. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.upgradeTask">upgradeTask</a></code> | <code>projen.Task</code> | Prints available dependency/plugin updates (`npx projen upgrade`). |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.sonarWorkflow">sonarWorkflow</a></code> | <code><a href="#@xpertss/projen-types.SonarWorkflow">SonarWorkflow</a></code> | Set only when `sonarHostUrl` is provided. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.centralPublish">centralPublish</a></code> | <code><a href="#@xpertss/projen-types.MavenCentralPublish">MavenCentralPublish</a></code> | The Maven Central publish workflow. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.contractCheck">contractCheck</a></code> | <code><a href="#@xpertss/projen-types.OpenApiBreakingCheck">OpenApiBreakingCheck</a></code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.javaClient">javaClient</a></code> | <code><a href="#@xpertss/projen-types.OpenApiJavaClient">OpenApiJavaClient</a></code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.lint">lint</a></code> | <code><a href="#@xpertss/projen-types.OpenApiLint">OpenApiLint</a></code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.specs">specs</a></code> | <code><a href="#@xpertss/projen-types.OpenApiSpec">OpenApiSpec</a>[]</code> | The specs, with their defaults filled in. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.specsModule">specsModule</a></code> | <code><a href="#@xpertss/projen-types.OpenApiSpecsModule">OpenApiSpecsModule</a></code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.typescriptClient">typescriptClient</a></code> | <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClient">OpenApiTypeScriptClient</a></code> | Set only when `typescriptClient` is given. |
+
+---
+
+##### `node`<sup>Required</sup> <a name="node" id="@xpertss/projen-types.OpenApiContractProject.property.node"></a>
+
+```typescript
+public readonly node: Node;
+```
+
+- *Type:* constructs.Node
+
+The tree node.
+
+---
+
+##### `buildTask`<sup>Required</sup> <a name="buildTask" id="@xpertss/projen-types.OpenApiContractProject.property.buildTask"></a>
+
+```typescript
+public readonly buildTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `commitGenerated`<sup>Required</sup> <a name="commitGenerated" id="@xpertss/projen-types.OpenApiContractProject.property.commitGenerated"></a>
+
+```typescript
+public readonly commitGenerated: boolean;
+```
+
+- *Type:* boolean
+
+Whether to commit the managed files by default.
+
+---
+
+##### `compileTask`<sup>Required</sup> <a name="compileTask" id="@xpertss/projen-types.OpenApiContractProject.property.compileTask"></a>
+
+```typescript
+public readonly compileTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `components`<sup>Required</sup> <a name="components" id="@xpertss/projen-types.OpenApiContractProject.property.components"></a>
+
+```typescript
+public readonly components: Component[];
+```
+
+- *Type:* projen.Component[]
+
+Returns all the components within this project.
+
+---
+
+##### `deps`<sup>Required</sup> <a name="deps" id="@xpertss/projen-types.OpenApiContractProject.property.deps"></a>
+
+```typescript
+public readonly deps: Dependencies;
+```
+
+- *Type:* projen.Dependencies
+
+Project dependencies.
+
+---
+
+##### `ejected`<sup>Required</sup> <a name="ejected" id="@xpertss/projen-types.OpenApiContractProject.property.ejected"></a>
+
+```typescript
+public readonly ejected: boolean;
+```
+
+- *Type:* boolean
+
+Whether or not the project is being ejected.
+
+---
+
+##### `files`<sup>Required</sup> <a name="files" id="@xpertss/projen-types.OpenApiContractProject.property.files"></a>
+
+```typescript
+public readonly files: FileBase[];
+```
+
+- *Type:* projen.FileBase[]
+
+All files in this project.
+
+---
+
+##### `gitattributes`<sup>Required</sup> <a name="gitattributes" id="@xpertss/projen-types.OpenApiContractProject.property.gitattributes"></a>
+
+```typescript
+public readonly gitattributes: GitAttributesFile;
+```
+
+- *Type:* projen.GitAttributesFile
+
+The .gitattributes file for this repository.
+
+---
+
+##### `gitignore`<sup>Required</sup> <a name="gitignore" id="@xpertss/projen-types.OpenApiContractProject.property.gitignore"></a>
+
+```typescript
+public readonly gitignore: IgnoreFile;
+```
+
+- *Type:* projen.IgnoreFile
+
+.gitignore.
+
+---
+
+##### `logger`<sup>Required</sup> <a name="logger" id="@xpertss/projen-types.OpenApiContractProject.property.logger"></a>
+
+```typescript
+public readonly logger: Logger;
+```
+
+- *Type:* projen.Logger
+
+Logging utilities.
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="@xpertss/projen-types.OpenApiContractProject.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+Project name.
+
+---
+
+##### `outdir`<sup>Required</sup> <a name="outdir" id="@xpertss/projen-types.OpenApiContractProject.property.outdir"></a>
+
+```typescript
+public readonly outdir: string;
+```
+
+- *Type:* string
+
+Absolute output directory of this project.
+
+---
+
+##### `packageTask`<sup>Required</sup> <a name="packageTask" id="@xpertss/projen-types.OpenApiContractProject.property.packageTask"></a>
+
+```typescript
+public readonly packageTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `postCompileTask`<sup>Required</sup> <a name="postCompileTask" id="@xpertss/projen-types.OpenApiContractProject.property.postCompileTask"></a>
+
+```typescript
+public readonly postCompileTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `preCompileTask`<sup>Required</sup> <a name="preCompileTask" id="@xpertss/projen-types.OpenApiContractProject.property.preCompileTask"></a>
+
+```typescript
+public readonly preCompileTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `projectBuild`<sup>Required</sup> <a name="projectBuild" id="@xpertss/projen-types.OpenApiContractProject.property.projectBuild"></a>
+
+```typescript
+public readonly projectBuild: ProjectBuild;
+```
+
+- *Type:* projen.ProjectBuild
+
+Manages the build process of the project.
+
+---
+
+##### `projenCommand`<sup>Required</sup> <a name="projenCommand" id="@xpertss/projen-types.OpenApiContractProject.property.projenCommand"></a>
+
+```typescript
+public readonly projenCommand: string;
+```
+
+- *Type:* string
+
+The command to use in order to run the projen CLI.
+
+---
+
+##### `root`<sup>Required</sup> <a name="root" id="@xpertss/projen-types.OpenApiContractProject.property.root"></a>
+
+```typescript
+public readonly root: Project;
+```
+
+- *Type:* projen.Project
+
+The root project.
+
+---
+
+##### `subprojects`<sup>Required</sup> <a name="subprojects" id="@xpertss/projen-types.OpenApiContractProject.property.subprojects"></a>
+
+```typescript
+public readonly subprojects: Project[];
+```
+
+- *Type:* projen.Project[]
+
+Returns all the subprojects within this project.
+
+---
+
+##### `tasks`<sup>Required</sup> <a name="tasks" id="@xpertss/projen-types.OpenApiContractProject.property.tasks"></a>
+
+```typescript
+public readonly tasks: Tasks;
+```
+
+- *Type:* projen.Tasks
+
+Project tasks.
+
+---
+
+##### `testTask`<sup>Required</sup> <a name="testTask" id="@xpertss/projen-types.OpenApiContractProject.property.testTask"></a>
+
+```typescript
+public readonly testTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `defaultTask`<sup>Optional</sup> <a name="defaultTask" id="@xpertss/projen-types.OpenApiContractProject.property.defaultTask"></a>
+
+```typescript
+public readonly defaultTask: Task;
+```
+
+- *Type:* projen.Task
+
+This is the "default" task, the one that executes "projen".
+
+Undefined if
+the project is being ejected.
+
+---
+
+##### ~~`initProject`~~<sup>Optional</sup> <a name="initProject" id="@xpertss/projen-types.OpenApiContractProject.property.initProject"></a>
+
+- *Deprecated:* use the `initProject` argument passed to `Component.projectCreation()` instead.
+
+```typescript
+public readonly initProject: InitProject;
+```
+
+- *Type:* projen.InitProject
+
+The options used when this project is bootstrapped via `projen new`.
+
+It
+includes the original set of options passed to the CLI and also the JSII
+FQN of the project type.
+
+---
+
+##### `parent`<sup>Optional</sup> <a name="parent" id="@xpertss/projen-types.OpenApiContractProject.property.parent"></a>
+
+```typescript
+public readonly parent: Project;
+```
+
+- *Type:* projen.Project
+
+A parent project.
+
+If undefined, this is the root project.
+
+---
+
+##### `autoApprove`<sup>Optional</sup> <a name="autoApprove" id="@xpertss/projen-types.OpenApiContractProject.property.autoApprove"></a>
+
+```typescript
+public readonly autoApprove: AutoApprove;
+```
+
+- *Type:* projen.github.AutoApprove
+
+Auto approve set up for this project.
+
+---
+
+##### `devContainer`<sup>Optional</sup> <a name="devContainer" id="@xpertss/projen-types.OpenApiContractProject.property.devContainer"></a>
+
+```typescript
+public readonly devContainer: DevContainer;
+```
+
+- *Type:* projen.vscode.DevContainer
+
+Access for .devcontainer.json (used for GitHub Codespaces).
+
+This will be `undefined` if devContainer boolean is false
+
+---
+
+##### `github`<sup>Optional</sup> <a name="github" id="@xpertss/projen-types.OpenApiContractProject.property.github"></a>
+
+```typescript
+public readonly github: GitHub;
+```
+
+- *Type:* projen.github.GitHub
+
+Access all github components.
+
+This will be `undefined` for subprojects.
+
+---
+
+##### `gitpod`<sup>Optional</sup> <a name="gitpod" id="@xpertss/projen-types.OpenApiContractProject.property.gitpod"></a>
+
+```typescript
+public readonly gitpod: Gitpod;
+```
+
+- *Type:* projen.Gitpod
+
+Access for Gitpod.
+
+This will be `undefined` if gitpod boolean is false
+
+---
+
+##### `vscode`<sup>Optional</sup> <a name="vscode" id="@xpertss/projen-types.OpenApiContractProject.property.vscode"></a>
+
+```typescript
+public readonly vscode: VsCode;
+```
+
+- *Type:* projen.vscode.VsCode
+
+Access all VSCode components.
+
+This will be `undefined` for subprojects.
+
+---
+
+##### `buildVerifyWorkflow`<sup>Required</sup> <a name="buildVerifyWorkflow" id="@xpertss/projen-types.OpenApiContractProject.property.buildVerifyWorkflow"></a>
+
+```typescript
+public readonly buildVerifyWorkflow: TaskWorkflow;
+```
+
+- *Type:* projen.github.TaskWorkflow
+
+The PR build workflow (`build.yml`). Add jobs to it with `buildVerifyWorkflow.addJob(id, job)`; use `ciSetupSteps` for a job that needs Node, the projen toolchain, and the JDK.
+
+---
+
+##### `ciSetupSteps`<sup>Required</sup> <a name="ciSetupSteps" id="@xpertss/projen-types.OpenApiContractProject.property.ciSetupSteps"></a>
+
+```typescript
+public readonly ciSetupSteps: JobStep[];
+```
+
+- *Type:* projen.github.workflows.JobStep[]
+
+Steps that install Node (pinned), `npm ci`, and the project's JDK with a Maven cache - the setup every Maven CI job in this repo needs.
+
+---
+
+##### `javaVersion`<sup>Required</sup> <a name="javaVersion" id="@xpertss/projen-types.OpenApiContractProject.property.javaVersion"></a>
+
+```typescript
+public readonly javaVersion: string;
+```
+
+- *Type:* string
+
+The canonical Java line the build targets (`17`, `21`, `25`).
+
+---
+
+##### `modules`<sup>Required</sup> <a name="modules" id="@xpertss/projen-types.OpenApiContractProject.property.modules"></a>
+
+```typescript
+public readonly modules: MavenModule[];
+```
+
+- *Type:* <a href="#@xpertss/projen-types.MavenModule">MavenModule</a>[]
+
+The modules added with `addModule()`, in order.
+
+---
+
+##### `pom`<sup>Required</sup> <a name="pom" id="@xpertss/projen-types.OpenApiContractProject.property.pom"></a>
+
+```typescript
+public readonly pom: MavenPom;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.MavenPom">MavenPom</a>
+
+The root `pom.xml`.
+
+---
+
+##### `upgradeTask`<sup>Required</sup> <a name="upgradeTask" id="@xpertss/projen-types.OpenApiContractProject.property.upgradeTask"></a>
+
+```typescript
+public readonly upgradeTask: Task;
+```
+
+- *Type:* projen.Task
+
+Prints available dependency/plugin updates (`npx projen upgrade`).
+
+---
+
+##### `sonarWorkflow`<sup>Optional</sup> <a name="sonarWorkflow" id="@xpertss/projen-types.OpenApiContractProject.property.sonarWorkflow"></a>
+
+```typescript
+public readonly sonarWorkflow: SonarWorkflow;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.SonarWorkflow">SonarWorkflow</a>
+
+Set only when `sonarHostUrl` is provided.
+
+---
+
+##### `centralPublish`<sup>Required</sup> <a name="centralPublish" id="@xpertss/projen-types.OpenApiContractProject.property.centralPublish"></a>
+
+```typescript
+public readonly centralPublish: MavenCentralPublish;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.MavenCentralPublish">MavenCentralPublish</a>
+
+The Maven Central publish workflow.
+
+A type built on this one adds its own
+publish steps with `addPostUploadSteps` (F048).
+
+---
+
+##### `contractCheck`<sup>Required</sup> <a name="contractCheck" id="@xpertss/projen-types.OpenApiContractProject.property.contractCheck"></a>
+
+```typescript
+public readonly contractCheck: OpenApiBreakingCheck;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiBreakingCheck">OpenApiBreakingCheck</a>
+
+---
+
+##### `javaClient`<sup>Required</sup> <a name="javaClient" id="@xpertss/projen-types.OpenApiContractProject.property.javaClient"></a>
+
+```typescript
+public readonly javaClient: OpenApiJavaClient;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiJavaClient">OpenApiJavaClient</a>
+
+---
+
+##### `lint`<sup>Required</sup> <a name="lint" id="@xpertss/projen-types.OpenApiContractProject.property.lint"></a>
+
+```typescript
+public readonly lint: OpenApiLint;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiLint">OpenApiLint</a>
+
+---
+
+##### `specs`<sup>Required</sup> <a name="specs" id="@xpertss/projen-types.OpenApiContractProject.property.specs"></a>
+
+```typescript
+public readonly specs: OpenApiSpec[];
+```
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiSpec">OpenApiSpec</a>[]
+
+The specs, with their defaults filled in.
+
+---
+
+##### `specsModule`<sup>Required</sup> <a name="specsModule" id="@xpertss/projen-types.OpenApiContractProject.property.specsModule"></a>
+
+```typescript
+public readonly specsModule: OpenApiSpecsModule;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiSpecsModule">OpenApiSpecsModule</a>
+
+---
+
+##### `typescriptClient`<sup>Optional</sup> <a name="typescriptClient" id="@xpertss/projen-types.OpenApiContractProject.property.typescriptClient"></a>
+
+```typescript
+public readonly typescriptClient: OpenApiTypeScriptClient;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiTypeScriptClient">OpenApiTypeScriptClient</a>
+
+Set only when `typescriptClient` is given.
+
+---
+
+#### Constants <a name="Constants" id="Constants"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProject.property.DEFAULT_TASK">DEFAULT_TASK</a></code> | <code>string</code> | The name of the default task (the task executed when `projen` is run without arguments). |
+
+---
+
+##### `DEFAULT_TASK`<sup>Required</sup> <a name="DEFAULT_TASK" id="@xpertss/projen-types.OpenApiContractProject.property.DEFAULT_TASK"></a>
+
+```typescript
+public readonly DEFAULT_TASK: string;
+```
+
+- *Type:* string
+
+The name of the default task (the task executed when `projen` is run without arguments).
+
+Normally
+this task should synthesize the project files.
+
+---
+
+### OpenApiJavaClient <a name="OpenApiJavaClient" id="@xpertss/projen-types.OpenApiJavaClient"></a>
+
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
+The Java client (F048, D3): `openapi-generator`'s `java` generator with `library: native` (`java.net.http`, no other HTTP stack) and Jackson 3, one execution per spec, each in its own packages (D2), so a consumer of several specs never sees colliding class names. The generated sources live in `target/` and are never committed.
+
+#### Initializers <a name="Initializers" id="@xpertss/projen-types.OpenApiJavaClient.Initializer"></a>
+
+```typescript
+import { OpenApiJavaClient } from '@xpertss/projen-types'
+
+new OpenApiJavaClient(project: JavaMavenProject, options: OpenApiJavaClientOptions)
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClient.Initializer.parameter.project">project</a></code> | <code><a href="#@xpertss/projen-types.JavaMavenProject">JavaMavenProject</a></code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClient.Initializer.parameter.options">options</a></code> | <code><a href="#@xpertss/projen-types.OpenApiJavaClientOptions">OpenApiJavaClientOptions</a></code> | *No description.* |
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.OpenApiJavaClient.Initializer.parameter.project"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.JavaMavenProject">JavaMavenProject</a>
+
+---
+
+##### `options`<sup>Required</sup> <a name="options" id="@xpertss/projen-types.OpenApiJavaClient.Initializer.parameter.options"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiJavaClientOptions">OpenApiJavaClientOptions</a>
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClient.toString">toString</a></code> | Returns a string representation of this construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClient.with">with</a></code> | Applies one or more mixins to this construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClient.postProjectCreation">postProjectCreation</a></code> | Called once, right after `postSynthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClient.postSynthesize">postSynthesize</a></code> | Called after synthesis. |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClient.preSynthesize">preSynthesize</a></code> | Called before synthesis. |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClient.projectCreation">projectCreation</a></code> | Called once, right after `synthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClient.synthesize">synthesize</a></code> | Synthesizes files to the project output directory. |
+
+---
+
+##### `toString` <a name="toString" id="@xpertss/projen-types.OpenApiJavaClient.toString"></a>
+
+```typescript
+public toString(): string
+```
+
+Returns a string representation of this construct.
+
+##### `with` <a name="with" id="@xpertss/projen-types.OpenApiJavaClient.with"></a>
+
+```typescript
+public with(mixins: ...IMixin[]): IConstruct
+```
+
+Applies one or more mixins to this construct.
+
+Mixins are applied in order. The list of constructs is captured at the
+start of the call, so constructs added by a mixin will not be visited.
+Use multiple `with()` calls if subsequent mixins should apply to added
+constructs.
+
+###### `mixins`<sup>Required</sup> <a name="mixins" id="@xpertss/projen-types.OpenApiJavaClient.with.parameter.mixins"></a>
+
+- *Type:* ...constructs.IMixin[]
+
+The mixins to apply.
+
+---
+
+##### `postProjectCreation` <a name="postProjectCreation" id="@xpertss/projen-types.OpenApiJavaClient.postProjectCreation"></a>
+
+```typescript
+public postProjectCreation(initProject: InitProject): void
+```
+
+Called once, right after `postSynthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+It is also skipped when post-synthesis steps are disabled, e.g. `--no-post` or `PROJEN_DISABLE_POST`.
+Use it for one-off setup that can be turned off by the user, like running a task to give the user immediate
+feedback on their new project. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.OpenApiJavaClient.postProjectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `postSynthesize` <a name="postSynthesize" id="@xpertss/projen-types.OpenApiJavaClient.postSynthesize"></a>
+
+```typescript
+public postSynthesize(): void
+```
+
+Called after synthesis.
+
+Order is *not* guaranteed.
+
+##### `preSynthesize` <a name="preSynthesize" id="@xpertss/projen-types.OpenApiJavaClient.preSynthesize"></a>
+
+```typescript
+public preSynthesize(): void
+```
+
+Called before synthesis.
+
+##### `projectCreation` <a name="projectCreation" id="@xpertss/projen-types.OpenApiJavaClient.projectCreation"></a>
+
+```typescript
+public projectCreation(initProject: InitProject): void
+```
+
+Called once, right after `synthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+Use it for deterministic, one-off file generation. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.OpenApiJavaClient.projectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `synthesize` <a name="synthesize" id="@xpertss/projen-types.OpenApiJavaClient.synthesize"></a>
+
+```typescript
+public synthesize(): void
+```
+
+Synthesizes files to the project output directory.
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClient.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClient.isComponent">isComponent</a></code> | Test whether the given construct is a component. |
+
+---
+
+##### `isConstruct` <a name="isConstruct" id="@xpertss/projen-types.OpenApiJavaClient.isConstruct"></a>
+
+```typescript
+import { OpenApiJavaClient } from '@xpertss/projen-types'
+
+OpenApiJavaClient.isConstruct(x: any)
+```
+
+Checks if `x` is a construct.
+
+Use this method instead of `instanceof` to properly detect `Construct`
+instances, even when the construct library is symlinked.
+
+Explanation: in JavaScript, multiple copies of the `constructs` library on
+disk are seen as independent, completely different libraries. As a
+consequence, the class `Construct` in each copy of the `constructs` library
+is seen as a different class, and an instance of one class will not test as
+`instanceof` the other class. `npm install` will not create installations
+like this, but users may manually symlink construct libraries together or
+use a monorepo tool: in those cases, multiple copies of the `constructs`
+library can be accidentally installed, and `instanceof` will behave
+unpredictably. It is safest to avoid using `instanceof`, and using
+this type-testing method instead.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.OpenApiJavaClient.isConstruct.parameter.x"></a>
+
+- *Type:* any
+
+Any object.
+
+---
+
+##### `isComponent` <a name="isComponent" id="@xpertss/projen-types.OpenApiJavaClient.isComponent"></a>
+
+```typescript
+import { OpenApiJavaClient } from '@xpertss/projen-types'
+
+OpenApiJavaClient.isComponent(x: any)
+```
+
+Test whether the given construct is a component.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.OpenApiJavaClient.isComponent.parameter.x"></a>
+
+- *Type:* any
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClient.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClient.property.project">project</a></code> | <code>projen.Project</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClient.property.module">module</a></code> | <code><a href="#@xpertss/projen-types.MavenModule">MavenModule</a></code> | The Maven module. |
+
+---
+
+##### `node`<sup>Required</sup> <a name="node" id="@xpertss/projen-types.OpenApiJavaClient.property.node"></a>
+
+```typescript
+public readonly node: Node;
+```
+
+- *Type:* constructs.Node
+
+The tree node.
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.OpenApiJavaClient.property.project"></a>
+
+```typescript
+public readonly project: Project;
+```
+
+- *Type:* projen.Project
+
+---
+
+##### `module`<sup>Required</sup> <a name="module" id="@xpertss/projen-types.OpenApiJavaClient.property.module"></a>
+
+```typescript
+public readonly module: MavenModule;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.MavenModule">MavenModule</a>
+
+The Maven module.
+
+---
+
+
+### OpenApiLint <a name="OpenApiLint" id="@xpertss/projen-types.OpenApiLint"></a>
+
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
+Spectral lint of the specs (F048): `.spectral.yaml` extends Spectral's `spectral:oas` ruleset (edit the generated file through `.projenrc.ts`), and `openapi:lint` fails on any error-level finding. The CLI is pinned in the root `package.json`, so `npm ci` installs it.
+
+#### Initializers <a name="Initializers" id="@xpertss/projen-types.OpenApiLint.Initializer"></a>
+
+```typescript
+import { OpenApiLint } from '@xpertss/projen-types'
+
+new OpenApiLint(project: JavaMavenProject, options: OpenApiLintOptions)
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiLint.Initializer.parameter.project">project</a></code> | <code><a href="#@xpertss/projen-types.JavaMavenProject">JavaMavenProject</a></code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiLint.Initializer.parameter.options">options</a></code> | <code><a href="#@xpertss/projen-types.OpenApiLintOptions">OpenApiLintOptions</a></code> | *No description.* |
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.OpenApiLint.Initializer.parameter.project"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.JavaMavenProject">JavaMavenProject</a>
+
+---
+
+##### `options`<sup>Required</sup> <a name="options" id="@xpertss/projen-types.OpenApiLint.Initializer.parameter.options"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiLintOptions">OpenApiLintOptions</a>
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiLint.toString">toString</a></code> | Returns a string representation of this construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiLint.with">with</a></code> | Applies one or more mixins to this construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiLint.postProjectCreation">postProjectCreation</a></code> | Called once, right after `postSynthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.OpenApiLint.postSynthesize">postSynthesize</a></code> | Called after synthesis. |
+| <code><a href="#@xpertss/projen-types.OpenApiLint.preSynthesize">preSynthesize</a></code> | Called before synthesis. |
+| <code><a href="#@xpertss/projen-types.OpenApiLint.projectCreation">projectCreation</a></code> | Called once, right after `synthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.OpenApiLint.synthesize">synthesize</a></code> | Synthesizes files to the project output directory. |
+
+---
+
+##### `toString` <a name="toString" id="@xpertss/projen-types.OpenApiLint.toString"></a>
+
+```typescript
+public toString(): string
+```
+
+Returns a string representation of this construct.
+
+##### `with` <a name="with" id="@xpertss/projen-types.OpenApiLint.with"></a>
+
+```typescript
+public with(mixins: ...IMixin[]): IConstruct
+```
+
+Applies one or more mixins to this construct.
+
+Mixins are applied in order. The list of constructs is captured at the
+start of the call, so constructs added by a mixin will not be visited.
+Use multiple `with()` calls if subsequent mixins should apply to added
+constructs.
+
+###### `mixins`<sup>Required</sup> <a name="mixins" id="@xpertss/projen-types.OpenApiLint.with.parameter.mixins"></a>
+
+- *Type:* ...constructs.IMixin[]
+
+The mixins to apply.
+
+---
+
+##### `postProjectCreation` <a name="postProjectCreation" id="@xpertss/projen-types.OpenApiLint.postProjectCreation"></a>
+
+```typescript
+public postProjectCreation(initProject: InitProject): void
+```
+
+Called once, right after `postSynthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+It is also skipped when post-synthesis steps are disabled, e.g. `--no-post` or `PROJEN_DISABLE_POST`.
+Use it for one-off setup that can be turned off by the user, like running a task to give the user immediate
+feedback on their new project. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.OpenApiLint.postProjectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `postSynthesize` <a name="postSynthesize" id="@xpertss/projen-types.OpenApiLint.postSynthesize"></a>
+
+```typescript
+public postSynthesize(): void
+```
+
+Called after synthesis.
+
+Order is *not* guaranteed.
+
+##### `preSynthesize` <a name="preSynthesize" id="@xpertss/projen-types.OpenApiLint.preSynthesize"></a>
+
+```typescript
+public preSynthesize(): void
+```
+
+Called before synthesis.
+
+##### `projectCreation` <a name="projectCreation" id="@xpertss/projen-types.OpenApiLint.projectCreation"></a>
+
+```typescript
+public projectCreation(initProject: InitProject): void
+```
+
+Called once, right after `synthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+Use it for deterministic, one-off file generation. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.OpenApiLint.projectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `synthesize` <a name="synthesize" id="@xpertss/projen-types.OpenApiLint.synthesize"></a>
+
+```typescript
+public synthesize(): void
+```
+
+Synthesizes files to the project output directory.
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiLint.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiLint.isComponent">isComponent</a></code> | Test whether the given construct is a component. |
+
+---
+
+##### `isConstruct` <a name="isConstruct" id="@xpertss/projen-types.OpenApiLint.isConstruct"></a>
+
+```typescript
+import { OpenApiLint } from '@xpertss/projen-types'
+
+OpenApiLint.isConstruct(x: any)
+```
+
+Checks if `x` is a construct.
+
+Use this method instead of `instanceof` to properly detect `Construct`
+instances, even when the construct library is symlinked.
+
+Explanation: in JavaScript, multiple copies of the `constructs` library on
+disk are seen as independent, completely different libraries. As a
+consequence, the class `Construct` in each copy of the `constructs` library
+is seen as a different class, and an instance of one class will not test as
+`instanceof` the other class. `npm install` will not create installations
+like this, but users may manually symlink construct libraries together or
+use a monorepo tool: in those cases, multiple copies of the `constructs`
+library can be accidentally installed, and `instanceof` will behave
+unpredictably. It is safest to avoid using `instanceof`, and using
+this type-testing method instead.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.OpenApiLint.isConstruct.parameter.x"></a>
+
+- *Type:* any
+
+Any object.
+
+---
+
+##### `isComponent` <a name="isComponent" id="@xpertss/projen-types.OpenApiLint.isComponent"></a>
+
+```typescript
+import { OpenApiLint } from '@xpertss/projen-types'
+
+OpenApiLint.isComponent(x: any)
+```
+
+Test whether the given construct is a component.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.OpenApiLint.isComponent.parameter.x"></a>
+
+- *Type:* any
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiLint.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
+| <code><a href="#@xpertss/projen-types.OpenApiLint.property.project">project</a></code> | <code>projen.Project</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiLint.property.ruleset">ruleset</a></code> | <code>projen.YamlFile</code> | `.spectral.yaml`. |
+| <code><a href="#@xpertss/projen-types.OpenApiLint.property.task">task</a></code> | <code>projen.Task</code> | `openapi:lint`. |
+
+---
+
+##### `node`<sup>Required</sup> <a name="node" id="@xpertss/projen-types.OpenApiLint.property.node"></a>
+
+```typescript
+public readonly node: Node;
+```
+
+- *Type:* constructs.Node
+
+The tree node.
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.OpenApiLint.property.project"></a>
+
+```typescript
+public readonly project: Project;
+```
+
+- *Type:* projen.Project
+
+---
+
+##### `ruleset`<sup>Required</sup> <a name="ruleset" id="@xpertss/projen-types.OpenApiLint.property.ruleset"></a>
+
+```typescript
+public readonly ruleset: YamlFile;
+```
+
+- *Type:* projen.YamlFile
+
+`.spectral.yaml`.
+
+---
+
+##### `task`<sup>Required</sup> <a name="task" id="@xpertss/projen-types.OpenApiLint.property.task"></a>
+
+```typescript
+public readonly task: Task;
+```
+
+- *Type:* projen.Task
+
+`openapi:lint`.
+
+---
+
+
+### OpenApiServerInterfaces <a name="OpenApiServerInterfaces" id="@xpertss/projen-types.OpenApiServerInterfaces"></a>
+
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
+Spring server interfaces generated from a contract repo's specs jar (F048 section 3.1, D5), for the side that implements a spec: the controllers implement the generated interfaces, so a spec change is a compile error.
+
+At `initialize` the specs jar is unpacked into `target/openapi-specs/`, then
+`openapi-generator`'s `spring` generator (the same pinned version as the
+contract repo's Java client) writes one set of interfaces per spec into
+`target/generated-sources/`, never under `src/`. Defaults target Spring Boot
+4 and Jackson 3 (`useSpringBoot4`, `useJackson3`).
+
+On a Spring Boot project the extra dependencies are versionless (Boot's BOM
+manages them); on any other Maven project they are pinned.
+
+#### Initializers <a name="Initializers" id="@xpertss/projen-types.OpenApiServerInterfaces.Initializer"></a>
+
+```typescript
+import { OpenApiServerInterfaces } from '@xpertss/projen-types'
+
+new OpenApiServerInterfaces(project: JavaMavenProject, options: OpenApiServerInterfacesOptions)
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiServerInterfaces.Initializer.parameter.project">project</a></code> | <code><a href="#@xpertss/projen-types.JavaMavenProject">JavaMavenProject</a></code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiServerInterfaces.Initializer.parameter.options">options</a></code> | <code><a href="#@xpertss/projen-types.OpenApiServerInterfacesOptions">OpenApiServerInterfacesOptions</a></code> | *No description.* |
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.OpenApiServerInterfaces.Initializer.parameter.project"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.JavaMavenProject">JavaMavenProject</a>
+
+---
+
+##### `options`<sup>Required</sup> <a name="options" id="@xpertss/projen-types.OpenApiServerInterfaces.Initializer.parameter.options"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiServerInterfacesOptions">OpenApiServerInterfacesOptions</a>
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiServerInterfaces.toString">toString</a></code> | Returns a string representation of this construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiServerInterfaces.with">with</a></code> | Applies one or more mixins to this construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiServerInterfaces.postProjectCreation">postProjectCreation</a></code> | Called once, right after `postSynthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.OpenApiServerInterfaces.postSynthesize">postSynthesize</a></code> | Called after synthesis. |
+| <code><a href="#@xpertss/projen-types.OpenApiServerInterfaces.preSynthesize">preSynthesize</a></code> | Called before synthesis. |
+| <code><a href="#@xpertss/projen-types.OpenApiServerInterfaces.projectCreation">projectCreation</a></code> | Called once, right after `synthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.OpenApiServerInterfaces.synthesize">synthesize</a></code> | Synthesizes files to the project output directory. |
+
+---
+
+##### `toString` <a name="toString" id="@xpertss/projen-types.OpenApiServerInterfaces.toString"></a>
+
+```typescript
+public toString(): string
+```
+
+Returns a string representation of this construct.
+
+##### `with` <a name="with" id="@xpertss/projen-types.OpenApiServerInterfaces.with"></a>
+
+```typescript
+public with(mixins: ...IMixin[]): IConstruct
+```
+
+Applies one or more mixins to this construct.
+
+Mixins are applied in order. The list of constructs is captured at the
+start of the call, so constructs added by a mixin will not be visited.
+Use multiple `with()` calls if subsequent mixins should apply to added
+constructs.
+
+###### `mixins`<sup>Required</sup> <a name="mixins" id="@xpertss/projen-types.OpenApiServerInterfaces.with.parameter.mixins"></a>
+
+- *Type:* ...constructs.IMixin[]
+
+The mixins to apply.
+
+---
+
+##### `postProjectCreation` <a name="postProjectCreation" id="@xpertss/projen-types.OpenApiServerInterfaces.postProjectCreation"></a>
+
+```typescript
+public postProjectCreation(initProject: InitProject): void
+```
+
+Called once, right after `postSynthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+It is also skipped when post-synthesis steps are disabled, e.g. `--no-post` or `PROJEN_DISABLE_POST`.
+Use it for one-off setup that can be turned off by the user, like running a task to give the user immediate
+feedback on their new project. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.OpenApiServerInterfaces.postProjectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `postSynthesize` <a name="postSynthesize" id="@xpertss/projen-types.OpenApiServerInterfaces.postSynthesize"></a>
+
+```typescript
+public postSynthesize(): void
+```
+
+Called after synthesis.
+
+Order is *not* guaranteed.
+
+##### `preSynthesize` <a name="preSynthesize" id="@xpertss/projen-types.OpenApiServerInterfaces.preSynthesize"></a>
+
+```typescript
+public preSynthesize(): void
+```
+
+Called before synthesis.
+
+##### `projectCreation` <a name="projectCreation" id="@xpertss/projen-types.OpenApiServerInterfaces.projectCreation"></a>
+
+```typescript
+public projectCreation(initProject: InitProject): void
+```
+
+Called once, right after `synthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+Use it for deterministic, one-off file generation. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.OpenApiServerInterfaces.projectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `synthesize` <a name="synthesize" id="@xpertss/projen-types.OpenApiServerInterfaces.synthesize"></a>
+
+```typescript
+public synthesize(): void
+```
+
+Synthesizes files to the project output directory.
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiServerInterfaces.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiServerInterfaces.isComponent">isComponent</a></code> | Test whether the given construct is a component. |
+
+---
+
+##### `isConstruct` <a name="isConstruct" id="@xpertss/projen-types.OpenApiServerInterfaces.isConstruct"></a>
+
+```typescript
+import { OpenApiServerInterfaces } from '@xpertss/projen-types'
+
+OpenApiServerInterfaces.isConstruct(x: any)
+```
+
+Checks if `x` is a construct.
+
+Use this method instead of `instanceof` to properly detect `Construct`
+instances, even when the construct library is symlinked.
+
+Explanation: in JavaScript, multiple copies of the `constructs` library on
+disk are seen as independent, completely different libraries. As a
+consequence, the class `Construct` in each copy of the `constructs` library
+is seen as a different class, and an instance of one class will not test as
+`instanceof` the other class. `npm install` will not create installations
+like this, but users may manually symlink construct libraries together or
+use a monorepo tool: in those cases, multiple copies of the `constructs`
+library can be accidentally installed, and `instanceof` will behave
+unpredictably. It is safest to avoid using `instanceof`, and using
+this type-testing method instead.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.OpenApiServerInterfaces.isConstruct.parameter.x"></a>
+
+- *Type:* any
+
+Any object.
+
+---
+
+##### `isComponent` <a name="isComponent" id="@xpertss/projen-types.OpenApiServerInterfaces.isComponent"></a>
+
+```typescript
+import { OpenApiServerInterfaces } from '@xpertss/projen-types'
+
+OpenApiServerInterfaces.isComponent(x: any)
+```
+
+Test whether the given construct is a component.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.OpenApiServerInterfaces.isComponent.parameter.x"></a>
+
+- *Type:* any
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiServerInterfaces.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
+| <code><a href="#@xpertss/projen-types.OpenApiServerInterfaces.property.project">project</a></code> | <code>projen.Project</code> | *No description.* |
+
+---
+
+##### `node`<sup>Required</sup> <a name="node" id="@xpertss/projen-types.OpenApiServerInterfaces.property.node"></a>
+
+```typescript
+public readonly node: Node;
+```
+
+- *Type:* constructs.Node
+
+The tree node.
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.OpenApiServerInterfaces.property.project"></a>
+
+```typescript
+public readonly project: Project;
+```
+
+- *Type:* projen.Project
+
+---
+
+
+### OpenApiSpecsModule <a name="OpenApiSpecsModule" id="@xpertss/projen-types.OpenApiSpecsModule"></a>
+
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
+The specs jar (F048): `specs/` and `schemas/` of the repo, packaged as resources (`specs/<name>/openapi.yaml`, `schemas/...` inside the jar) so the repos that implement a spec unpack it and generate from exactly the released files (`OpenApiServerInterfaces`). It has no Java code. Maven Central still requires a javadoc jar for every jar, so the release profile attaches a placeholder that holds only a README.
+
+#### Initializers <a name="Initializers" id="@xpertss/projen-types.OpenApiSpecsModule.Initializer"></a>
+
+```typescript
+import { OpenApiSpecsModule } from '@xpertss/projen-types'
+
+new OpenApiSpecsModule(project: JavaMavenProject, options: OpenApiSpecsModuleOptions)
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiSpecsModule.Initializer.parameter.project">project</a></code> | <code><a href="#@xpertss/projen-types.JavaMavenProject">JavaMavenProject</a></code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiSpecsModule.Initializer.parameter.options">options</a></code> | <code><a href="#@xpertss/projen-types.OpenApiSpecsModuleOptions">OpenApiSpecsModuleOptions</a></code> | *No description.* |
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.OpenApiSpecsModule.Initializer.parameter.project"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.JavaMavenProject">JavaMavenProject</a>
+
+---
+
+##### `options`<sup>Required</sup> <a name="options" id="@xpertss/projen-types.OpenApiSpecsModule.Initializer.parameter.options"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiSpecsModuleOptions">OpenApiSpecsModuleOptions</a>
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiSpecsModule.toString">toString</a></code> | Returns a string representation of this construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiSpecsModule.with">with</a></code> | Applies one or more mixins to this construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiSpecsModule.postProjectCreation">postProjectCreation</a></code> | Called once, right after `postSynthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.OpenApiSpecsModule.postSynthesize">postSynthesize</a></code> | Called after synthesis. |
+| <code><a href="#@xpertss/projen-types.OpenApiSpecsModule.preSynthesize">preSynthesize</a></code> | Called before synthesis. |
+| <code><a href="#@xpertss/projen-types.OpenApiSpecsModule.projectCreation">projectCreation</a></code> | Called once, right after `synthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.OpenApiSpecsModule.synthesize">synthesize</a></code> | Synthesizes files to the project output directory. |
+
+---
+
+##### `toString` <a name="toString" id="@xpertss/projen-types.OpenApiSpecsModule.toString"></a>
+
+```typescript
+public toString(): string
+```
+
+Returns a string representation of this construct.
+
+##### `with` <a name="with" id="@xpertss/projen-types.OpenApiSpecsModule.with"></a>
+
+```typescript
+public with(mixins: ...IMixin[]): IConstruct
+```
+
+Applies one or more mixins to this construct.
+
+Mixins are applied in order. The list of constructs is captured at the
+start of the call, so constructs added by a mixin will not be visited.
+Use multiple `with()` calls if subsequent mixins should apply to added
+constructs.
+
+###### `mixins`<sup>Required</sup> <a name="mixins" id="@xpertss/projen-types.OpenApiSpecsModule.with.parameter.mixins"></a>
+
+- *Type:* ...constructs.IMixin[]
+
+The mixins to apply.
+
+---
+
+##### `postProjectCreation` <a name="postProjectCreation" id="@xpertss/projen-types.OpenApiSpecsModule.postProjectCreation"></a>
+
+```typescript
+public postProjectCreation(initProject: InitProject): void
+```
+
+Called once, right after `postSynthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+It is also skipped when post-synthesis steps are disabled, e.g. `--no-post` or `PROJEN_DISABLE_POST`.
+Use it for one-off setup that can be turned off by the user, like running a task to give the user immediate
+feedback on their new project. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.OpenApiSpecsModule.postProjectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `postSynthesize` <a name="postSynthesize" id="@xpertss/projen-types.OpenApiSpecsModule.postSynthesize"></a>
+
+```typescript
+public postSynthesize(): void
+```
+
+Called after synthesis.
+
+Order is *not* guaranteed.
+
+##### `preSynthesize` <a name="preSynthesize" id="@xpertss/projen-types.OpenApiSpecsModule.preSynthesize"></a>
+
+```typescript
+public preSynthesize(): void
+```
+
+Called before synthesis.
+
+##### `projectCreation` <a name="projectCreation" id="@xpertss/projen-types.OpenApiSpecsModule.projectCreation"></a>
+
+```typescript
+public projectCreation(initProject: InitProject): void
+```
+
+Called once, right after `synthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+Use it for deterministic, one-off file generation. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.OpenApiSpecsModule.projectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `synthesize` <a name="synthesize" id="@xpertss/projen-types.OpenApiSpecsModule.synthesize"></a>
+
+```typescript
+public synthesize(): void
+```
+
+Synthesizes files to the project output directory.
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiSpecsModule.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiSpecsModule.isComponent">isComponent</a></code> | Test whether the given construct is a component. |
+
+---
+
+##### `isConstruct` <a name="isConstruct" id="@xpertss/projen-types.OpenApiSpecsModule.isConstruct"></a>
+
+```typescript
+import { OpenApiSpecsModule } from '@xpertss/projen-types'
+
+OpenApiSpecsModule.isConstruct(x: any)
+```
+
+Checks if `x` is a construct.
+
+Use this method instead of `instanceof` to properly detect `Construct`
+instances, even when the construct library is symlinked.
+
+Explanation: in JavaScript, multiple copies of the `constructs` library on
+disk are seen as independent, completely different libraries. As a
+consequence, the class `Construct` in each copy of the `constructs` library
+is seen as a different class, and an instance of one class will not test as
+`instanceof` the other class. `npm install` will not create installations
+like this, but users may manually symlink construct libraries together or
+use a monorepo tool: in those cases, multiple copies of the `constructs`
+library can be accidentally installed, and `instanceof` will behave
+unpredictably. It is safest to avoid using `instanceof`, and using
+this type-testing method instead.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.OpenApiSpecsModule.isConstruct.parameter.x"></a>
+
+- *Type:* any
+
+Any object.
+
+---
+
+##### `isComponent` <a name="isComponent" id="@xpertss/projen-types.OpenApiSpecsModule.isComponent"></a>
+
+```typescript
+import { OpenApiSpecsModule } from '@xpertss/projen-types'
+
+OpenApiSpecsModule.isComponent(x: any)
+```
+
+Test whether the given construct is a component.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.OpenApiSpecsModule.isComponent.parameter.x"></a>
+
+- *Type:* any
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiSpecsModule.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
+| <code><a href="#@xpertss/projen-types.OpenApiSpecsModule.property.project">project</a></code> | <code>projen.Project</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiSpecsModule.property.module">module</a></code> | <code><a href="#@xpertss/projen-types.MavenModule">MavenModule</a></code> | The Maven module. |
+
+---
+
+##### `node`<sup>Required</sup> <a name="node" id="@xpertss/projen-types.OpenApiSpecsModule.property.node"></a>
+
+```typescript
+public readonly node: Node;
+```
+
+- *Type:* constructs.Node
+
+The tree node.
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.OpenApiSpecsModule.property.project"></a>
+
+```typescript
+public readonly project: Project;
+```
+
+- *Type:* projen.Project
+
+---
+
+##### `module`<sup>Required</sup> <a name="module" id="@xpertss/projen-types.OpenApiSpecsModule.property.module"></a>
+
+```typescript
+public readonly module: MavenModule;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.MavenModule">MavenModule</a>
+
+The Maven module.
+
+---
+
+
+### OpenApiTypeScriptClient <a name="OpenApiTypeScriptClient" id="@xpertss/projen-types.OpenApiTypeScriptClient"></a>
+
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
+The TypeScript client (F048, D3): types generated from each spec by `openapi-typescript`, plus a small typed client on `openapi-fetch` (its only runtime dependency), compiled with `tsc`.
+
+Each spec is a subpath export,
+`<packageName>/<name>`, exporting the spec's types and `create<Name>Client`.
+Server-sent events are not wrapped; use `EventSource`.
+
+The version in `package.json` stays `0.0.0`: the publish workflow sets the
+Maven release version before it publishes.
+
+#### Initializers <a name="Initializers" id="@xpertss/projen-types.OpenApiTypeScriptClient.Initializer"></a>
+
+```typescript
+import { OpenApiTypeScriptClient } from '@xpertss/projen-types'
+
+new OpenApiTypeScriptClient(project: JavaMavenProject, options: OpenApiTypeScriptClientComponentOptions)
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClient.Initializer.parameter.project">project</a></code> | <code><a href="#@xpertss/projen-types.JavaMavenProject">JavaMavenProject</a></code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClient.Initializer.parameter.options">options</a></code> | <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClientComponentOptions">OpenApiTypeScriptClientComponentOptions</a></code> | *No description.* |
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.OpenApiTypeScriptClient.Initializer.parameter.project"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.JavaMavenProject">JavaMavenProject</a>
+
+---
+
+##### `options`<sup>Required</sup> <a name="options" id="@xpertss/projen-types.OpenApiTypeScriptClient.Initializer.parameter.options"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiTypeScriptClientComponentOptions">OpenApiTypeScriptClientComponentOptions</a>
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClient.toString">toString</a></code> | Returns a string representation of this construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClient.with">with</a></code> | Applies one or more mixins to this construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClient.postProjectCreation">postProjectCreation</a></code> | Called once, right after `postSynthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClient.postSynthesize">postSynthesize</a></code> | Called after synthesis. |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClient.preSynthesize">preSynthesize</a></code> | Called before synthesis. |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClient.projectCreation">projectCreation</a></code> | Called once, right after `synthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClient.synthesize">synthesize</a></code> | Synthesizes files to the project output directory. |
+
+---
+
+##### `toString` <a name="toString" id="@xpertss/projen-types.OpenApiTypeScriptClient.toString"></a>
+
+```typescript
+public toString(): string
+```
+
+Returns a string representation of this construct.
+
+##### `with` <a name="with" id="@xpertss/projen-types.OpenApiTypeScriptClient.with"></a>
+
+```typescript
+public with(mixins: ...IMixin[]): IConstruct
+```
+
+Applies one or more mixins to this construct.
+
+Mixins are applied in order. The list of constructs is captured at the
+start of the call, so constructs added by a mixin will not be visited.
+Use multiple `with()` calls if subsequent mixins should apply to added
+constructs.
+
+###### `mixins`<sup>Required</sup> <a name="mixins" id="@xpertss/projen-types.OpenApiTypeScriptClient.with.parameter.mixins"></a>
+
+- *Type:* ...constructs.IMixin[]
+
+The mixins to apply.
+
+---
+
+##### `postProjectCreation` <a name="postProjectCreation" id="@xpertss/projen-types.OpenApiTypeScriptClient.postProjectCreation"></a>
+
+```typescript
+public postProjectCreation(initProject: InitProject): void
+```
+
+Called once, right after `postSynthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+It is also skipped when post-synthesis steps are disabled, e.g. `--no-post` or `PROJEN_DISABLE_POST`.
+Use it for one-off setup that can be turned off by the user, like running a task to give the user immediate
+feedback on their new project. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.OpenApiTypeScriptClient.postProjectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `postSynthesize` <a name="postSynthesize" id="@xpertss/projen-types.OpenApiTypeScriptClient.postSynthesize"></a>
+
+```typescript
+public postSynthesize(): void
+```
+
+Called after synthesis.
+
+Order is *not* guaranteed.
+
+##### `preSynthesize` <a name="preSynthesize" id="@xpertss/projen-types.OpenApiTypeScriptClient.preSynthesize"></a>
+
+```typescript
+public preSynthesize(): void
+```
+
+Called before synthesis.
+
+##### `projectCreation` <a name="projectCreation" id="@xpertss/projen-types.OpenApiTypeScriptClient.projectCreation"></a>
+
+```typescript
+public projectCreation(initProject: InitProject): void
+```
+
+Called once, right after `synthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+Use it for deterministic, one-off file generation. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.OpenApiTypeScriptClient.projectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `synthesize` <a name="synthesize" id="@xpertss/projen-types.OpenApiTypeScriptClient.synthesize"></a>
+
+```typescript
+public synthesize(): void
+```
+
+Synthesizes files to the project output directory.
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClient.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClient.isComponent">isComponent</a></code> | Test whether the given construct is a component. |
+
+---
+
+##### `isConstruct` <a name="isConstruct" id="@xpertss/projen-types.OpenApiTypeScriptClient.isConstruct"></a>
+
+```typescript
+import { OpenApiTypeScriptClient } from '@xpertss/projen-types'
+
+OpenApiTypeScriptClient.isConstruct(x: any)
+```
+
+Checks if `x` is a construct.
+
+Use this method instead of `instanceof` to properly detect `Construct`
+instances, even when the construct library is symlinked.
+
+Explanation: in JavaScript, multiple copies of the `constructs` library on
+disk are seen as independent, completely different libraries. As a
+consequence, the class `Construct` in each copy of the `constructs` library
+is seen as a different class, and an instance of one class will not test as
+`instanceof` the other class. `npm install` will not create installations
+like this, but users may manually symlink construct libraries together or
+use a monorepo tool: in those cases, multiple copies of the `constructs`
+library can be accidentally installed, and `instanceof` will behave
+unpredictably. It is safest to avoid using `instanceof`, and using
+this type-testing method instead.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.OpenApiTypeScriptClient.isConstruct.parameter.x"></a>
+
+- *Type:* any
+
+Any object.
+
+---
+
+##### `isComponent` <a name="isComponent" id="@xpertss/projen-types.OpenApiTypeScriptClient.isComponent"></a>
+
+```typescript
+import { OpenApiTypeScriptClient } from '@xpertss/projen-types'
+
+OpenApiTypeScriptClient.isComponent(x: any)
+```
+
+Test whether the given construct is a component.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.OpenApiTypeScriptClient.isComponent.parameter.x"></a>
+
+- *Type:* any
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClient.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClient.property.project">project</a></code> | <code>projen.Project</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClient.property.dir">dir</a></code> | <code>string</code> | The package directory. |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClient.property.task">task</a></code> | <code>projen.Task</code> | Generates the types and compiles the package (`openapi:ts-client`). |
+
+---
+
+##### `node`<sup>Required</sup> <a name="node" id="@xpertss/projen-types.OpenApiTypeScriptClient.property.node"></a>
+
+```typescript
+public readonly node: Node;
+```
+
+- *Type:* constructs.Node
+
+The tree node.
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.OpenApiTypeScriptClient.property.project"></a>
+
+```typescript
+public readonly project: Project;
+```
+
+- *Type:* projen.Project
+
+---
+
+##### `dir`<sup>Required</sup> <a name="dir" id="@xpertss/projen-types.OpenApiTypeScriptClient.property.dir"></a>
+
+```typescript
+public readonly dir: string;
+```
+
+- *Type:* string
+
+The package directory.
+
+---
+
+##### `task`<sup>Required</sup> <a name="task" id="@xpertss/projen-types.OpenApiTypeScriptClient.property.task"></a>
+
+```typescript
+public readonly task: Task;
+```
+
+- *Type:* projen.Task
+
+Generates the types and compiles the package (`openapi:ts-client`).
 
 ---
 
@@ -20726,6 +23480,1037 @@ public readonly task: Task;
 - *Type:* projen.Task
 
 The task that prints the available updates.
+
+---
+
+### OpenApiBreakingCheckOptions <a name="OpenApiBreakingCheckOptions" id="@xpertss/projen-types.OpenApiBreakingCheckOptions"></a>
+
+Options for `OpenApiBreakingCheck`.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.OpenApiBreakingCheckOptions.Initializer"></a>
+
+```typescript
+import { OpenApiBreakingCheckOptions } from '@xpertss/projen-types'
+
+const openApiBreakingCheckOptions: OpenApiBreakingCheckOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiBreakingCheckOptions.property.specs">specs</a></code> | <code><a href="#@xpertss/projen-types.OpenApiSpec">OpenApiSpec</a>[]</code> | The specs to check. |
+| <code><a href="#@xpertss/projen-types.OpenApiBreakingCheckOptions.property.breakingGate">breakingGate</a></code> | <code>boolean</code> | Also fail a breaking spec change that no breaking commit carries. |
+
+---
+
+##### `specs`<sup>Required</sup> <a name="specs" id="@xpertss/projen-types.OpenApiBreakingCheckOptions.property.specs"></a>
+
+```typescript
+public readonly specs: OpenApiSpec[];
+```
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiSpec">OpenApiSpec</a>[]
+
+The specs to check.
+
+---
+
+##### `breakingGate`<sup>Optional</sup> <a name="breakingGate" id="@xpertss/projen-types.OpenApiBreakingCheckOptions.property.breakingGate"></a>
+
+```typescript
+public readonly breakingGate: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Also fail a breaking spec change that no breaking commit carries.
+
+The
+protocol-version check runs either way.
+
+---
+
+### OpenApiContractProjectOptions <a name="OpenApiContractProjectOptions" id="@xpertss/projen-types.OpenApiContractProjectOptions"></a>
+
+Options for `OpenApiContractProject`.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.OpenApiContractProjectOptions.Initializer"></a>
+
+```typescript
+import { OpenApiContractProjectOptions } from '@xpertss/projen-types'
+
+const openApiContractProjectOptions: OpenApiContractProjectOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001). |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.sonarOrganization">sonarOrganization</a></code> | <code>string</code> | SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.sonarProjectKey">sonarProjectKey</a></code> | <code>string</code> | `sonar.projectKey`. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.sonarPullRequestGate">sonarPullRequestGate</a></code> | <code>boolean</code> | Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.sonarTokenSecret">sonarTokenSecret</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.publishCodeIndex">publishCodeIndex</a></code> | <code>boolean</code> | Generate the `codeindex` task and the `codeindex.yml` workflow, which on push to `main` regenerates the code index under `.xss/` when the push changed source files but not the index, and commits it straight to `main` as `chore: update code index`. The commit is pushed with the workflow's `GITHUB_TOKEN`, so it starts no further workflows (no build, Sonar scan or release); the workflow's bot must be allowed to push to `main`. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.artifactId">artifactId</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.groupId">groupId</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.name">name</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.copyrightOwner">copyrightOwner</a></code> | <code>string</code> | Copyright owner named in the `LICENSE`. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.copyrightPeriod">copyrightPeriod</a></code> | <code>string</code> | Copyright period named in the `LICENSE`. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.description">description</a></code> | <code>string</code> | Project description, written to the root pom. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.editorconfig">editorconfig</a></code> | <code>boolean</code> | Write a projen-managed `.editorconfig`. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.enforcer">enforcer</a></code> | <code>boolean</code> | Add `maven-enforcer-plugin`, which fails the build up front when the JDK or Maven running it is older than the project needs (rather than later, with confusing compiler errors). |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.javaDistribution">javaDistribution</a></code> | <code>string</code> | `actions/setup-java` distribution CI installs the JDK from. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.javaVersion">javaVersion</a></code> | <code>string</code> | Java line the build targets: `17`, `21`, or `25`. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.license">license</a></code> | <code>string</code> | SPDX identifier for the generated `LICENSE`. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.licensed">licensed</a></code> | <code>boolean</code> | Write a `LICENSE` file. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.minMavenVersion">minMavenVersion</a></code> | <code>string</code> | Lowest Maven version the enforcer accepts (`requireMavenVersion [<this>,)`). |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.packaging">packaging</a></code> | <code>string</code> | Maven packaging of the root pom while the project has no modules. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.pluginVersions">pluginVersions</a></code> | <code>{[ key: string ]: string}</code> | Overrides for the plugin/BOM versions this package pins by default, keyed by `groupId/artifactId`, e.g. `{ 'org.apache.maven.plugins/maven-surefire-plugin': '3.5.6' }`. Values must be exact versions. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.projenCredentials">projenCredentials</a></code> | <code>projen.github.GithubCredentials</code> | How projen-generated workflows authenticate to the GitHub API. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.sample">sample</a></code> | <code>boolean</code> | Write a starter `Main` class and test under the `groupId` package, if `src/` does not exist yet. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.upgradeWorkflow">upgradeWorkflow</a></code> | <code>boolean</code> | Generate the nightly `upgrade.yml` workflow, which reports available dependency and plugin updates in the job summary (it never edits files - versions are changed in `.projenrc.ts`). |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.url">url</a></code> | <code>string</code> | Project URL, written to the root pom. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.version">version</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.developers">developers</a></code> | <code><a href="#@xpertss/projen-types.JavaDeveloper">JavaDeveloper</a>[]</code> | The pom's `<developers>`. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.minMajorVersion">minMajorVersion</a></code> | <code>number</code> | The lowest major version a release gets: when the computed release version's major is below it, the release is `<minMajorVersion>.0.0`. Set to `1` to leave the `0.x` phase with the next release. Same behavior as the option of that name on the other project types; see the versioning guide in the README. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.breakingChangeCheck">breakingChangeCheck</a></code> | <code>boolean</code> | Fail a pull request whose breaking spec change is not carried by a breaking release (`feat!:`/`fix!:` PR title, or a breaking commit already in the release window). The protocol-version check runs either way. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.javaClientArtifactId">javaClientArtifactId</a></code> | <code>string</code> | Maven artifactId of the Java client module. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.specs">specs</a></code> | <code><a href="#@xpertss/projen-types.OpenApiSpec">OpenApiSpec</a>[]</code> | The specs, in order. |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.specsArtifactId">specsArtifactId</a></code> | <code>string</code> | Maven artifactId of the specs jar, which implementing repos unpack (`OpenApiServerInterfaces`). |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.typescriptClient">typescriptClient</a></code> | <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClientOptions">OpenApiTypeScriptClientOptions</a></code> | Generate and publish a TypeScript client (`openapi-typescript` types plus an `openapi-fetch` client, one subpath export per spec) to npmjs.com, from the same release as the Java artifacts. |
+
+---
+
+##### `sonarHostUrl`<sup>Optional</sup> <a name="sonarHostUrl" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.sonarHostUrl"></a>
+
+```typescript
+public readonly sonarHostUrl: string;
+```
+
+- *Type:* string
+
+URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001).
+
+---
+
+##### `sonarOrganization`<sup>Optional</sup> <a name="sonarOrganization" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.sonarOrganization"></a>
+
+```typescript
+public readonly sonarOrganization: string;
+```
+
+- *Type:* string
+- *Default:* "xpertss"
+
+SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails.
+
+---
+
+##### `sonarProjectKey`<sup>Optional</sup> <a name="sonarProjectKey" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.sonarProjectKey"></a>
+
+```typescript
+public readonly sonarProjectKey: string;
+```
+
+- *Type:* string
+- *Default:* `${sonarOrganization}_${name}` (the org + project key SonarCloud uses, e.g. `xpertss_create-pull-request`)
+
+`sonar.projectKey`.
+
+---
+
+##### `sonarPullRequestGate`<sup>Optional</sup> <a name="sonarPullRequestGate" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.sonarPullRequestGate"></a>
+
+```typescript
+public readonly sonarPullRequestGate: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate.
+
+---
+
+##### `sonarTokenSecret`<sup>Optional</sup> <a name="sonarTokenSecret" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.sonarTokenSecret"></a>
+
+```typescript
+public readonly sonarTokenSecret: string;
+```
+
+- *Type:* string
+- *Default:* "SONAR_TOKEN"
+
+---
+
+##### `publishCodeIndex`<sup>Optional</sup> <a name="publishCodeIndex" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.publishCodeIndex"></a>
+
+```typescript
+public readonly publishCodeIndex: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Generate the `codeindex` task and the `codeindex.yml` workflow, which on push to `main` regenerates the code index under `.xss/` when the push changed source files but not the index, and commits it straight to `main` as `chore: update code index`. The commit is pushed with the workflow's `GITHUB_TOKEN`, so it starts no further workflows (no build, Sonar scan or release); the workflow's bot must be allowed to push to `main`.
+
+---
+
+##### `artifactId`<sup>Required</sup> <a name="artifactId" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.artifactId"></a>
+
+```typescript
+public readonly artifactId: string;
+```
+
+- *Type:* string
+
+---
+
+##### `groupId`<sup>Required</sup> <a name="groupId" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.groupId"></a>
+
+```typescript
+public readonly groupId: string;
+```
+
+- *Type:* string
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+---
+
+##### `copyrightOwner`<sup>Optional</sup> <a name="copyrightOwner" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.copyrightOwner"></a>
+
+```typescript
+public readonly copyrightOwner: string;
+```
+
+- *Type:* string
+- *Default:* "Xpert Software"
+
+Copyright owner named in the `LICENSE`.
+
+---
+
+##### `copyrightPeriod`<sup>Optional</sup> <a name="copyrightPeriod" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.copyrightPeriod"></a>
+
+```typescript
+public readonly copyrightPeriod: string;
+```
+
+- *Type:* string
+- *Default:* the current year
+
+Copyright period named in the `LICENSE`.
+
+---
+
+##### `description`<sup>Optional</sup> <a name="description" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.description"></a>
+
+```typescript
+public readonly description: string;
+```
+
+- *Type:* string
+- *Default:* none
+
+Project description, written to the root pom.
+
+---
+
+##### `editorconfig`<sup>Optional</sup> <a name="editorconfig" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.editorconfig"></a>
+
+```typescript
+public readonly editorconfig: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Write a projen-managed `.editorconfig`.
+
+---
+
+##### `enforcer`<sup>Optional</sup> <a name="enforcer" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.enforcer"></a>
+
+```typescript
+public readonly enforcer: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Add `maven-enforcer-plugin`, which fails the build up front when the JDK or Maven running it is older than the project needs (rather than later, with confusing compiler errors).
+
+Its Java rule always follows
+`javaVersion`.
+
+---
+
+##### `javaDistribution`<sup>Optional</sup> <a name="javaDistribution" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.javaDistribution"></a>
+
+```typescript
+public readonly javaDistribution: string;
+```
+
+- *Type:* string
+- *Default:* "temurin"
+
+`actions/setup-java` distribution CI installs the JDK from.
+
+---
+
+##### `javaVersion`<sup>Optional</sup> <a name="javaVersion" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.javaVersion"></a>
+
+```typescript
+public readonly javaVersion: string;
+```
+
+- *Type:* string
+- *Default:* "21"
+
+Java line the build targets: `17`, `21`, or `25`.
+
+Drives every Java-dependent part of the generated build: the compiler
+level (`maven.compiler.release`), the enforcer's `requireJavaVersion` rule, the JUnit line,
+the default Spring Boot line, and the JDK CI installs. Any other value
+fails at synth and lists the supported lines.
+
+---
+
+##### `license`<sup>Optional</sup> <a name="license" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.license"></a>
+
+```typescript
+public readonly license: string;
+```
+
+- *Type:* string
+- *Default:* "MIT"
+
+SPDX identifier for the generated `LICENSE`.
+
+---
+
+##### `licensed`<sup>Optional</sup> <a name="licensed" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.licensed"></a>
+
+```typescript
+public readonly licensed: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Write a `LICENSE` file.
+
+---
+
+##### `minMavenVersion`<sup>Optional</sup> <a name="minMavenVersion" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.minMavenVersion"></a>
+
+```typescript
+public readonly minMavenVersion: string;
+```
+
+- *Type:* string
+- *Default:* "3.9"
+
+Lowest Maven version the enforcer accepts (`requireMavenVersion [<this>,)`).
+
+Ignored when `enforcer` is false.
+
+---
+
+##### `packaging`<sup>Optional</sup> <a name="packaging" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.packaging"></a>
+
+```typescript
+public readonly packaging: string;
+```
+
+- *Type:* string
+- *Default:* "jar"
+
+Maven packaging of the root pom while the project has no modules.
+
+Once
+`addModule()` is called the root pom is always `pom`-packaged (and
+setting anything other than `pom` here is a synth error).
+
+---
+
+##### `pluginVersions`<sup>Optional</sup> <a name="pluginVersions" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.pluginVersions"></a>
+
+```typescript
+public readonly pluginVersions: {[ key: string ]: string};
+```
+
+- *Type:* {[ key: string ]: string}
+- *Default:* the defaults for `javaVersion`
+
+Overrides for the plugin/BOM versions this package pins by default, keyed by `groupId/artifactId`, e.g. `{ 'org.apache.maven.plugins/maven-surefire-plugin': '3.5.6' }`. Values must be exact versions.
+
+---
+
+##### `projenCredentials`<sup>Optional</sup> <a name="projenCredentials" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.projenCredentials"></a>
+
+```typescript
+public readonly projenCredentials: GithubCredentials;
+```
+
+- *Type:* projen.github.GithubCredentials
+- *Default:* GitHub App using the `PROJEN_APP_ID` and   `PROJEN_APP_PRIVATE_KEY` secrets
+
+How projen-generated workflows authenticate to the GitHub API.
+
+---
+
+##### `sample`<sup>Optional</sup> <a name="sample" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.sample"></a>
+
+```typescript
+public readonly sample: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Write a starter `Main` class and test under the `groupId` package, if `src/` does not exist yet.
+
+Never written for a multi-module project.
+
+---
+
+##### `upgradeWorkflow`<sup>Optional</sup> <a name="upgradeWorkflow" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.upgradeWorkflow"></a>
+
+```typescript
+public readonly upgradeWorkflow: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Generate the nightly `upgrade.yml` workflow, which reports available dependency and plugin updates in the job summary (it never edits files - versions are changed in `.projenrc.ts`).
+
+---
+
+##### `url`<sup>Optional</sup> <a name="url" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.url"></a>
+
+```typescript
+public readonly url: string;
+```
+
+- *Type:* string
+- *Default:* none
+
+Project URL, written to the root pom.
+
+---
+
+##### `version`<sup>Optional</sup> <a name="version" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.version"></a>
+
+```typescript
+public readonly version: string;
+```
+
+- *Type:* string
+- *Default:* "0.1.0"
+
+---
+
+##### `developers`<sup>Optional</sup> <a name="developers" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.developers"></a>
+
+```typescript
+public readonly developers: JavaDeveloper[];
+```
+
+- *Type:* <a href="#@xpertss/projen-types.JavaDeveloper">JavaDeveloper</a>[]
+- *Default:* none (a synth error)
+
+The pom's `<developers>`.
+
+Required: synthesis fails without at least one
+(except while `projen new` scaffolds the project, which cannot pass a
+list). Same for `description` and `url`, which are optional on the other
+Java types: Maven Central rejects a bundle without them.
+
+The pom's `<url>` must be the GitHub repository (`https://github.com/<owner>/<repo>`),
+from which `<scm>` is derived. The `<license>` is the `license` option.
+
+---
+
+##### `minMajorVersion`<sup>Optional</sup> <a name="minMajorVersion" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.minMajorVersion"></a>
+
+```typescript
+public readonly minMajorVersion: number;
+```
+
+- *Type:* number
+- *Default:* unset
+
+The lowest major version a release gets: when the computed release version's major is below it, the release is `<minMajorVersion>.0.0`. Set to `1` to leave the `0.x` phase with the next release. Same behavior as the option of that name on the other project types; see the versioning guide in the README.
+
+---
+
+##### `breakingChangeCheck`<sup>Optional</sup> <a name="breakingChangeCheck" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.breakingChangeCheck"></a>
+
+```typescript
+public readonly breakingChangeCheck: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Fail a pull request whose breaking spec change is not carried by a breaking release (`feat!:`/`fix!:` PR title, or a breaking commit already in the release window). The protocol-version check runs either way.
+
+---
+
+##### `javaClientArtifactId`<sup>Optional</sup> <a name="javaClientArtifactId" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.javaClientArtifactId"></a>
+
+```typescript
+public readonly javaClientArtifactId: string;
+```
+
+- *Type:* string
+- *Default:* "<artifactId>-client"
+
+Maven artifactId of the Java client module.
+
+---
+
+##### `specs`<sup>Optional</sup> <a name="specs" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.specs"></a>
+
+```typescript
+public readonly specs: OpenApiSpec[];
+```
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiSpec">OpenApiSpec</a>[]
+- *Default:* every `specs/<name>/openapi.yaml` in the repo; a sample `specs/example/openapi.yaml` when there is none yet
+
+The specs, in order.
+
+---
+
+##### `specsArtifactId`<sup>Optional</sup> <a name="specsArtifactId" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.specsArtifactId"></a>
+
+```typescript
+public readonly specsArtifactId: string;
+```
+
+- *Type:* string
+- *Default:* "<artifactId>-specs"
+
+Maven artifactId of the specs jar, which implementing repos unpack (`OpenApiServerInterfaces`).
+
+---
+
+##### `typescriptClient`<sup>Optional</sup> <a name="typescriptClient" id="@xpertss/projen-types.OpenApiContractProjectOptions.property.typescriptClient"></a>
+
+```typescript
+public readonly typescriptClient: OpenApiTypeScriptClientOptions;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiTypeScriptClientOptions">OpenApiTypeScriptClientOptions</a>
+- *Default:* no TypeScript client
+
+Generate and publish a TypeScript client (`openapi-typescript` types plus an `openapi-fetch` client, one subpath export per spec) to npmjs.com, from the same release as the Java artifacts.
+
+---
+
+### OpenApiJavaClientOptions <a name="OpenApiJavaClientOptions" id="@xpertss/projen-types.OpenApiJavaClientOptions"></a>
+
+Options for `OpenApiJavaClient`.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.OpenApiJavaClientOptions.Initializer"></a>
+
+```typescript
+import { OpenApiJavaClientOptions } from '@xpertss/projen-types'
+
+const openApiJavaClientOptions: OpenApiJavaClientOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClientOptions.property.artifactId">artifactId</a></code> | <code>string</code> | The client's artifactId, e.g. `obeya-api-client`. |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClientOptions.property.specs">specs</a></code> | <code><a href="#@xpertss/projen-types.OpenApiSpec">OpenApiSpec</a>[]</code> | The specs to generate a client for. |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClientOptions.property.dir">dir</a></code> | <code>string</code> | Module directory, relative to the repo root. |
+| <code><a href="#@xpertss/projen-types.OpenApiJavaClientOptions.property.generatorOptions">generatorOptions</a></code> | <code>{[ key: string ]: string}</code> | Generator `configOptions`, merged over the defaults: `useJackson3`, `useJakartaEe`, `hideGenerationTimestamp` (all `true`), `openApiNullable` (`false`), `annotationLibrary` (`none`). |
+
+---
+
+##### `artifactId`<sup>Required</sup> <a name="artifactId" id="@xpertss/projen-types.OpenApiJavaClientOptions.property.artifactId"></a>
+
+```typescript
+public readonly artifactId: string;
+```
+
+- *Type:* string
+
+The client's artifactId, e.g. `obeya-api-client`.
+
+---
+
+##### `specs`<sup>Required</sup> <a name="specs" id="@xpertss/projen-types.OpenApiJavaClientOptions.property.specs"></a>
+
+```typescript
+public readonly specs: OpenApiSpec[];
+```
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiSpec">OpenApiSpec</a>[]
+
+The specs to generate a client for.
+
+---
+
+##### `dir`<sup>Optional</sup> <a name="dir" id="@xpertss/projen-types.OpenApiJavaClientOptions.property.dir"></a>
+
+```typescript
+public readonly dir: string;
+```
+
+- *Type:* string
+- *Default:* "java-client"
+
+Module directory, relative to the repo root.
+
+---
+
+##### `generatorOptions`<sup>Optional</sup> <a name="generatorOptions" id="@xpertss/projen-types.OpenApiJavaClientOptions.property.generatorOptions"></a>
+
+```typescript
+public readonly generatorOptions: {[ key: string ]: string};
+```
+
+- *Type:* {[ key: string ]: string}
+- *Default:* the defaults
+
+Generator `configOptions`, merged over the defaults: `useJackson3`, `useJakartaEe`, `hideGenerationTimestamp` (all `true`), `openApiNullable` (`false`), `annotationLibrary` (`none`).
+
+---
+
+### OpenApiLintOptions <a name="OpenApiLintOptions" id="@xpertss/projen-types.OpenApiLintOptions"></a>
+
+Options for `OpenApiLint`.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.OpenApiLintOptions.Initializer"></a>
+
+```typescript
+import { OpenApiLintOptions } from '@xpertss/projen-types'
+
+const openApiLintOptions: OpenApiLintOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiLintOptions.property.specs">specs</a></code> | <code><a href="#@xpertss/projen-types.OpenApiSpec">OpenApiSpec</a>[]</code> | The specs to lint. |
+
+---
+
+##### `specs`<sup>Required</sup> <a name="specs" id="@xpertss/projen-types.OpenApiLintOptions.property.specs"></a>
+
+```typescript
+public readonly specs: OpenApiSpec[];
+```
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiSpec">OpenApiSpec</a>[]
+
+The specs to lint.
+
+---
+
+### OpenApiServerInterfacesOptions <a name="OpenApiServerInterfacesOptions" id="@xpertss/projen-types.OpenApiServerInterfacesOptions"></a>
+
+Options for `OpenApiServerInterfaces`.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.OpenApiServerInterfacesOptions.Initializer"></a>
+
+```typescript
+import { OpenApiServerInterfacesOptions } from '@xpertss/projen-types'
+
+const openApiServerInterfacesOptions: OpenApiServerInterfacesOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiServerInterfacesOptions.property.specs">specs</a></code> | <code>string[]</code> | The specs to implement, by name (`['public', 'runner']`). |
+| <code><a href="#@xpertss/projen-types.OpenApiServerInterfacesOptions.property.specsArtifact">specsArtifact</a></code> | <code>string</code> | The contract repo's specs jar, `groupId/artifactId@version` (e.g. `org.xpertss.obeya/obeya-api-specs@1.4.0`). Its version is managed in the root `<dependencyManagement>`, so the nightly update report lists new releases like any dependency. |
+| <code><a href="#@xpertss/projen-types.OpenApiServerInterfacesOptions.property.generatorOptions">generatorOptions</a></code> | <code>{[ key: string ]: string}</code> | Generator `configOptions`, merged over the defaults: `interfaceOnly`, `useTags`, `useSpringBoot4`, `useJackson3`, `useJakartaEe`, `skipDefaultInterface`, `hideGenerationTimestamp` (all `true`), `openApiNullable` (`false`), `annotationLibrary` and `documentationProvider` (`none`). |
+| <code><a href="#@xpertss/projen-types.OpenApiServerInterfacesOptions.property.packages">packages</a></code> | <code>{[ key: string ]: string}</code> | Root package per spec name, the same `javaPackage` the contract repo uses. |
+
+---
+
+##### `specs`<sup>Required</sup> <a name="specs" id="@xpertss/projen-types.OpenApiServerInterfacesOptions.property.specs"></a>
+
+```typescript
+public readonly specs: string[];
+```
+
+- *Type:* string[]
+
+The specs to implement, by name (`['public', 'runner']`).
+
+---
+
+##### `specsArtifact`<sup>Required</sup> <a name="specsArtifact" id="@xpertss/projen-types.OpenApiServerInterfacesOptions.property.specsArtifact"></a>
+
+```typescript
+public readonly specsArtifact: string;
+```
+
+- *Type:* string
+
+The contract repo's specs jar, `groupId/artifactId@version` (e.g. `org.xpertss.obeya/obeya-api-specs@1.4.0`). Its version is managed in the root `<dependencyManagement>`, so the nightly update report lists new releases like any dependency.
+
+---
+
+##### `generatorOptions`<sup>Optional</sup> <a name="generatorOptions" id="@xpertss/projen-types.OpenApiServerInterfacesOptions.property.generatorOptions"></a>
+
+```typescript
+public readonly generatorOptions: {[ key: string ]: string};
+```
+
+- *Type:* {[ key: string ]: string}
+- *Default:* the defaults
+
+Generator `configOptions`, merged over the defaults: `interfaceOnly`, `useTags`, `useSpringBoot4`, `useJackson3`, `useJakartaEe`, `skipDefaultInterface`, `hideGenerationTimestamp` (all `true`), `openApiNullable` (`false`), `annotationLibrary` and `documentationProvider` (`none`).
+
+---
+
+##### `packages`<sup>Optional</sup> <a name="packages" id="@xpertss/projen-types.OpenApiServerInterfacesOptions.property.packages"></a>
+
+```typescript
+public readonly packages: {[ key: string ]: string};
+```
+
+- *Type:* {[ key: string ]: string}
+- *Default:* "<specs groupId>.api.<name>" (a synth error for a name that is not a valid package segment)
+
+Root package per spec name, the same `javaPackage` the contract repo uses.
+
+Interfaces go in `<root>.server`, models in `<root>.server.model`.
+
+---
+
+### OpenApiSpec <a name="OpenApiSpec" id="@xpertss/projen-types.OpenApiSpec"></a>
+
+One OpenAPI spec of a contract repo.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.OpenApiSpec.Initializer"></a>
+
+```typescript
+import { OpenApiSpec } from '@xpertss/projen-types'
+
+const openApiSpec: OpenApiSpec = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiSpec.property.name">name</a></code> | <code>string</code> | The spec's name: its folder under `specs/`, the Maven execution id, and the TypeScript client's subpath export. |
+| <code><a href="#@xpertss/projen-types.OpenApiSpec.property.javaPackage">javaPackage</a></code> | <code>string</code> | Root Java package for this spec's generated code: client API classes in `<root>.client`, models in `<root>.model`, generator support classes in `<root>.client.invoker`; server interfaces (`OpenApiServerInterfaces`) in `<root>.server` and their models in `<root>.server.model`. Required when the name is not a valid package segment (a Java keyword such as `public`, or a name with `-`): synthesis fails without it. |
+| <code><a href="#@xpertss/projen-types.OpenApiSpec.property.path">path</a></code> | <code>string</code> | Path of the spec, relative to the repo root. |
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="@xpertss/projen-types.OpenApiSpec.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+The spec's name: its folder under `specs/`, the Maven execution id, and the TypeScript client's subpath export.
+
+Lower case letters, digits and
+`-`, starting with a letter.
+
+---
+
+##### `javaPackage`<sup>Optional</sup> <a name="javaPackage" id="@xpertss/projen-types.OpenApiSpec.property.javaPackage"></a>
+
+```typescript
+public readonly javaPackage: string;
+```
+
+- *Type:* string
+- *Default:* "<groupId>.api.<name>"
+
+Root Java package for this spec's generated code: client API classes in `<root>.client`, models in `<root>.model`, generator support classes in `<root>.client.invoker`; server interfaces (`OpenApiServerInterfaces`) in `<root>.server` and their models in `<root>.server.model`. Required when the name is not a valid package segment (a Java keyword such as `public`, or a name with `-`): synthesis fails without it.
+
+---
+
+##### `path`<sup>Optional</sup> <a name="path" id="@xpertss/projen-types.OpenApiSpec.property.path"></a>
+
+```typescript
+public readonly path: string;
+```
+
+- *Type:* string
+- *Default:* "specs/<name>/openapi.yaml"
+
+Path of the spec, relative to the repo root.
+
+---
+
+### OpenApiSpecsModuleOptions <a name="OpenApiSpecsModuleOptions" id="@xpertss/projen-types.OpenApiSpecsModuleOptions"></a>
+
+Options for `OpenApiSpecsModule`.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.OpenApiSpecsModuleOptions.Initializer"></a>
+
+```typescript
+import { OpenApiSpecsModuleOptions } from '@xpertss/projen-types'
+
+const openApiSpecsModuleOptions: OpenApiSpecsModuleOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiSpecsModuleOptions.property.artifactId">artifactId</a></code> | <code>string</code> | The jar's artifactId, e.g. `obeya-api-specs`. |
+| <code><a href="#@xpertss/projen-types.OpenApiSpecsModuleOptions.property.dir">dir</a></code> | <code>string</code> | Module directory, relative to the repo root. |
+
+---
+
+##### `artifactId`<sup>Required</sup> <a name="artifactId" id="@xpertss/projen-types.OpenApiSpecsModuleOptions.property.artifactId"></a>
+
+```typescript
+public readonly artifactId: string;
+```
+
+- *Type:* string
+
+The jar's artifactId, e.g. `obeya-api-specs`.
+
+---
+
+##### `dir`<sup>Optional</sup> <a name="dir" id="@xpertss/projen-types.OpenApiSpecsModuleOptions.property.dir"></a>
+
+```typescript
+public readonly dir: string;
+```
+
+- *Type:* string
+- *Default:* "api-specs"
+
+Module directory, relative to the repo root.
+
+---
+
+### OpenApiTypeScriptClientComponentOptions <a name="OpenApiTypeScriptClientComponentOptions" id="@xpertss/projen-types.OpenApiTypeScriptClientComponentOptions"></a>
+
+Options for `OpenApiTypeScriptClient`.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.OpenApiTypeScriptClientComponentOptions.Initializer"></a>
+
+```typescript
+import { OpenApiTypeScriptClientComponentOptions } from '@xpertss/projen-types'
+
+const openApiTypeScriptClientComponentOptions: OpenApiTypeScriptClientComponentOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClientComponentOptions.property.packageName">packageName</a></code> | <code>string</code> | The npm package name, e.g. `@xpertss/obeya-api-client`. |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClientComponentOptions.property.specs">specs</a></code> | <code><a href="#@xpertss/projen-types.OpenApiSpec">OpenApiSpec</a>[]</code> | The specs; |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClientComponentOptions.property.description">description</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClientComponentOptions.property.dir">dir</a></code> | <code>string</code> | Package directory, relative to the repo root. |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClientComponentOptions.property.license">license</a></code> | <code>string</code> | SPDX license of the package. |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClientComponentOptions.property.repositoryUrl">repositoryUrl</a></code> | <code>string</code> | The GitHub repository URL, recorded in the package (npm provenance checks it against the workflow that published). |
+
+---
+
+##### `packageName`<sup>Required</sup> <a name="packageName" id="@xpertss/projen-types.OpenApiTypeScriptClientComponentOptions.property.packageName"></a>
+
+```typescript
+public readonly packageName: string;
+```
+
+- *Type:* string
+
+The npm package name, e.g. `@xpertss/obeya-api-client`.
+
+---
+
+##### `specs`<sup>Required</sup> <a name="specs" id="@xpertss/projen-types.OpenApiTypeScriptClientComponentOptions.property.specs"></a>
+
+```typescript
+public readonly specs: OpenApiSpec[];
+```
+
+- *Type:* <a href="#@xpertss/projen-types.OpenApiSpec">OpenApiSpec</a>[]
+
+The specs;
+
+each becomes a subpath export (`<packageName>/<name>`).
+
+---
+
+##### `description`<sup>Optional</sup> <a name="description" id="@xpertss/projen-types.OpenApiTypeScriptClientComponentOptions.property.description"></a>
+
+```typescript
+public readonly description: string;
+```
+
+- *Type:* string
+- *Default:* none
+
+---
+
+##### `dir`<sup>Optional</sup> <a name="dir" id="@xpertss/projen-types.OpenApiTypeScriptClientComponentOptions.property.dir"></a>
+
+```typescript
+public readonly dir: string;
+```
+
+- *Type:* string
+- *Default:* "ts-client"
+
+Package directory, relative to the repo root.
+
+It is an npm workspace of
+the root `package.json`, so the root `npm ci` installs its toolchain.
+
+---
+
+##### `license`<sup>Optional</sup> <a name="license" id="@xpertss/projen-types.OpenApiTypeScriptClientComponentOptions.property.license"></a>
+
+```typescript
+public readonly license: string;
+```
+
+- *Type:* string
+- *Default:* "MIT"
+
+SPDX license of the package.
+
+---
+
+##### `repositoryUrl`<sup>Optional</sup> <a name="repositoryUrl" id="@xpertss/projen-types.OpenApiTypeScriptClientComponentOptions.property.repositoryUrl"></a>
+
+```typescript
+public readonly repositoryUrl: string;
+```
+
+- *Type:* string
+- *Default:* none
+
+The GitHub repository URL, recorded in the package (npm provenance checks it against the workflow that published).
+
+---
+
+### OpenApiTypeScriptClientOptions <a name="OpenApiTypeScriptClientOptions" id="@xpertss/projen-types.OpenApiTypeScriptClientOptions"></a>
+
+The TypeScript client of an `OpenApiContractProject`.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.OpenApiTypeScriptClientOptions.Initializer"></a>
+
+```typescript
+import { OpenApiTypeScriptClientOptions } from '@xpertss/projen-types'
+
+const openApiTypeScriptClientOptions: OpenApiTypeScriptClientOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.OpenApiTypeScriptClientOptions.property.packageName">packageName</a></code> | <code>string</code> | The npm package name, e.g. `@xpertss/obeya-api-client`. |
+
+---
+
+##### `packageName`<sup>Required</sup> <a name="packageName" id="@xpertss/projen-types.OpenApiTypeScriptClientOptions.property.packageName"></a>
+
+```typescript
+public readonly packageName: string;
+```
+
+- *Type:* string
+
+The npm package name, e.g. `@xpertss/obeya-api-client`.
+
+---
+
+### PostUploadStepsOptions <a name="PostUploadStepsOptions" id="@xpertss/projen-types.PostUploadStepsOptions"></a>
+
+Steps a type adds to the publish job after the Central upload and before the tag (F048: the TypeScript client's npm publish).
+
+See
+`MavenCentralPublish.addPostUploadSteps`.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.PostUploadStepsOptions.Initializer"></a>
+
+```typescript
+import { PostUploadStepsOptions } from '@xpertss/projen-types'
+
+const postUploadStepsOptions: PostUploadStepsOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.PostUploadStepsOptions.property.steps">steps</a></code> | <code>projen.github.workflows.JobStep[]</code> | Run after the release is public on Central (or, with the `skip_central` input, after the guard confirmed it is), before the tag. |
+| <code><a href="#@xpertss/projen-types.PostUploadStepsOptions.property.dryRunSteps">dryRunSteps</a></code> | <code>projen.github.workflows.JobStep[]</code> | Run in a dry run instead, after the signed build: they should build what `steps` would publish and publish nothing. |
+| <code><a href="#@xpertss/projen-types.PostUploadStepsOptions.property.idToken">idToken</a></code> | <code>boolean</code> | Give the job `id-token: write`, for a registry that authenticates with the workflow's OIDC token (npm trusted publishing). |
+
+---
+
+##### `steps`<sup>Required</sup> <a name="steps" id="@xpertss/projen-types.PostUploadStepsOptions.property.steps"></a>
+
+```typescript
+public readonly steps: JobStep[];
+```
+
+- *Type:* projen.github.workflows.JobStep[]
+
+Run after the release is public on Central (or, with the `skip_central` input, after the guard confirmed it is), before the tag.
+
+Each step's own
+`if:` is combined with that condition.
+
+---
+
+##### `dryRunSteps`<sup>Optional</sup> <a name="dryRunSteps" id="@xpertss/projen-types.PostUploadStepsOptions.property.dryRunSteps"></a>
+
+```typescript
+public readonly dryRunSteps: JobStep[];
+```
+
+- *Type:* projen.github.workflows.JobStep[]
+- *Default:* none
+
+Run in a dry run instead, after the signed build: they should build what `steps` would publish and publish nothing.
+
+---
+
+##### `idToken`<sup>Optional</sup> <a name="idToken" id="@xpertss/projen-types.PostUploadStepsOptions.property.idToken"></a>
+
+```typescript
+public readonly idToken: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Give the job `id-token: write`, for a registry that authenticates with the workflow's OIDC token (npm trusted publishing).
 
 ---
 

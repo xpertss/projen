@@ -12,6 +12,7 @@ Instead of hand-maintaining `pom.xml`, `cdk.json`, and GitHub workflows, you dec
 | `CdkAppProject` | Full TypeScript service behind API Gateway: infra + app source + database | - | `build`, `deploy` (push to `main`), `app-build` (PR checks), `codeindex` |
 | `JavaMavenProject` | Plain Maven project, single- or multi-module, no framework | - | `build`, `upgrade` (nightly report), `codeindex` |
 | `JavaLibraryProject` | Reusable Java library | Maven Central | `build`, `upgrade` (nightly report), `codeindex`, `publish-maven-central` |
+| `OpenApiContractProject` | OpenAPI specs with a Java and an optional TypeScript client | Maven Central, npmjs.com | `build` (with the `contract` job), `upgrade` (nightly report), `codeindex`, `publish-maven-central` |
 | `JavaAppProject` | GUI/TUI/CLI Java application | GitHub Packages | `build`, `upgrade` (nightly report), `codeindex`, `publish-ghpackages` |
 | `JavaSpringBootProject` | Spring Boot on Maven, single- or multi-module, **no Docker** | - | `build`, `upgrade` (nightly report), `codeindex` |
 | `JavaServiceProject` | Spring Boot service deployed as a container | Docker Hub | `build`, `upgrade` (nightly report), `codeindex`, `publish-docker`, `deploy-cdk` |
@@ -22,6 +23,7 @@ The Java types are layered, so pick the lowest layer that does what you need:
 ```text
 JavaMavenProject            java_maven         Maven only; single- or multi-module; any supported Java line
 ├── JavaLibraryProject      java_library       + Maven Central publish (signed, from Actions), release profile
+│   └── OpenApiContractProject  open_api_contract  + specs jar, Java and TypeScript clients, Spectral, oasdiff checks
 ├── JavaAppProject          java_app           + GitHub Packages publish
 └── JavaSpringBootProject   java_spring_boot   + Spring Boot BOM and executable-jar repackaging; no Docker/Flyway/CDK
     └── JavaServiceProject  java_service       + Docker publish, Flyway, CDK deploy hook (single-module)
@@ -58,8 +60,8 @@ npx projen new --from @xpertss/projen-types cdk_infra --name my-project
 
 That writes a starter `.projenrc.ts`, synthesizes the whole scaffold and
 installs dependencies. The type names `projen new` accepts are `cdk_infra`,
-`cdk_app`, `java_maven`, `java_library`, `java_app`, `java_spring_boot`,
-`java_service` and `git_hub_action`; pass a bogus one to have it list them.
+`cdk_app`, `java_maven`, `java_library`, `open_api_contract`, `java_app`,
+`java_spring_boot`, `java_service` and `git_hub_action`; pass a bogus one to have it list them.
 Required options become flags: `--name` for every type, plus
 `--group-id`/`--artifact-id` (Java). Any other plainly-typed option can be
 passed the same way - `--sonar-host-url` (opt-in Sonar, all types),
@@ -387,6 +389,78 @@ You get everything from [`JavaMavenProject`](#javamavenproject), so modules work
 To check the release build without uploading, run `mvn -B verify -P release` with a **throwaway** GPG key in the local keyring and `MAVEN_GPG_PASSPHRASE` set: it produces the jars and an `.asc` for each. Never run `mvn deploy -P release` unless you mean to upload. On Windows, Git for Windows' bundled `gpg` can fail when Maven hands it a Windows-style home directory; use Gpg4win's `gpg` (`-Dgpg.executable=<path>`) or WSL.
 
 The Central publish needs the four secrets in [Required GitHub secrets](#required-github-secrets). `mavenCentralOidc` is gone: Central's Maven publishing has no OIDC option.
+
+### OpenApiContractProject
+
+A repo of OpenAPI specs that publishes everything its consumers build against from one release: the specs as a jar and a Java client to Maven Central, and optionally a TypeScript client to npmjs.com. It is a [`JavaLibraryProject`](#javalibraryproject), so it keeps that type's release: the version computed from the commits, the `release` profile, and the manual `publish-maven-central` workflow.
+
+Scaffold it with the `open_api_contract` type (a new repo gets a sample `specs/example/openapi.yaml`):
+
+```bash
+npx projen new --from @xpertss/projen-types open_api_contract --name obeya-api --group-id org.xpertss.obeya --artifact-id obeya-api
+```
+
+```typescript
+// .projenrc.ts
+import { OpenApiContractProject } from '@xpertss/projen-types';
+
+const project = new OpenApiContractProject({
+  name: 'obeya-api',
+  groupId: 'org.xpertss.obeya',
+  artifactId: 'obeya-api',
+  description: 'Obeya API contracts',
+  url: 'https://github.com/xpertss/obeya-api',
+  developers: [{ name: 'Chris Floersch', organization: 'Xpert Software' }],
+  specs: [
+    // `public` is a Java keyword, so it needs an explicit package.
+    { name: 'public', javaPackage: 'org.xpertss.obeya.api.publicapi' },
+    { name: 'runner' },   // org.xpertss.obeya.api.runner
+    { name: 'job' },
+  ],
+  typescriptClient: { packageName: '@xpertss/obeya-api-client' },   // omit for Java only
+});
+
+project.synth();
+```
+
+The layout: `specs/<name>/openapi.yaml` (one folder per spec; without `specs` the type uses every one it finds), `schemas/` for shared components `$ref`'d by the specs, and three generated build units:
+
+- **`api-specs/`** (`<artifactId>-specs`): a jar of `specs/` and `schemas/`, no code. Repos that implement a spec unpack it and generate their server interfaces from it (`OpenApiServerInterfaces`, below). Central requires a javadoc jar for every jar, so the release attaches a placeholder holding a README.
+- **`java-client/`** (`<artifactId>-client`): `openapi-generator`'s `java` generator with `library: native` (`java.net.http`, no other HTTP stack) and Jackson 3, one execution per spec. Each spec gets its own packages under its root (`<groupId>.api.<name>` unless `javaPackage` is set): API classes in `<root>.client`, models in `<root>.model`, support classes in `<root>.client.invoker`. A spec name that cannot be a package segment (a keyword such as `public`, or a name with `-`) fails synthesis until you set `javaPackage`. Generated sources stay in `target/`.
+- **`ts-client/`** (with `typescriptClient`): an npm workspace of the root `package.json`. Types from `openapi-typescript` plus a typed `openapi-fetch` client, one subpath export per spec (`@xpertss/obeya-api-client/runner` exports the types and `createRunnerClient`). Server-sent events are not wrapped: use `EventSource`. Commit the root `package-lock.json` after `npm install`.
+
+**Each spec's `info.version` is its protocol version.** Pull requests check it:
+
+- `npx projen build` runs Spectral first (`.spectral.yaml`, extending `spectral:oas`; errors fail, warnings do not), then Maven, then the TypeScript build.
+- The `contract` job of `build.yml` compares every spec with the same spec at the latest `vX.Y.Z` tag using `oasdiff` (pinned; downloaded and checksum-verified in the job). A breaking change needs a new **major** `info.version`, any other API change a new **minor**. A breaking change also needs a breaking release: the PR title (the squash commit) is `feat!:` or `fix!:`, or a commit already merged since the tag is. `breakingChangeCheck: false` drops that second rule. Run it locally with `npx projen openapi:check` (needs `oasdiff` on `PATH`).
+
+**Releasing** is the `publish-maven-central` workflow, with three changes. After Central has published the release, the same job publishes the TypeScript client to npm with trusted publishing and provenance (no npm secret; the job gets `id-token: write`). Then it tags. The GitHub Release body comes from `npx projen openapi:release-notes`: the commits since the last tag grouped by scope (`feat(runner): ...`), unscoped ones under "Other", then a table of every spec's protocol version. There is no `CHANGELOG.md`. If npm fails after Central succeeded, nothing is tagged and the run says how to finish: re-run with `version: <that version>` and `skip_central: true`, which checks that Central has that version, publishes npm and tags. `dry_run` builds and signs everything and runs `npm publish --dry-run`.
+
+The first version of a new npm package must be published by hand (npm attaches a trusted publisher only to an existing package). Then, on npmjs.com, add the repo's `publish-maven-central.yml` workflow and the `maven-central` environment as the package's trusted publisher.
+
+#### OpenApiServerInterfaces
+
+The implementing side of a contract: on a `JavaSpringBootProject` (or any Maven type), it unpacks the specs jar at `initialize` and generates Spring interfaces for the specs you name into `target/generated-sources/`. Controllers implement the interfaces, so a spec change breaks the compile. The generator is the same pinned version the contract repo's client uses, and the defaults target Spring Boot 4 and Jackson 3 (`useSpringBoot4`, `useJackson3`, `interfaceOnly`, `useTags`). Interfaces go in `<root>.server`, models in `<root>.server.model`, with the same root package rule as the client.
+
+```typescript
+// .projenrc.ts
+import { JavaSpringBootProject, OpenApiServerInterfaces } from '@xpertss/projen-types';
+
+const project = new JavaSpringBootProject({
+  name: 'obeya-server',
+  groupId: 'org.xpertss.obeya',
+  artifactId: 'obeya-server',
+});
+project.addDependency('org.springframework.boot/spring-boot-starter-web');
+
+new OpenApiServerInterfaces(project, {
+  specsArtifact: 'org.xpertss.obeya/obeya-api-specs@1.0.0',   // managed, so the nightly report shows updates
+  specs: ['public', 'runner'],
+  packages: { public: 'org.xpertss.obeya.api.publicapi' },
+});
+
+project.synth();
+```
 
 ### JavaSpringBootProject
 

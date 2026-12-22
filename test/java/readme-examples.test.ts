@@ -9,7 +9,7 @@ import { synthSnapshot } from '../util';
 // drift from the API it documents.
 
 const ROOT = path.join(__dirname, '../..');
-const JAVA_TYPES = /\b(JavaMavenProject|JavaLibraryProject|JavaAppProject|JavaSpringBootProject|JavaServiceProject)\b/;
+const JAVA_TYPES = /\b(JavaMavenProject|JavaLibraryProject|OpenApiContractProject|JavaAppProject|JavaSpringBootProject|JavaServiceProject)\b/;
 
 const examples = [...fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8').matchAll(/```typescript\n([\s\S]*?)```/g)]
   .map((m) => m[1])

@@ -28,6 +28,15 @@ export const EXEC_MAVEN_PLUGIN = 'org.codehaus.mojo/exec-maven-plugin';
 export const SCIP_JAVAC = 'org.scip-code/scip-javac';
 export const SCIP_JAVA = 'org.scip-code/scip-java';
 export const SCIP_AGGREGATOR_SHIM = 'org.xpertss/scip-aggregator-shim';
+// OpenAPI (F048): the generator for the Java client and for the server
+// interfaces (one pin, so both sides always generate from the same version),
+// the plugin that unpacks a specs jar, and the libraries the generated code
+// compiles against. Jackson is 3 (`tools.jackson`), the line Spring Boot 4 uses.
+export const OPENAPI_GENERATOR_MAVEN_PLUGIN = 'org.openapitools/openapi-generator-maven-plugin';
+export const MAVEN_DEPENDENCY_PLUGIN = 'org.apache.maven.plugins/maven-dependency-plugin';
+export const JACKSON_DATABIND = 'tools.jackson.core/jackson-databind';
+export const JAKARTA_VALIDATION_API = 'jakarta.validation/jakarta.validation-api';
+export const JAKARTA_ANNOTATION_API = 'jakarta.annotation/jakarta.annotation-api';
 
 /** The Java line used when a project sets no `javaVersion`. */
 export const DEFAULT_JAVA_VERSION = '21';
@@ -53,6 +62,8 @@ const SHARED_PLUGIN_VERSIONS: Record<string, string> = {
   [SCIP_JAVAC]: '0.13.1',
   [SCIP_JAVA]: '0.13.1',
   [SCIP_AGGREGATOR_SHIM]: '0.13.1-1',
+  [OPENAPI_GENERATOR_MAVEN_PLUGIN]: '7.28.0',
+  [MAVEN_DEPENDENCY_PLUGIN]: '3.11.0',
 };
 
 // Libraries whose current major needs Java 17: JUnit 6, Spring Boot 3+/4,
@@ -62,6 +73,11 @@ const MODERN_VERSIONS: Record<string, string> = {
   [JUNIT_BOM]: '6.1.3',
   [SPRING_BOOT_BOM]: '4.1.1',
   [FLYWAY_MAVEN_PLUGIN]: '13.9.0',
+  // The versions Spring Boot 4.1.1's BOM manages, so a client used outside
+  // Spring resolves the same artifacts as the server that implements it.
+  [JACKSON_DATABIND]: '3.1.5',
+  [JAKARTA_VALIDATION_API]: '3.1.1',
+  [JAKARTA_ANNOTATION_API]: '3.0.0',
 };
 
 /** Everything a generated build derives from its Java line. */

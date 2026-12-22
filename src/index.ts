@@ -36,3 +36,12 @@ export * from './actions/action-build-workflow';
 export * from './actions/action-dogfood-workflow';
 export * from './actions/action-sonar-workflow';
 
+
+export * from './openapi/options';
+export * from './openapi/openapi-contract-project';
+export * from './openapi/components/openapi-specs-module';
+export * from './openapi/components/openapi-java-client';
+export * from './openapi/components/openapi-typescript-client';
+export * from './openapi/components/openapi-lint';
+export * from './openapi/components/openapi-breaking-check';
+export * from './openapi/components/openapi-server-interfaces';

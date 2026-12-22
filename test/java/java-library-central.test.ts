@@ -1,3 +1,4 @@
+import { Testing } from 'projen';
 import { JavaLibraryProject } from '../../src';
 import { synthSnapshot } from '../util';
 
@@ -154,6 +155,16 @@ describe('Maven Central metadata', () => {
 describe('publish workflow', () => {
   const publish = () => synthSnapshot(lib())['.github/workflows/publish-maven-central.yml'];
   const stepNamed = (name: string) => publish().jobs.publish.steps.find((s: any) => s.name === name);
+
+  // F048 added an extension point (post-upload steps, skip_central, custom
+  // release notes). A library that uses none must keep F028's workflow byte
+  // for byte: this snapshot is that workflow.
+  test('without an extension, the workflow is unchanged (snapshot)', () => {
+    const raw = Testing.synth(lib())['.github/workflows/publish-maven-central.yml'];
+    expect(raw).toMatchSnapshot();
+    expect(raw).not.toContain('skip_central');
+    expect(raw).not.toContain('id-token');
+  });
 
   test('is manual, main-only, in the maven-central environment, with the three inputs', () => {
     const wf = publish();

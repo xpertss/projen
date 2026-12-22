@@ -185,6 +185,7 @@ export class MavenPom extends Component {
   private readonly repositories: java.MavenRepository[] = [];
   private readonly pluginRepositories: java.MavenRepository[] = [];
   private readonly profiles: MavenProfileOptions[] = [];
+  private readonly resources: { directory: string; targetPath?: string }[] = [];
   private readonly licenses: { name: string; url: string }[] = [];
   private readonly developers: JavaDeveloper[] = [];
   private scm?: { url: string; connection: string; developerConnection: string };
@@ -237,6 +238,11 @@ export class MavenPom extends Component {
     } else {
       this.boms.push(coords);
     }
+  }
+
+  /** True if a BOM with these `groupId/artifactId` coordinates is imported. */
+  public hasBom(coordinates: string): boolean {
+    return this.boms.some((b) => key(b) === coordinates);
   }
 
   /** Removes a BOM import added by `addBom`, if present. */
@@ -318,6 +324,18 @@ export class MavenPom extends Component {
   /** Sets the `<scm>` block. */
   public setScm(url: string, connection: string, developerConnection: string): void {
     this.scm = { url, connection, developerConnection };
+  }
+
+  /**
+   * Adds a `<build><resources>` entry. Once any is added, Maven uses only the
+   * listed ones, so add `src/main/resources` too if the module has its own.
+   *
+   * @param directory the directory to copy, relative to this pom
+   * @param targetPath where under the output directory it goes
+   * @default - the root of the output directory
+   */
+  public addResource(directory: string, targetPath?: string): void {
+    this.resources.push({ directory, targetPath });
   }
 
   /** Adds a `<repository>`. */
@@ -465,7 +483,7 @@ export class MavenPom extends Component {
         dependencies: this.deps.size
           ? { dependency: [...this.deps.values()].map(renderDependency) }
           : undefined,
-        build: renderBuild(plugins, pluginManagement),
+        build: renderBuild(plugins, pluginManagement, this.resources),
         profiles: this.profiles.length
           ? { profile: this.profiles.map(renderProfile) }
           : undefined,
@@ -499,11 +517,16 @@ function renderProfile(profile: MavenProfileOptions): any {
   };
 }
 
-function renderBuild(plugins: any[], pluginManagement: any[]): any {
-  if (!plugins.length && !pluginManagement.length) {
+function renderBuild(
+  plugins: any[],
+  pluginManagement: any[],
+  resources: ReadonlyArray<{ directory: string; targetPath?: string }> = [],
+): any {
+  if (!plugins.length && !pluginManagement.length && !resources.length) {
     return undefined;
   }
   return {
+    resources: resources.length ? { resource: resources } : undefined,
     pluginManagement: pluginManagement.length
       ? { plugins: { plugin: pluginManagement } }
       : undefined,

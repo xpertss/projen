@@ -3,3 +3,32 @@ export const NIGHTLY_UPGRADE_SCHEDULE = '0 3 * * *';
 
 /** Pinned `@sourcegraph/scip-typescript` that indexes CDK/TypeScript projects. */
 export const SCIP_TYPESCRIPT_VERSION = '0.5.1';
+
+// OpenAPI contract tooling (F048), pinned exactly (AD-001). The Maven side
+// (the generator plugin and the libraries the generated code needs) is in
+// `src/java/java-versions.ts`.
+
+/** `openapi-typescript`: types for the TypeScript client, one file per spec. */
+export const OPENAPI_TYPESCRIPT_VERSION = '7.13.0';
+
+/**
+ * The TypeScript that compiles the TypeScript client. Not the projenrc's 6.x:
+ * `openapi-typescript` 7 takes `typescript@^5` as a peer dependency.
+ */
+export const OPENAPI_CLIENT_TYPESCRIPT_VERSION = '5.9.3';
+
+/** `openapi-fetch`: the TypeScript client's only runtime dependency. */
+export const OPENAPI_FETCH_VERSION = '0.17.0';
+
+/** `@stoplight/spectral-cli`: the spec linter. */
+export const SPECTRAL_CLI_VERSION = '6.17.1';
+
+/** `oasdiff`: classifies spec changes for the breaking-change and protocol-version checks. */
+export const OASDIFF_VERSION = '1.46.0';
+
+/**
+ * sha256 of `oasdiff_<OASDIFF_VERSION>_linux_amd64.tar.gz`, the archive CI
+ * installs. Pinned here rather than read from the release's `checksums.txt`,
+ * so a replaced release asset fails the job. Update it with the version.
+ */
+export const OASDIFF_LINUX_AMD64_SHA256 = 'f426537c8798109d096d2b72e63b02bfcc1de03f3b732c215032b872f76b39c9';
