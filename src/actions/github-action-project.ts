@@ -1,41 +1,13 @@
-import {
-  JsonFile,
-  ReleasableCommits,
-  YamlFile,
-  github,
-  release,
-} from 'projen';
+import { YamlFile, release } from 'projen';
 import { ActionBuildWorkflow } from './action-build-workflow';
 import { ActionDogfoodOptions, ActionDogfoodWorkflow } from './action-dogfood-workflow';
 import { dogfoodBranches, skipDogfoodPrCondition } from '../common/dogfood-pr-guard';
-import { addEditorConfig } from '../common/editorconfig';
-import { applyInternalActionOverrides } from '../common/internal-actions';
-import { addLicenseFile } from '../common/license-file';
-import { ProjenDriftCheckWorkflow } from '../common/projen-drift-check-workflow';
-import { attachTypeScriptProjenrc } from '../common/projenrc-ts';
+import { OrgGitHubProject, OrgGitHubProjectOptions } from '../common/org-github-project';
 import { SonarScanOptions } from '../common/sonar-options';
 import { SonarWorkflow } from '../common/sonar-workflow';
-import { WorkflowChangeNoticeWorkflow } from '../common/workflow-change-notice-workflow';
-import { noteWorkflowPurpose } from '../common/workflow-purpose';
-
-// `require('projen/package.json')`/`require('../../package.json')` resolve
-// via Node's normal module resolution, so in a *published* package these
-// read the versions actually installed in the consuming repo's
-// node_modules - exactly the "PROJEN_VERSION of the synth" / "version of
-// this package that scaffolded the repo" the private package.json's
-// devDependencies need to pin (see F010 CI-dependencies section).
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const PROJEN_VERSION: string = require('projen/package.json').version;
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const PROJEN_TYPES_VERSION: string = require('../../package.json').version;
-
-// Exact pin, recorded as a component constant (AD-001: no latest/moving
-// tag/semver range in anything a generated repo depends on). Upgrading this
-// is a reviewed diff of this file.
-const COMMIT_AND_TAG_VERSION = '13.2.1';
 
 export interface GitHubActionProjectOptions
-  extends github.GitHubProjectOptions,
+  extends OrgGitHubProjectOptions,
   SonarScanOptions {
   /**
    * One-line description of the action. Used in the default README
@@ -59,30 +31,6 @@ export interface GitHubActionProjectOptions
    * declare a scenario
    */
   readonly dogfood?: ActionDogfoodOptions;
-
-  /**
-   * SPDX identifier for the generated `LICENSE`.
-   * @default "MIT"
-   */
-  readonly license?: string;
-
-  /**
-   * Copyright owner named in the `LICENSE`.
-   * @default "Xpert Software"
-   */
-  readonly copyrightOwner?: string;
-
-  /**
-   * Copyright period named in the `LICENSE`.
-   * @default - the current year
-   */
-  readonly copyrightPeriod?: string;
-
-  /**
-   * Write a projen-managed `.editorconfig`.
-   * @default true
-   */
-  readonly editorconfig?: boolean;
 }
 
 function defaultReadmeContents(options: GitHubActionProjectOptions): string {
@@ -121,7 +69,7 @@ hand-committed.
  * (`action.yml`, its shell scripts, `test/` fixtures) is authored by hand
  * per the action's own F### spec - this type only lints it.
  */
-export class GitHubActionProject extends github.GitHubProject {
+export class GitHubActionProject extends OrgGitHubProject {
   public readonly buildWorkflow: ActionBuildWorkflow;
   public readonly dogfoodWorkflow: ActionDogfoodWorkflow;
   /** Set only when `sonarHostUrl` is provided. */
@@ -133,74 +81,15 @@ export class GitHubActionProject extends github.GitHubProject {
     // `ActionDogfoodWorkflow`, which owns that check (and the
     // no-dogfood-declared case).
 
+    // The org conventions (internal-action overrides, ignores,
+    // `.editorconfig`, the F003 workflows, `LICENSE`, `.projenrc.ts`, and the
+    // private version-source `package.json`) come from `OrgGitHubProject`.
     super({
       ...options,
-      // PR titles are not gated: `feat:`/`fix:` matter only because they drive
-      // the release workflow (via `releasableCommits`), not PR checks. The
-      // conventional-commit PR-title lint is added by the `GitHub` component
-      // unless `githubOptions.pullRequestLint` is `false` (it defaults true).
-      githubOptions: { ...options.githubOptions, pullRequestLint: false },
       readme: options.readme ?? { contents: defaultReadmeContents(options) },
     });
 
-    const gh = this.github;
-    if (!gh) {
-      throw new Error(
-        'GitHubActionProject requires GitHub integration to be enabled',
-      );
-    }
-    applyInternalActionOverrides(gh);
-
-    // JetBrains IDE state (.idea/) is never tracked in generated repos, and
-    // neither is /spec/ (local plans and specs; the pattern covers every
-    // subdirectory).
-    this.addGitIgnore('/.idea/*');
-    this.addGitIgnore('/spec/');
-
-    if (options.editorconfig ?? true) {
-      addEditorConfig(this);
-    }
-
-    // The dogfood scenario's own PR is throwaway (opened, force-pushed,
-    // closed and its branch deleted within about a minute), so every
-    // PR-triggered check skips it - see `skipDogfoodPrCondition`.
-    const skipDogfoodPr = skipDogfoodPrCondition(
-      dogfoodBranches(options.dogfood?.scenario),
-    );
-
-    new ProjenDriftCheckWorkflow(this, { condition: skipDogfoodPr });
-    new WorkflowChangeNoticeWorkflow(this, { condition: skipDogfoodPr });
-
-    addLicenseFile(this, {
-      spdx: options.license ?? 'MIT',
-      copyrightOwner: options.copyrightOwner ?? 'Xpert Software',
-      copyrightPeriod: options.copyrightPeriod,
-    });
-
-    // `.projenrc.ts` + `npx projen`, same as every other type here. A bare
-    // GitHubProject has no default task that runs a projenrc on its own, so
-    // this is what makes `npx projen` work in the generated repo at all.
-    attachTypeScriptProjenrc(this);
-
-    // projen marks generated files read-only (0444) on disk by default, but
-    // this one must stay owner-writable: the documented update flow
-    // (`npm i -D @xpertss/projen-types@latest`) needs npm to rewrite the
-    // pinned versions in an existing repo. Hand-edits are still caught by
-    // the drift check.
-    new JsonFile(this, 'package.json', {
-      obj: {
-        name: options.name,
-        version: '0.0.0',
-        private: true,
-        description: options.description,
-        devDependencies: {
-          'projen': PROJEN_VERSION,
-          '@xpertss/projen-types': PROJEN_TYPES_VERSION,
-          'commit-and-tag-version': COMMIT_AND_TAG_VERSION,
-        },
-      },
-      readonly: false,
-    });
+    const skipDogfoodPr = dogfoodPrCondition(options);
 
     new YamlFile(this, '.yamllint', {
       obj: {
@@ -229,33 +118,35 @@ export class GitHubActionProject extends github.GitHubProject {
       });
     }
 
-    // `githubRelease` defaults to true, which auto-wires
-    // `publishToGitHubReleases` - its `gh release create ... --target
-    // $GITHUB_SHA` creates the tag *and* the release together for our
-    // continuous (push-to-main) trigger. No separate `publishToGit` call
-    // needed (that path only fires for a manual release trigger).
-    this.release = new release.Release(this, {
-      branch: 'main',
-      // No build artifact for a composite action (AD-001) - this is only
-      // where Release stages its own version/changelog files.
-      artifactsDirectory: 'dist',
-      tasks: [this.buildWorkflow.task],
-      versionFile: 'package.json',
-      releasableCommits: ReleasableCommits.featuresAndFixes(),
-      releaseTrigger: release.ReleaseTrigger.continuous(),
-      bumpPackage: `commit-and-tag-version@${COMMIT_AND_TAG_VERSION}`,
-      releaseWorkflowSetupSteps: [
-        { name: 'Install dependencies', run: 'npm ci' },
-      ],
-    });
-
-    // The release workflow is created inside `release.Release` (projen
-    // internal), not by this type - reach its file by path to annotate it
-    // like every other generated workflow. This type is always a root
-    // project, so projen names it `release.yml`.
-    noteWorkflowPurpose(
-      this.tryFindFile('.github/workflows/release.yml'),
-      'Continuous release on push to main: bump version, tag, and create a GitHub Release.',
-    );
+    // No build artifact for a composite action (AD-001): the release only
+    // bumps, tags, and creates the GitHub Release.
+    this.release = this._addContinuousRelease([this.buildWorkflow.task]);
   }
+
+  /**
+   * The F003 workflows skip the dogfood scenario's own PR, like every PR check.
+   *
+   * @internal
+   */
+  protected override _verifyWorkflowCondition(options: OrgGitHubProjectOptions): string | undefined {
+    return dogfoodPrCondition(options as GitHubActionProjectOptions);
+  }
+
+  /**
+   * Every `feat:`/`fix:` push to `main` releases the action.
+   *
+   * @internal
+   */
+  protected override _releasesContinuously(): boolean {
+    return true;
+  }
+}
+
+/**
+ * The dogfood scenario's own PR is throwaway (opened, force-pushed, closed and
+ * its branch deleted within about a minute), so every PR-triggered check skips
+ * it - see `skipDogfoodPrCondition`.
+ */
+function dogfoodPrCondition(options: GitHubActionProjectOptions): string | undefined {
+  return skipDogfoodPrCondition(dogfoodBranches(options.dogfood?.scenario));
 }
