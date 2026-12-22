@@ -1,3 +1,5 @@
+import { OrgGitHubProjectOptions } from '../common/org-github-project';
+
 /** The architecture an RPM is built for. */
 export enum RpmBuildArch {
   /** Architecture-independent: a jar, scripts, configuration. */
@@ -267,4 +269,126 @@ export interface DeployableReleaseOptions {
    * @default "release"
    */
   readonly environment?: string;
+}
+
+/** A repository whose GitHub Releases a {@link DnfRepositorySiteProject} indexes. */
+export interface DnfSource {
+  /** `owner/repo`. Its Releases are read through the GitHub API; it must be public, or readable by `sourceTokenSecret`. */
+  readonly repo: string;
+
+  /**
+   * Only these RPM names (the `Name:` of the package, not the file name).
+   * @default - every RPM the repo releases
+   */
+  readonly packages?: string[];
+}
+
+/** One channel of a {@link DnfRepositorySiteProject}: a set of repositories under one path. */
+export interface DnfChannel {
+  /** The channel's name, used in messages and repo ids (`stable`, `testing`). */
+  readonly name: string;
+
+  /**
+   * The path under the site root, without slashes at either end. `""` puts
+   * the channel at the root.
+   */
+  readonly path: string;
+
+  /**
+   * Whether pre-releases are listed too. Such a channel always also lists
+   * every release a channel without pre-releases lists.
+   */
+  readonly includePrereleases: boolean;
+}
+
+/** Options for {@link DnfRepositorySiteProject}. */
+export interface DnfRepositorySiteProjectOptions extends OrgGitHubProjectOptions {
+  /**
+   * The repositories whose GitHub Release RPMs the site indexes.
+   * @default - none (a site of `localPackages` only, or an empty one)
+   */
+  readonly sources?: DnfSource[];
+
+  /**
+   * RPMs built and released by this repo itself, each an `RpmPackage` (for
+   * example meta packages that pull in the others). They are released by this
+   * repo's `release.yml` like any deployable and indexed like any source.
+   * @default - none
+   */
+  readonly localPackages?: RpmPackageOptions[];
+
+  /**
+   * The channels.
+   * @default - `stable` (full releases) at the site root and `testing` (full releases and pre-releases) at `testing/`
+   */
+  readonly channels?: DnfChannel[];
+
+  /**
+   * The dists indexed, matched against the RPM's release (`1.el9`).
+   * @default ["el9", "el10"]
+   */
+  readonly dists?: string[];
+
+  /**
+   * The arches indexed. `noarch` packages are listed in the metadata of every
+   * other arch.
+   * @default ["x86_64", "noarch"]
+   */
+  readonly arches?: string[];
+
+  /**
+   * Releases kept per package, dist and channel: the newest ones. At least 2,
+   * so that a host can always go back one version.
+   * @default 5
+   */
+  readonly keep?: number;
+
+  /**
+   * The ASCII-armored public key that signed the RPMs, committed at the repo
+   * root and served at the site root (`RPM-GPG-KEY-acme`). Every RPM is
+   * checked against it, and the repository metadata is signed with its
+   * private half.
+   */
+  readonly keyName: string;
+
+  /**
+   * Repo files published unchanged at the site root. `install.sh` is written
+   * once as a sample, then is the repo's own.
+   * @default ["install.sh"]
+   */
+  readonly siteFiles?: string[];
+
+  /**
+   * The secret holding the token that reads the sources' Releases.
+   * @default - the job's `GITHUB_TOKEN`, which reads any public repository
+   */
+  readonly sourceTokenSecret?: string;
+
+  /**
+   * The `event_type` of the `repository_dispatch` the sources' releases send
+   * (the sources' `DeployableRelease` `dispatchEventType`).
+   * @default "package-release"
+   */
+  readonly dispatchEventType?: string;
+
+  /**
+   * The GitHub environment of the rebuild job. It holds the signing secrets
+   * (`RPM_GPG_PRIVATE_KEY`, `RPM_GPG_PASSPHRASE`) and is the Pages deployment
+   * environment. Give it a `main`-only branch rule and no required reviewer:
+   * every release runs the rebuild.
+   * @default "github-pages"
+   */
+  readonly environment?: string;
+
+  /**
+   * The version the first release of `localPackages` gets.
+   * @default "0.1.0"
+   */
+  readonly version?: string;
+
+  /**
+   * The lowest major of a `localPackages` release.
+   * @default - unset
+   */
+  readonly minMajorVersion?: number;
 }

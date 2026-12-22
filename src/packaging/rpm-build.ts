@@ -174,7 +174,7 @@ function onPath(name: string): boolean {
     .some((dir) => dir && names.some((n) => existsSync(resolve(join(dir, n)))));
 }
 
-function containerRuntime(env: NodeJS.ProcessEnv): string {
+export function containerRuntime(env: NodeJS.ProcessEnv): string {
   const chosen = env.RPM_CONTAINER_RUNTIME?.trim();
   if (chosen) {
     return chosen;
@@ -187,22 +187,25 @@ function containerRuntime(env: NodeJS.ProcessEnv): string {
   throw new Error('No container runtime: install Docker or Podman, or set RPM_CONTAINER_RUNTIME.');
 }
 
-interface RunOptions {
+export interface RunOptions {
   readonly image: string;
   readonly script: string;
   readonly out: string;
   /** Names of variables passed through from this process's environment. */
   readonly passEnv?: string[];
   readonly writableOut?: boolean;
+  /** `--platform`, for a container of another arch than the host's. */
+  readonly platform?: string;
 }
 
-function runInContainer(runtime: string, root: string, options: RunOptions): void {
+export function runInContainer(runtime: string, root: string, options: RunOptions): void {
   const uid = typeof process.getuid === 'function' ? process.getuid() : 0;
   const gid = typeof process.getgid === 'function' ? process.getgid() : 0;
   const args = [
     'run', '--rm',
     // SELinux hosts: the bind mounts are read without relabeling the repo.
     '--security-opt', 'label=disable',
+    ...(options.platform ? ['--platform', options.platform] : []),
     '-v', `${root}:/work:ro`,
     '-v', `${options.out}:/out${options.writableOut === false ? ':ro' : ''}`,
     '-e', `HOST_UID=${uid}`,
@@ -211,7 +214,12 @@ function runInContainer(runtime: string, root: string, options: RunOptions): voi
     options.image,
     'bash', '-c', options.script,
   ];
-  execFileSync(runtime, args, { stdio: 'inherit' });
+  try {
+    execFileSync(runtime, args, { stdio: 'inherit' });
+  } catch (e) {
+    // The output is already on the console; the error's own text repeats the whole script.
+    throw new Error(`The ${options.image.split('@')[0]} container step failed (exit ${(e as { status?: number }).status ?? '?'}).`);
+  }
 }
 
 function readManifest(root: string): RpmManifest {

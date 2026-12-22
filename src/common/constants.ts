@@ -51,6 +51,14 @@ export const RPMLINT_VERSION = '2.10.0';
 /** The `pip` that installs `rpmlint` (el9's own pip 21 cannot build its sdist). */
 export const RPMLINT_PIP_VERSION = '25.2';
 
+/**
+ * `createrepo_c`, from the el9 container's AppStream. The version is pinned
+ * and the package release floats: Rocky keeps only the newest build of a
+ * version in its repositories, so an exact NEVRA would break when it is
+ * rebuilt.
+ */
+export const CREATEREPO_C_VERSION = '0.20.1';
+
 // Container images, pinned exactly. Buildah, Podman and
 // skopeo are the ones the hosted Ubuntu runner ships; each job prints their
 // versions.

@@ -18,6 +18,7 @@ Instead of hand-maintaining `pom.xml`, `cdk.json`, and GitHub workflows, you dec
 | `JavaServiceProject` | Spring Boot service deployed as a container | Docker Hub | `build`, `upgrade` (nightly report), `codeindex`, `publish-docker`, `deploy-cdk` |
 | `GitHubActionProject` | Reusable GitHub Action or Workflow | GitHub Releases | `build`, `test-dogfood`, `sonar`, `release` |
 | `ContainerImageProject` | Container images built from Containerfiles, with no application code | GHCR (signed, with provenance) | `image` (PR checks), `release`, `rebuild` (weekly), `reject-release` |
+| `DnfRepositorySiteProject` | A signed DNF repository that indexes other repos' GitHub Release RPMs, in channels | GitHub Pages | `site` (PR checks), `rebuild-index` |
 
 The Java types are layered, so pick the lowest layer that does what you need:
 
@@ -680,6 +681,55 @@ Without `images` the project has one image, named after the project. `projen new
 
 Needs no secret. Set up the `release` environment with required reviewers and a deployment-branch rule of `main` only.
 
+### DnfRepositorySiteProject
+
+A DNF repository for Rocky Linux and RHEL 9 and 10, on GitHub Pages, for the RPMs that other repos release with `DeployableRelease`. The RPMs stay on those repos' GitHub Releases: the site holds only the signed repository metadata, and each package's location in it is its Release download URL.
+
+Scaffold it with the `dnf_repository_site` type:
+
+```bash
+npx projen new --from @xpertss/projen-types dnf_repository_site --name acme-packages --key-name RPM-GPG-KEY-acme
+```
+
+```typescript
+// .projenrc.ts
+import { DnfRepositorySiteProject } from '@xpertss/projen-types';
+
+const project = new DnfRepositorySiteProject({
+  name: 'acme-packages',
+  keyName: 'RPM-GPG-KEY-acme',            // the public release key, committed at the repo root
+  sources: [
+    { repo: 'acme/acme-server' },
+    { repo: 'acme/acme-cli', packages: ['acme-cli'] },  // only these RPM names
+  ],
+  // RPMs this repo builds and releases itself, here a meta package.
+  localPackages: [{
+    name: 'acme',
+    summary: 'Acme, everything',
+    description: 'Installs the Acme server and CLI.',
+    requires: ['acme-server', 'acme-cli'],
+  }],
+  keep: 5,                                // the default; at least 2
+});
+
+project.synth();
+```
+
+The site lists every source's releases in two channels: **`stable`** at the root (full releases) and **`testing`** at `testing/` (full releases and pre-releases). Each keeps the newest `keep` releases of each package and dist, ordered by their `vX.Y.Z` tags. A release titled `[REJECTED] ...` (from `reject-release.yml`) and a draft are in no channel. `channels`, `dists` (`el9`, `el10`) and `arches` (`x86_64`, `noarch`) change that. `noarch` packages are listed under every other arch.
+
+```text
+<site>/RPM-GPG-KEY-acme    install.sh
+<site>/el9/x86_64/repodata/          <site>/testing/el9/x86_64/repodata/
+<site>/el10/x86_64/repodata/         <site>/testing/el10/x86_64/repodata/
+```
+
+- **Tasks.** `npx projen site` rebuilds the whole site locally, signed with a throwaway key: `site:plan` reads the sources' Releases (`GH_TOKEN`), `site:fetch` downloads the selected RPMs, `site:build` checks each one with `rpm -K` against the committed key and writes the metadata with `createrepo_c` (pinned, in a Rocky container), `site:sign` signs each `repomd.xml`, and `site:verify` checks the channel rules and installs the newest of each package from each channel in clean Rocky 9 and 10 containers with `gpgcheck=1` and `repo_gpgcheck=1`. They need Docker or Podman (`RPM_CONTAINER_RUNTIME` picks one). Everything goes to `dist/dnf-site/`.
+- **`rebuild-index.yml`** runs those steps with the real key and deploys the site with the Pages artifact (`actions/deploy-pages`); nothing generated is committed. It starts on a source's `repository_dispatch` (`dispatchEventType`, default `package-release`), by hand, and on a push to `main` that changes the site files, the key or the options. With `localPackages`, this repo's own release and rejection runs and promotions start it too. Every run rebuilds everything from the Releases API, so a missed dispatch is fixed by one manual run. Runs are serialized.
+- **`site.yml`** runs the same rebuild on pull requests, signed with a throwaway key, and deploys nothing.
+- **`install.sh`** is written once as a sample, then is the repo's own: set `SITE_URL` in it. `curl -fsSL <site>/install.sh | sudo sh -s -- --channel testing` adds the repository and imports the key. `siteFiles` lists the files published at the site root.
+
+Setup, once: set Pages to deploy from **GitHub Actions**, commit the public key (`gpg --armor --export`), and give the `github-pages` environment a `main`-only branch rule and the signing secrets (see [Required GitHub secrets](#required-github-secrets)). Each source sets `indexRepo` to this repo, and the `release-dispatch` App must be installed on it with **Contents: write**. The sources must be public, or readable by the token in `sourceTokenSecret`.
+
 ## Java version support
 
 `javaVersion` picks the Java line a Java project targets. It defaults to `21`; the supported lines are `17`, `21` and `25`, and any other value fails the synth with that list. **Nothing in the generated build is hard-coded to one Java line.** Everything that depends on it comes from one table in this package, grouped by line:
@@ -795,7 +845,7 @@ What you get:
 - **`reject-release.yml`**, manual: marks a pre-release rejected (title `[REJECTED] <version>`, the reason appended to the notes). A full release cannot be rejected; ship the next version instead. A version is never reused.
 - **`release-promoted.yml`**, with `indexRepo` only: runs when a Release is marked a full release or deleted, and builds nothing.
 
-With `indexRepo` set, the release, promotion, deletion and rejection each send that repo a `repository_dispatch` (`event_type` `package-release`, or `dispatchEventType`; payload `repo`, `tag`, `prerelease`, `action`). The token comes from a GitHub App installed only on the index repo with **Contents: write**. A failed dispatch warns and does not fail the run, because the Release is already published; rebuild the index by hand.
+With `indexRepo` set (usually a [DnfRepositorySiteProject](#dnfrepositorysiteproject)), the release, promotion, deletion and rejection each send that repo a `repository_dispatch` (`event_type` `package-release`, or `dispatchEventType`; payload `repo`, `tag`, `prerelease`, `action`). The token comes from a GitHub App installed only on the index repo with **Contents: write**. A failed dispatch warns and does not fail the run, because the Release is already published; rebuild the index by hand.
 
 Set up the `release` environment in each repo that releases: required reviewers, a deployment-branch rule of `main` only, and the signing secrets `RPM_GPG_PRIVATE_KEY` (ASCII-armored) and `RPM_GPG_PASSPHRASE`. Keep them as environment secrets, not organization secrets, so only an approved release job can read them.
 
@@ -981,6 +1031,7 @@ Requires the `SONAR_TOKEN` secret (rename it with `sonarTokenSecret`).
 | `MAVEN_GPG_PRIVATE_KEY`, `MAVEN_GPG_PASSPHRASE`, `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD` | `JavaLibraryProject` | Intended to be **organization** secrets, shared by every library repo; the workflow reads the names and does not care whether they are repo- or org-level. Passed only to the publish step. The key must be the primary signing key, published to a keyserver; the user is the Central user token. |
 | `RPM_GPG_PRIVATE_KEY`, `RPM_GPG_PASSPHRASE` | `DeployableRelease` | **Environment** secrets of the `release` environment (required reviewers, `main` only), so only an approved release job can read them. The key is ASCII-armored. |
 | none | `GhcrImagePublish`, `ContainerImageProject` | The push uses the job's `GITHUB_TOKEN` (`packages: write`); cosign signing and the provenance attestation use the job's OIDC token (`id-token: write`, `attestations: write`) |
+| `RPM_GPG_PRIVATE_KEY`, `RPM_GPG_PASSPHRASE` | `DnfRepositorySiteProject` | The same release key, as **environment** secrets of `github-pages` (`main` only, no required reviewer: every release runs the rebuild). It signs `repomd.xml`; the RPMs were signed by their own releases. |
 | `RELEASE_DISPATCH_APP_ID`, `RELEASE_DISPATCH_APP_PRIVATE_KEY` | `DeployableRelease` with `indexRepo` | A GitHub App installed only on the index repo, with only **Contents: write**; the job mints a token for that repo per run |
 
 ## Customizing `.gitignore`
