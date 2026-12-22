@@ -45,3 +45,7 @@ export * from './openapi/components/openapi-typescript-client';
 export * from './openapi/components/openapi-lint';
 export * from './openapi/components/openapi-breaking-check';
 export * from './openapi/components/openapi-server-interfaces';
+
+export * from './packaging/options';
+export * from './packaging/rpm-package';
+export * from './packaging/deployable-release';

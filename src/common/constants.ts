@@ -32,3 +32,21 @@ export const OASDIFF_VERSION = '1.46.0';
  * so a replaced release asset fails the job. Update it with the version.
  */
 export const OASDIFF_LINUX_AMD64_SHA256 = 'f426537c8798109d096d2b72e63b02bfcc1de03f3b732c215032b872f76b39c9';
+
+// RPM packaging (F049), pinned exactly (AD-001).
+
+/**
+ * The build and test containers, one per dist, pinned by the digest of the
+ * multi-arch image index (so amd64 CI and an arm64 laptop run the same
+ * release). Update a digest with its dist's new point release.
+ */
+export const ROCKY_IMAGES: Record<string, string> = {
+  el9: 'docker.io/rockylinux/rockylinux:9@sha256:bb5755f96bec05ff26165e779ec843d7167544be9e50770508f307019a6d05c4',
+  el10: 'docker.io/rockylinux/rockylinux:10@sha256:d24beedc58f79b9e0e9289fedaa4fcbcbe692b1438883a86f177fd7c51053ca8',
+};
+
+/** `rpmlint`, installed from PyPI into the build container. */
+export const RPMLINT_VERSION = '2.10.0';
+
+/** The `pip` that installs `rpmlint` (el9's own pip 21 cannot build its sdist). */
+export const RPMLINT_PIP_VERSION = '25.2';

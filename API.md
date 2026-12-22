@@ -6122,6 +6122,294 @@ public readonly project: Project;
 ---
 
 
+### DeployableRelease <a name="DeployableRelease" id="@xpertss/projen-types.DeployableRelease"></a>
+
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
+The release of a deployable (F049): a manual `release.yml` that versions from the commits exactly as the Maven libraries do, builds, builds every `RpmPackage` for every dist, signs them, and creates the tag and the GitHub Release with the RPMs and `SHA256SUMS`, as a pre-release by default.
+
+A version is never reused: the run refuses one whose tag or published
+  Release exists.
+- `release-promoted.yml` tells the index repo when a pre-release is marked a
+  full release, or a Release is deleted. It builds nothing.
+- `reject-release.yml` marks a pre-release rejected (`[REJECTED] <version>`
+  title, reason appended to the notes); a full release cannot be rejected.
+
+With `indexRepo` set, each of them sends that repo a `repository_dispatch`
+with a token from the `release-dispatch` GitHub App
+(`RELEASE_DISPATCH_APP_ID`, `RELEASE_DISPATCH_APP_PRIVATE_KEY`). A failed
+dispatch only warns: the index repo's manual rebuild recovers it.
+
+The release and rejection jobs run in the `release` environment, which
+holds `RPM_GPG_PRIVATE_KEY` and `RPM_GPG_PASSPHRASE`.
+
+Refused on `JavaLibraryProject` (it has its own release) and on a project
+that already has a `release` workflow.
+
+#### Initializers <a name="Initializers" id="@xpertss/projen-types.DeployableRelease.Initializer"></a>
+
+```typescript
+import { DeployableRelease } from '@xpertss/projen-types'
+
+new DeployableRelease(project: GitHubProject, options?: DeployableReleaseOptions)
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.DeployableRelease.Initializer.parameter.project">project</a></code> | <code>projen.github.GitHubProject</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.DeployableRelease.Initializer.parameter.options">options</a></code> | <code><a href="#@xpertss/projen-types.DeployableReleaseOptions">DeployableReleaseOptions</a></code> | *No description.* |
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.DeployableRelease.Initializer.parameter.project"></a>
+
+- *Type:* projen.github.GitHubProject
+
+---
+
+##### `options`<sup>Optional</sup> <a name="options" id="@xpertss/projen-types.DeployableRelease.Initializer.parameter.options"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.DeployableReleaseOptions">DeployableReleaseOptions</a>
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.DeployableRelease.toString">toString</a></code> | Returns a string representation of this construct. |
+| <code><a href="#@xpertss/projen-types.DeployableRelease.with">with</a></code> | Applies one or more mixins to this construct. |
+| <code><a href="#@xpertss/projen-types.DeployableRelease.postProjectCreation">postProjectCreation</a></code> | Called once, right after `postSynthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.DeployableRelease.postSynthesize">postSynthesize</a></code> | Called after synthesis. |
+| <code><a href="#@xpertss/projen-types.DeployableRelease.preSynthesize">preSynthesize</a></code> | Called before synthesis. |
+| <code><a href="#@xpertss/projen-types.DeployableRelease.projectCreation">projectCreation</a></code> | Called once, right after `synthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.DeployableRelease.synthesize">synthesize</a></code> | Synthesizes files to the project output directory. |
+
+---
+
+##### `toString` <a name="toString" id="@xpertss/projen-types.DeployableRelease.toString"></a>
+
+```typescript
+public toString(): string
+```
+
+Returns a string representation of this construct.
+
+##### `with` <a name="with" id="@xpertss/projen-types.DeployableRelease.with"></a>
+
+```typescript
+public with(mixins: ...IMixin[]): IConstruct
+```
+
+Applies one or more mixins to this construct.
+
+Mixins are applied in order. The list of constructs is captured at the
+start of the call, so constructs added by a mixin will not be visited.
+Use multiple `with()` calls if subsequent mixins should apply to added
+constructs.
+
+###### `mixins`<sup>Required</sup> <a name="mixins" id="@xpertss/projen-types.DeployableRelease.with.parameter.mixins"></a>
+
+- *Type:* ...constructs.IMixin[]
+
+The mixins to apply.
+
+---
+
+##### `postProjectCreation` <a name="postProjectCreation" id="@xpertss/projen-types.DeployableRelease.postProjectCreation"></a>
+
+```typescript
+public postProjectCreation(initProject: InitProject): void
+```
+
+Called once, right after `postSynthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+It is also skipped when post-synthesis steps are disabled, e.g. `--no-post` or `PROJEN_DISABLE_POST`.
+Use it for one-off setup that can be turned off by the user, like running a task to give the user immediate
+feedback on their new project. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.DeployableRelease.postProjectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `postSynthesize` <a name="postSynthesize" id="@xpertss/projen-types.DeployableRelease.postSynthesize"></a>
+
+```typescript
+public postSynthesize(): void
+```
+
+Called after synthesis.
+
+Order is *not* guaranteed.
+
+##### `preSynthesize` <a name="preSynthesize" id="@xpertss/projen-types.DeployableRelease.preSynthesize"></a>
+
+```typescript
+public preSynthesize(): void
+```
+
+Called before synthesis.
+
+##### `projectCreation` <a name="projectCreation" id="@xpertss/projen-types.DeployableRelease.projectCreation"></a>
+
+```typescript
+public projectCreation(initProject: InitProject): void
+```
+
+Called once, right after `synthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+Use it for deterministic, one-off file generation. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.DeployableRelease.projectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `synthesize` <a name="synthesize" id="@xpertss/projen-types.DeployableRelease.synthesize"></a>
+
+```typescript
+public synthesize(): void
+```
+
+Synthesizes files to the project output directory.
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.DeployableRelease.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
+| <code><a href="#@xpertss/projen-types.DeployableRelease.isComponent">isComponent</a></code> | Test whether the given construct is a component. |
+
+---
+
+##### `isConstruct` <a name="isConstruct" id="@xpertss/projen-types.DeployableRelease.isConstruct"></a>
+
+```typescript
+import { DeployableRelease } from '@xpertss/projen-types'
+
+DeployableRelease.isConstruct(x: any)
+```
+
+Checks if `x` is a construct.
+
+Use this method instead of `instanceof` to properly detect `Construct`
+instances, even when the construct library is symlinked.
+
+Explanation: in JavaScript, multiple copies of the `constructs` library on
+disk are seen as independent, completely different libraries. As a
+consequence, the class `Construct` in each copy of the `constructs` library
+is seen as a different class, and an instance of one class will not test as
+`instanceof` the other class. `npm install` will not create installations
+like this, but users may manually symlink construct libraries together or
+use a monorepo tool: in those cases, multiple copies of the `constructs`
+library can be accidentally installed, and `instanceof` will behave
+unpredictably. It is safest to avoid using `instanceof`, and using
+this type-testing method instead.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.DeployableRelease.isConstruct.parameter.x"></a>
+
+- *Type:* any
+
+Any object.
+
+---
+
+##### `isComponent` <a name="isComponent" id="@xpertss/projen-types.DeployableRelease.isComponent"></a>
+
+```typescript
+import { DeployableRelease } from '@xpertss/projen-types'
+
+DeployableRelease.isComponent(x: any)
+```
+
+Test whether the given construct is a component.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.DeployableRelease.isComponent.parameter.x"></a>
+
+- *Type:* any
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.DeployableRelease.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
+| <code><a href="#@xpertss/projen-types.DeployableRelease.property.project">project</a></code> | <code>projen.Project</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.DeployableRelease.property.rejectWorkflow">rejectWorkflow</a></code> | <code>projen.github.GithubWorkflow</code> | `reject-release.yml`. |
+| <code><a href="#@xpertss/projen-types.DeployableRelease.property.releaseWorkflow">releaseWorkflow</a></code> | <code>projen.github.GithubWorkflow</code> | `release.yml`. |
+| <code><a href="#@xpertss/projen-types.DeployableRelease.property.promotedWorkflow">promotedWorkflow</a></code> | <code>projen.github.GithubWorkflow</code> | `release-promoted.yml`; only with `indexRepo`. |
+
+---
+
+##### `node`<sup>Required</sup> <a name="node" id="@xpertss/projen-types.DeployableRelease.property.node"></a>
+
+```typescript
+public readonly node: Node;
+```
+
+- *Type:* constructs.Node
+
+The tree node.
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.DeployableRelease.property.project"></a>
+
+```typescript
+public readonly project: Project;
+```
+
+- *Type:* projen.Project
+
+---
+
+##### `rejectWorkflow`<sup>Required</sup> <a name="rejectWorkflow" id="@xpertss/projen-types.DeployableRelease.property.rejectWorkflow"></a>
+
+```typescript
+public readonly rejectWorkflow: GithubWorkflow;
+```
+
+- *Type:* projen.github.GithubWorkflow
+
+`reject-release.yml`.
+
+---
+
+##### `releaseWorkflow`<sup>Required</sup> <a name="releaseWorkflow" id="@xpertss/projen-types.DeployableRelease.property.releaseWorkflow"></a>
+
+```typescript
+public readonly releaseWorkflow: GithubWorkflow;
+```
+
+- *Type:* projen.github.GithubWorkflow
+
+`release.yml`.
+
+---
+
+##### `promotedWorkflow`<sup>Optional</sup> <a name="promotedWorkflow" id="@xpertss/projen-types.DeployableRelease.property.promotedWorkflow"></a>
+
+```typescript
+public readonly promotedWorkflow: GithubWorkflow;
+```
+
+- *Type:* projen.github.GithubWorkflow
+
+`release-promoted.yml`; only with `indexRepo`.
+
+---
+
+
 ### DockerPublish <a name="DockerPublish" id="@xpertss/projen-types.DockerPublish"></a>
 
 - *Implements:* constructs.IConstruct, constructs.IDependable
@@ -17838,6 +18126,290 @@ public readonly workflow: GithubWorkflow;
 ---
 
 
+### RpmPackage <a name="RpmPackage" id="@xpertss/projen-types.RpmPackage"></a>
+
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
+One RPM (F049), built for each of its `dists` in a pinned Rocky Linux container.
+
+projen writes the spec to `packaging/rpm/<name>.spec`, so a
+reviewer sees it in the diff; `specFile` uses a hand-written one instead.
+
+The first `RpmPackage` of a project adds, once for all of them:
+
+- the tasks `rpm` (build every package, unsigned, then `rpmlint`),
+  `rpm:install-test` (install each into a clean container and `rpm -V` it),
+  and `rpm:sign` (used by `DeployableRelease`). The RPMs go to `dist/rpm/`.
+- the PR workflow `rpm.yml`: one job per dist that builds, lints and
+  install-tests, and keeps the RPMs as an artifact for 7 days.
+
+Works on `JavaMavenProject` and its subclasses (the build runs
+`mvn package` first) and on any other GitHub project.
+
+#### Initializers <a name="Initializers" id="@xpertss/projen-types.RpmPackage.Initializer"></a>
+
+```typescript
+import { RpmPackage } from '@xpertss/projen-types'
+
+new RpmPackage(project: GitHubProject, options: RpmPackageOptions)
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.RpmPackage.Initializer.parameter.project">project</a></code> | <code>projen.github.GitHubProject</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.RpmPackage.Initializer.parameter.options">options</a></code> | <code><a href="#@xpertss/projen-types.RpmPackageOptions">RpmPackageOptions</a></code> | *No description.* |
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.RpmPackage.Initializer.parameter.project"></a>
+
+- *Type:* projen.github.GitHubProject
+
+---
+
+##### `options`<sup>Required</sup> <a name="options" id="@xpertss/projen-types.RpmPackage.Initializer.parameter.options"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.RpmPackageOptions">RpmPackageOptions</a>
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.RpmPackage.toString">toString</a></code> | Returns a string representation of this construct. |
+| <code><a href="#@xpertss/projen-types.RpmPackage.with">with</a></code> | Applies one or more mixins to this construct. |
+| <code><a href="#@xpertss/projen-types.RpmPackage.postProjectCreation">postProjectCreation</a></code> | Called once, right after `postSynthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.RpmPackage.postSynthesize">postSynthesize</a></code> | Called after synthesis. |
+| <code><a href="#@xpertss/projen-types.RpmPackage.preSynthesize">preSynthesize</a></code> | Called before synthesis. |
+| <code><a href="#@xpertss/projen-types.RpmPackage.projectCreation">projectCreation</a></code> | Called once, right after `synthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.RpmPackage.synthesize">synthesize</a></code> | Synthesizes files to the project output directory. |
+
+---
+
+##### `toString` <a name="toString" id="@xpertss/projen-types.RpmPackage.toString"></a>
+
+```typescript
+public toString(): string
+```
+
+Returns a string representation of this construct.
+
+##### `with` <a name="with" id="@xpertss/projen-types.RpmPackage.with"></a>
+
+```typescript
+public with(mixins: ...IMixin[]): IConstruct
+```
+
+Applies one or more mixins to this construct.
+
+Mixins are applied in order. The list of constructs is captured at the
+start of the call, so constructs added by a mixin will not be visited.
+Use multiple `with()` calls if subsequent mixins should apply to added
+constructs.
+
+###### `mixins`<sup>Required</sup> <a name="mixins" id="@xpertss/projen-types.RpmPackage.with.parameter.mixins"></a>
+
+- *Type:* ...constructs.IMixin[]
+
+The mixins to apply.
+
+---
+
+##### `postProjectCreation` <a name="postProjectCreation" id="@xpertss/projen-types.RpmPackage.postProjectCreation"></a>
+
+```typescript
+public postProjectCreation(initProject: InitProject): void
+```
+
+Called once, right after `postSynthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+It is also skipped when post-synthesis steps are disabled, e.g. `--no-post` or `PROJEN_DISABLE_POST`.
+Use it for one-off setup that can be turned off by the user, like running a task to give the user immediate
+feedback on their new project. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.RpmPackage.postProjectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `postSynthesize` <a name="postSynthesize" id="@xpertss/projen-types.RpmPackage.postSynthesize"></a>
+
+```typescript
+public postSynthesize(): void
+```
+
+Called after synthesis.
+
+Order is *not* guaranteed.
+
+##### `preSynthesize` <a name="preSynthesize" id="@xpertss/projen-types.RpmPackage.preSynthesize"></a>
+
+```typescript
+public preSynthesize(): void
+```
+
+Called before synthesis.
+
+##### `projectCreation` <a name="projectCreation" id="@xpertss/projen-types.RpmPackage.projectCreation"></a>
+
+```typescript
+public projectCreation(initProject: InitProject): void
+```
+
+Called once, right after `synthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+Use it for deterministic, one-off file generation. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.RpmPackage.projectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `synthesize` <a name="synthesize" id="@xpertss/projen-types.RpmPackage.synthesize"></a>
+
+```typescript
+public synthesize(): void
+```
+
+Synthesizes files to the project output directory.
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.RpmPackage.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
+| <code><a href="#@xpertss/projen-types.RpmPackage.isComponent">isComponent</a></code> | Test whether the given construct is a component. |
+
+---
+
+##### `isConstruct` <a name="isConstruct" id="@xpertss/projen-types.RpmPackage.isConstruct"></a>
+
+```typescript
+import { RpmPackage } from '@xpertss/projen-types'
+
+RpmPackage.isConstruct(x: any)
+```
+
+Checks if `x` is a construct.
+
+Use this method instead of `instanceof` to properly detect `Construct`
+instances, even when the construct library is symlinked.
+
+Explanation: in JavaScript, multiple copies of the `constructs` library on
+disk are seen as independent, completely different libraries. As a
+consequence, the class `Construct` in each copy of the `constructs` library
+is seen as a different class, and an instance of one class will not test as
+`instanceof` the other class. `npm install` will not create installations
+like this, but users may manually symlink construct libraries together or
+use a monorepo tool: in those cases, multiple copies of the `constructs`
+library can be accidentally installed, and `instanceof` will behave
+unpredictably. It is safest to avoid using `instanceof`, and using
+this type-testing method instead.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.RpmPackage.isConstruct.parameter.x"></a>
+
+- *Type:* any
+
+Any object.
+
+---
+
+##### `isComponent` <a name="isComponent" id="@xpertss/projen-types.RpmPackage.isComponent"></a>
+
+```typescript
+import { RpmPackage } from '@xpertss/projen-types'
+
+RpmPackage.isComponent(x: any)
+```
+
+Test whether the given construct is a component.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.RpmPackage.isComponent.parameter.x"></a>
+
+- *Type:* any
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.RpmPackage.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
+| <code><a href="#@xpertss/projen-types.RpmPackage.property.project">project</a></code> | <code>projen.Project</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.RpmPackage.property.dists">dists</a></code> | <code>string[]</code> | The distributions it is built for. |
+| <code><a href="#@xpertss/projen-types.RpmPackage.property.name">name</a></code> | <code>string</code> | The package name. |
+| <code><a href="#@xpertss/projen-types.RpmPackage.property.specPath">specPath</a></code> | <code>string</code> | The spec it is built from, relative to the repo root. |
+
+---
+
+##### `node`<sup>Required</sup> <a name="node" id="@xpertss/projen-types.RpmPackage.property.node"></a>
+
+```typescript
+public readonly node: Node;
+```
+
+- *Type:* constructs.Node
+
+The tree node.
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.RpmPackage.property.project"></a>
+
+```typescript
+public readonly project: Project;
+```
+
+- *Type:* projen.Project
+
+---
+
+##### `dists`<sup>Required</sup> <a name="dists" id="@xpertss/projen-types.RpmPackage.property.dists"></a>
+
+```typescript
+public readonly dists: string[];
+```
+
+- *Type:* string[]
+
+The distributions it is built for.
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="@xpertss/projen-types.RpmPackage.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+The package name.
+
+---
+
+##### `specPath`<sup>Required</sup> <a name="specPath" id="@xpertss/projen-types.RpmPackage.property.specPath"></a>
+
+```typescript
+public readonly specPath: string;
+```
+
+- *Type:* string
+
+The spec it is built from, relative to the repo root.
+
+---
+
+
 ### SonarWorkflow <a name="SonarWorkflow" id="@xpertss/projen-types.SonarWorkflow"></a>
 
 - *Implements:* constructs.IConstruct, constructs.IDependable
@@ -20255,6 +20827,99 @@ public readonly migrationTool: string;
 - *Type:* string
 
 Migration tool to wire up, e.g. "flyway", "liquibase", "prisma". Left pluggable - no default.
+
+---
+
+### DeployableReleaseOptions <a name="DeployableReleaseOptions" id="@xpertss/projen-types.DeployableReleaseOptions"></a>
+
+Options for {@link DeployableRelease }.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.DeployableReleaseOptions.Initializer"></a>
+
+```typescript
+import { DeployableReleaseOptions } from '@xpertss/projen-types'
+
+const deployableReleaseOptions: DeployableReleaseOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.DeployableReleaseOptions.property.dispatchEventType">dispatchEventType</a></code> | <code>string</code> | The `event_type` of that dispatch. |
+| <code><a href="#@xpertss/projen-types.DeployableReleaseOptions.property.environment">environment</a></code> | <code>string</code> | The GitHub environment of the release and rejection jobs. |
+| <code><a href="#@xpertss/projen-types.DeployableReleaseOptions.property.indexRepo">indexRepo</a></code> | <code>string</code> | The repository (`owner/repo`) that indexes the RPMs: each release, promotion, deletion and rejection sends it a `repository_dispatch`. |
+| <code><a href="#@xpertss/projen-types.DeployableReleaseOptions.property.minMajorVersion">minMajorVersion</a></code> | <code>number</code> | When the computed version's major is below this, the release is `<minMajorVersion>.0.0`. |
+| <code><a href="#@xpertss/projen-types.DeployableReleaseOptions.property.version">version</a></code> | <code>string</code> | The version released first, when the repository has no `vX.Y.Z` tag yet. |
+
+---
+
+##### `dispatchEventType`<sup>Optional</sup> <a name="dispatchEventType" id="@xpertss/projen-types.DeployableReleaseOptions.property.dispatchEventType"></a>
+
+```typescript
+public readonly dispatchEventType: string;
+```
+
+- *Type:* string
+- *Default:* "package-release"
+
+The `event_type` of that dispatch.
+
+---
+
+##### `environment`<sup>Optional</sup> <a name="environment" id="@xpertss/projen-types.DeployableReleaseOptions.property.environment"></a>
+
+```typescript
+public readonly environment: string;
+```
+
+- *Type:* string
+- *Default:* "release"
+
+The GitHub environment of the release and rejection jobs.
+
+It holds the
+signing secrets (`RPM_GPG_PRIVATE_KEY`, `RPM_GPG_PASSPHRASE`) and is where
+the owner sets required reviewers and a `main`-only branch rule.
+
+---
+
+##### `indexRepo`<sup>Optional</sup> <a name="indexRepo" id="@xpertss/projen-types.DeployableReleaseOptions.property.indexRepo"></a>
+
+```typescript
+public readonly indexRepo: string;
+```
+
+- *Type:* string
+- *Default:* no dispatch
+
+The repository (`owner/repo`) that indexes the RPMs: each release, promotion, deletion and rejection sends it a `repository_dispatch`.
+
+---
+
+##### `minMajorVersion`<sup>Optional</sup> <a name="minMajorVersion" id="@xpertss/projen-types.DeployableReleaseOptions.property.minMajorVersion"></a>
+
+```typescript
+public readonly minMajorVersion: number;
+```
+
+- *Type:* number
+- *Default:* unset
+
+When the computed version's major is below this, the release is `<minMajorVersion>.0.0`.
+
+---
+
+##### `version`<sup>Optional</sup> <a name="version" id="@xpertss/projen-types.DeployableReleaseOptions.property.version"></a>
+
+```typescript
+public readonly version: string;
+```
+
+- *Type:* string
+- *Default:* "0.1.0"
+
+The version released first, when the repository has no `vX.Y.Z` tag yet.
 
 ---
 
@@ -24592,6 +25257,570 @@ public readonly workflowName: string;
 
 ---
 
+### RpmDirectory <a name="RpmDirectory" id="@xpertss/projen-types.RpmDirectory"></a>
+
+A directory the RPM owns.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.RpmDirectory.Initializer"></a>
+
+```typescript
+import { RpmDirectory } from '@xpertss/projen-types'
+
+const rpmDirectory: RpmDirectory = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.RpmDirectory.property.path">path</a></code> | <code>string</code> | The absolute path (`/var/lib/acme`). |
+| <code><a href="#@xpertss/projen-types.RpmDirectory.property.group">group</a></code> | <code>string</code> | The group. |
+| <code><a href="#@xpertss/projen-types.RpmDirectory.property.mode">mode</a></code> | <code>string</code> | The mode, in octal. |
+| <code><a href="#@xpertss/projen-types.RpmDirectory.property.owner">owner</a></code> | <code>string</code> | The owner. |
+
+---
+
+##### `path`<sup>Required</sup> <a name="path" id="@xpertss/projen-types.RpmDirectory.property.path"></a>
+
+```typescript
+public readonly path: string;
+```
+
+- *Type:* string
+
+The absolute path (`/var/lib/acme`).
+
+---
+
+##### `group`<sup>Optional</sup> <a name="group" id="@xpertss/projen-types.RpmDirectory.property.group"></a>
+
+```typescript
+public readonly group: string;
+```
+
+- *Type:* string
+- *Default:* the owner
+
+The group.
+
+---
+
+##### `mode`<sup>Optional</sup> <a name="mode" id="@xpertss/projen-types.RpmDirectory.property.mode"></a>
+
+```typescript
+public readonly mode: string;
+```
+
+- *Type:* string
+- *Default:* "0755"
+
+The mode, in octal.
+
+---
+
+##### `owner`<sup>Optional</sup> <a name="owner" id="@xpertss/projen-types.RpmDirectory.property.owner"></a>
+
+```typescript
+public readonly owner: string;
+```
+
+- *Type:* string
+- *Default:* "root"
+
+The owner.
+
+---
+
+### RpmFile <a name="RpmFile" id="@xpertss/projen-types.RpmFile"></a>
+
+A file the RPM installs.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.RpmFile.Initializer"></a>
+
+```typescript
+import { RpmFile } from '@xpertss/projen-types'
+
+const rpmFile: RpmFile = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.RpmFile.property.dest">dest</a></code> | <code>string</code> | The absolute path it is installed at (`/usr/share/acme/acme.jar`). |
+| <code><a href="#@xpertss/projen-types.RpmFile.property.source">source</a></code> | <code>string</code> | The file, relative to the repo root: a build output (`target/*.jar`, a glob that must match exactly one file), a committed file, or a generated one. |
+| <code><a href="#@xpertss/projen-types.RpmFile.property.config">config</a></code> | <code><a href="#@xpertss/projen-types.RpmConfig">RpmConfig</a></code> | Mark the file as configuration. |
+| <code><a href="#@xpertss/projen-types.RpmFile.property.mode">mode</a></code> | <code>string</code> | The file mode, in octal. |
+
+---
+
+##### `dest`<sup>Required</sup> <a name="dest" id="@xpertss/projen-types.RpmFile.property.dest"></a>
+
+```typescript
+public readonly dest: string;
+```
+
+- *Type:* string
+
+The absolute path it is installed at (`/usr/share/acme/acme.jar`).
+
+---
+
+##### `source`<sup>Required</sup> <a name="source" id="@xpertss/projen-types.RpmFile.property.source"></a>
+
+```typescript
+public readonly source: string;
+```
+
+- *Type:* string
+
+The file, relative to the repo root: a build output (`target/*.jar`, a glob that must match exactly one file), a committed file, or a generated one.
+
+---
+
+##### `config`<sup>Optional</sup> <a name="config" id="@xpertss/projen-types.RpmFile.property.config"></a>
+
+```typescript
+public readonly config: RpmConfig;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.RpmConfig">RpmConfig</a>
+- *Default:* not configuration
+
+Mark the file as configuration.
+
+---
+
+##### `mode`<sup>Optional</sup> <a name="mode" id="@xpertss/projen-types.RpmFile.property.mode"></a>
+
+```typescript
+public readonly mode: string;
+```
+
+- *Type:* string
+- *Default:* "0644"
+
+The file mode, in octal.
+
+---
+
+### RpmPackageOptions <a name="RpmPackageOptions" id="@xpertss/projen-types.RpmPackageOptions"></a>
+
+Options for {@link RpmPackage }.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.RpmPackageOptions.Initializer"></a>
+
+```typescript
+import { RpmPackageOptions } from '@xpertss/projen-types'
+
+const rpmPackageOptions: RpmPackageOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.description">description</a></code> | <code>string</code> | The `%description` text; |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.name">name</a></code> | <code>string</code> | The package name. |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.summary">summary</a></code> | <code>string</code> | One line, at most 79 characters, no final period. |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.buildArch">buildArch</a></code> | <code><a href="#@xpertss/projen-types.RpmBuildArch">RpmBuildArch</a></code> | The architecture. |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.conflicts">conflicts</a></code> | <code>string[]</code> | `Conflicts:` entries. |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.directories">directories</a></code> | <code><a href="#@xpertss/projen-types.RpmDirectory">RpmDirectory</a>[]</code> | Directories the package owns. |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.dists">dists</a></code> | <code>string[]</code> | The distributions to build for, one RPM each: `el9`, `el10`. |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.files">files</a></code> | <code><a href="#@xpertss/projen-types.RpmFile">RpmFile</a>[]</code> | Files to install. |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.installTest">installTest</a></code> | <code>boolean</code> | Install the RPM into a clean container and run `rpm -V` (the `rpm:install-test` task and the PR job). |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.license">license</a></code> | <code>string</code> | The SPDX license id. |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.provides">provides</a></code> | <code>string[]</code> | `Provides:` entries. |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.quadlets">quadlets</a></code> | <code>string[]</code> | Podman Quadlet files, relative to the repo root, installed in `/usr/share/containers/systemd/` (an admin overrides one in `/etc/containers/systemd/`). |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.requires">requires</a></code> | <code>string[]</code> | `Requires:` entries. |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.scriptlets">scriptlets</a></code> | <code><a href="#@xpertss/projen-types.RpmScriptlets">RpmScriptlets</a></code> | Scriptlet text. |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.specFile">specFile</a></code> | <code>string</code> | A hand-written spec, relative to the repo root, used as-is instead of the generated one. |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.systemdUnits">systemdUnits</a></code> | <code><a href="#@xpertss/projen-types.RpmSystemdUnit">RpmSystemdUnit</a>[]</code> | systemd units to install and manage. |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.sysusers">sysusers</a></code> | <code>string</code> | A `sysusers.d` file, relative to the repo root. It is installed as `%{_sysusersdir}/<name>.conf` and applied before the files are installed, so the users and groups it declares can own them. |
+| <code><a href="#@xpertss/projen-types.RpmPackageOptions.property.url">url</a></code> | <code>string</code> | The project URL. |
+
+---
+
+##### `description`<sup>Required</sup> <a name="description" id="@xpertss/projen-types.RpmPackageOptions.property.description"></a>
+
+```typescript
+public readonly description: string;
+```
+
+- *Type:* string
+
+The `%description` text;
+
+wrapped at 79 characters.
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="@xpertss/projen-types.RpmPackageOptions.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+The package name.
+
+---
+
+##### `summary`<sup>Required</sup> <a name="summary" id="@xpertss/projen-types.RpmPackageOptions.property.summary"></a>
+
+```typescript
+public readonly summary: string;
+```
+
+- *Type:* string
+
+One line, at most 79 characters, no final period.
+
+---
+
+##### `buildArch`<sup>Optional</sup> <a name="buildArch" id="@xpertss/projen-types.RpmPackageOptions.property.buildArch"></a>
+
+```typescript
+public readonly buildArch: RpmBuildArch;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.RpmBuildArch">RpmBuildArch</a>
+- *Default:* RpmBuildArch.NOARCH
+
+The architecture.
+
+---
+
+##### `conflicts`<sup>Optional</sup> <a name="conflicts" id="@xpertss/projen-types.RpmPackageOptions.property.conflicts"></a>
+
+```typescript
+public readonly conflicts: string[];
+```
+
+- *Type:* string[]
+- *Default:* none
+
+`Conflicts:` entries.
+
+---
+
+##### `directories`<sup>Optional</sup> <a name="directories" id="@xpertss/projen-types.RpmPackageOptions.property.directories"></a>
+
+```typescript
+public readonly directories: RpmDirectory[];
+```
+
+- *Type:* <a href="#@xpertss/projen-types.RpmDirectory">RpmDirectory</a>[]
+- *Default:* none
+
+Directories the package owns.
+
+---
+
+##### `dists`<sup>Optional</sup> <a name="dists" id="@xpertss/projen-types.RpmPackageOptions.property.dists"></a>
+
+```typescript
+public readonly dists: string[];
+```
+
+- *Type:* string[]
+- *Default:* ["el9", "el10"]
+
+The distributions to build for, one RPM each: `el9`, `el10`.
+
+---
+
+##### `files`<sup>Optional</sup> <a name="files" id="@xpertss/projen-types.RpmPackageOptions.property.files"></a>
+
+```typescript
+public readonly files: RpmFile[];
+```
+
+- *Type:* <a href="#@xpertss/projen-types.RpmFile">RpmFile</a>[]
+- *Default:* none
+
+Files to install.
+
+---
+
+##### `installTest`<sup>Optional</sup> <a name="installTest" id="@xpertss/projen-types.RpmPackageOptions.property.installTest"></a>
+
+```typescript
+public readonly installTest: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Install the RPM into a clean container and run `rpm -V` (the `rpm:install-test` task and the PR job).
+
+Turn it off for a package whose
+`Requires:` are not in the distribution's own repositories.
+
+---
+
+##### `license`<sup>Optional</sup> <a name="license" id="@xpertss/projen-types.RpmPackageOptions.property.license"></a>
+
+```typescript
+public readonly license: string;
+```
+
+- *Type:* string
+- *Default:* the project's `LICENSE`
+
+The SPDX license id.
+
+---
+
+##### `provides`<sup>Optional</sup> <a name="provides" id="@xpertss/projen-types.RpmPackageOptions.property.provides"></a>
+
+```typescript
+public readonly provides: string[];
+```
+
+- *Type:* string[]
+- *Default:* none
+
+`Provides:` entries.
+
+---
+
+##### `quadlets`<sup>Optional</sup> <a name="quadlets" id="@xpertss/projen-types.RpmPackageOptions.property.quadlets"></a>
+
+```typescript
+public readonly quadlets: string[];
+```
+
+- *Type:* string[]
+- *Default:* none
+
+Podman Quadlet files, relative to the repo root, installed in `/usr/share/containers/systemd/` (an admin overrides one in `/etc/containers/systemd/`).
+
+---
+
+##### `requires`<sup>Optional</sup> <a name="requires" id="@xpertss/projen-types.RpmPackageOptions.property.requires"></a>
+
+```typescript
+public readonly requires: string[];
+```
+
+- *Type:* string[]
+- *Default:* none
+
+`Requires:` entries.
+
+---
+
+##### `scriptlets`<sup>Optional</sup> <a name="scriptlets" id="@xpertss/projen-types.RpmPackageOptions.property.scriptlets"></a>
+
+```typescript
+public readonly scriptlets: RpmScriptlets;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.RpmScriptlets">RpmScriptlets</a>
+- *Default:* none
+
+Scriptlet text.
+
+---
+
+##### `specFile`<sup>Optional</sup> <a name="specFile" id="@xpertss/projen-types.RpmPackageOptions.property.specFile"></a>
+
+```typescript
+public readonly specFile: string;
+```
+
+- *Type:* string
+- *Default:* the spec is generated
+
+A hand-written spec, relative to the repo root, used as-is instead of the generated one.
+
+It is built with the same macros (`pkg_version`,
+`pkg_release`, `srcroot`). Every other option except `name`, `dists` and
+`installTest` is then ignored.
+
+---
+
+##### `systemdUnits`<sup>Optional</sup> <a name="systemdUnits" id="@xpertss/projen-types.RpmPackageOptions.property.systemdUnits"></a>
+
+```typescript
+public readonly systemdUnits: RpmSystemdUnit[];
+```
+
+- *Type:* <a href="#@xpertss/projen-types.RpmSystemdUnit">RpmSystemdUnit</a>[]
+- *Default:* none
+
+systemd units to install and manage.
+
+---
+
+##### `sysusers`<sup>Optional</sup> <a name="sysusers" id="@xpertss/projen-types.RpmPackageOptions.property.sysusers"></a>
+
+```typescript
+public readonly sysusers: string;
+```
+
+- *Type:* string
+- *Default:* none
+
+A `sysusers.d` file, relative to the repo root. It is installed as `%{_sysusersdir}/<name>.conf` and applied before the files are installed, so the users and groups it declares can own them.
+
+---
+
+##### `url`<sup>Optional</sup> <a name="url" id="@xpertss/projen-types.RpmPackageOptions.property.url"></a>
+
+```typescript
+public readonly url: string;
+```
+
+- *Type:* string
+- *Default:* none
+
+The project URL.
+
+---
+
+### RpmScriptlets <a name="RpmScriptlets" id="@xpertss/projen-types.RpmScriptlets"></a>
+
+Scriptlet text for what the options cannot express.
+
+Each runs after the generated part of its section.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.RpmScriptlets.Initializer"></a>
+
+```typescript
+import { RpmScriptlets } from '@xpertss/projen-types'
+
+const rpmScriptlets: RpmScriptlets = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.RpmScriptlets.property.post">post</a></code> | <code>string</code> | `%post`. |
+| <code><a href="#@xpertss/projen-types.RpmScriptlets.property.postun">postun</a></code> | <code>string</code> | `%postun`. |
+| <code><a href="#@xpertss/projen-types.RpmScriptlets.property.pre">pre</a></code> | <code>string</code> | `%pre`. |
+| <code><a href="#@xpertss/projen-types.RpmScriptlets.property.preun">preun</a></code> | <code>string</code> | `%preun`. |
+
+---
+
+##### `post`<sup>Optional</sup> <a name="post" id="@xpertss/projen-types.RpmScriptlets.property.post"></a>
+
+```typescript
+public readonly post: string;
+```
+
+- *Type:* string
+- *Default:* none
+
+`%post`.
+
+---
+
+##### `postun`<sup>Optional</sup> <a name="postun" id="@xpertss/projen-types.RpmScriptlets.property.postun"></a>
+
+```typescript
+public readonly postun: string;
+```
+
+- *Type:* string
+- *Default:* none
+
+`%postun`.
+
+---
+
+##### `pre`<sup>Optional</sup> <a name="pre" id="@xpertss/projen-types.RpmScriptlets.property.pre"></a>
+
+```typescript
+public readonly pre: string;
+```
+
+- *Type:* string
+- *Default:* none
+
+`%pre`.
+
+---
+
+##### `preun`<sup>Optional</sup> <a name="preun" id="@xpertss/projen-types.RpmScriptlets.property.preun"></a>
+
+```typescript
+public readonly preun: string;
+```
+
+- *Type:* string
+- *Default:* none
+
+`%preun`.
+
+---
+
+### RpmSystemdUnit <a name="RpmSystemdUnit" id="@xpertss/projen-types.RpmSystemdUnit"></a>
+
+A systemd unit the RPM installs and manages.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.RpmSystemdUnit.Initializer"></a>
+
+```typescript
+import { RpmSystemdUnit } from '@xpertss/projen-types'
+
+const rpmSystemdUnit: RpmSystemdUnit = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.RpmSystemdUnit.property.file">file</a></code> | <code>string</code> | The unit file, relative to the repo root (`packaging/acme.service`). |
+| <code><a href="#@xpertss/projen-types.RpmSystemdUnit.property.scope">scope</a></code> | <code><a href="#@xpertss/projen-types.SystemdUnitScope">SystemdUnitScope</a></code> | System or user unit. |
+| <code><a href="#@xpertss/projen-types.RpmSystemdUnit.property.user">user</a></code> | <code>string</code> | For a user unit: the user it runs for. |
+
+---
+
+##### `file`<sup>Required</sup> <a name="file" id="@xpertss/projen-types.RpmSystemdUnit.property.file"></a>
+
+```typescript
+public readonly file: string;
+```
+
+- *Type:* string
+
+The unit file, relative to the repo root (`packaging/acme.service`).
+
+---
+
+##### `scope`<sup>Optional</sup> <a name="scope" id="@xpertss/projen-types.RpmSystemdUnit.property.scope"></a>
+
+```typescript
+public readonly scope: SystemdUnitScope;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.SystemdUnitScope">SystemdUnitScope</a>
+- *Default:* SystemdUnitScope.SYSTEM
+
+System or user unit.
+
+---
+
+##### `user`<sup>Optional</sup> <a name="user" id="@xpertss/projen-types.RpmSystemdUnit.property.user"></a>
+
+```typescript
+public readonly user: string;
+```
+
+- *Type:* string
+- *Default:* no lingering
+
+For a user unit: the user it runs for.
+
+`%post` enables lingering for that
+user (`loginctl enable-linger`), so the unit runs without a login session.
+
+---
+
 ### SonarScanOptions <a name="SonarScanOptions" id="@xpertss/projen-types.SonarScanOptions"></a>
 
 #### Initializer <a name="Initializer" id="@xpertss/projen-types.SonarScanOptions.Initializer"></a>
@@ -24867,4 +26096,86 @@ public readonly workflowName: string;
 ---
 
 
+
+## Enums <a name="Enums" id="Enums"></a>
+
+### RpmBuildArch <a name="RpmBuildArch" id="@xpertss/projen-types.RpmBuildArch"></a>
+
+The architecture an RPM is built for.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.RpmBuildArch.NOARCH">NOARCH</a></code> | Architecture-independent: a jar, scripts, configuration. |
+| <code><a href="#@xpertss/projen-types.RpmBuildArch.X86_64">X86_64</a></code> | A native x86_64 binary. |
+
+---
+
+##### `NOARCH` <a name="NOARCH" id="@xpertss/projen-types.RpmBuildArch.NOARCH"></a>
+
+Architecture-independent: a jar, scripts, configuration.
+
+---
+
+
+##### `X86_64` <a name="X86_64" id="@xpertss/projen-types.RpmBuildArch.X86_64"></a>
+
+A native x86_64 binary.
+
+---
+
+
+### RpmConfig <a name="RpmConfig" id="@xpertss/projen-types.RpmConfig"></a>
+
+How a file is marked in the spec's `%files`.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.RpmConfig.CONFIG">CONFIG</a></code> | `%config`: an upgrade replaces a changed file and keeps a `.rpmsave`. |
+| <code><a href="#@xpertss/projen-types.RpmConfig.NOREPLACE">NOREPLACE</a></code> | `%config(noreplace)`: an upgrade keeps a changed file and writes a `.rpmnew`. |
+
+---
+
+##### `CONFIG` <a name="CONFIG" id="@xpertss/projen-types.RpmConfig.CONFIG"></a>
+
+`%config`: an upgrade replaces a changed file and keeps a `.rpmsave`.
+
+---
+
+
+##### `NOREPLACE` <a name="NOREPLACE" id="@xpertss/projen-types.RpmConfig.NOREPLACE"></a>
+
+`%config(noreplace)`: an upgrade keeps a changed file and writes a `.rpmnew`.
+
+---
+
+
+### SystemdUnitScope <a name="SystemdUnitScope" id="@xpertss/projen-types.SystemdUnitScope"></a>
+
+Whether a systemd unit is a system unit or a user unit.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.SystemdUnitScope.SYSTEM">SYSTEM</a></code> | Installed in `%{_unitdir}`, managed with `%systemd_post` and friends. |
+| <code><a href="#@xpertss/projen-types.SystemdUnitScope.USER">USER</a></code> | Installed in `%{_userunitdir}`, managed with `%systemd_user_post` and friends. |
+
+---
+
+##### `SYSTEM` <a name="SYSTEM" id="@xpertss/projen-types.SystemdUnitScope.SYSTEM"></a>
+
+Installed in `%{_unitdir}`, managed with `%systemd_post` and friends.
+
+---
+
+
+##### `USER` <a name="USER" id="@xpertss/projen-types.SystemdUnitScope.USER"></a>
+
+Installed in `%{_userunitdir}`, managed with `%systemd_user_post` and friends.
+
+---
 

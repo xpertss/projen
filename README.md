@@ -29,6 +29,8 @@ JavaMavenProject            java_maven         Maven only; single- or multi-modu
     └── JavaServiceProject  java_service       + Docker publish, Flyway, CDK deploy hook (single-module)
 ```
 
+Any of them except `JavaLibraryProject` can also ship signed RPMs on GitHub Releases (see [Packaging deployables](#packaging-deployables)).
+
 Every Java type targets a configurable Java line (`javaVersion`: `17`, `21` or `25`; see [Java version support](#java-version-support)), and every one except `JavaServiceProject` can be a multi-module Maven reactor (see [JavaMavenProject](#javamavenproject)). Every Java type also generates the code index (`codeindex.yml`).
 
 One foundation class is also exported for advanced use: `CdkTypescriptProject` (shared CDK + TypeScript base for the CDK types).
@@ -696,6 +698,72 @@ project.buildVerifyWorkflow.addJob('integration', {
 });
 ```
 
+## Packaging deployables
+
+Two components turn a deployable into signed RPMs for Rocky Linux and RHEL 9 and 10 (`el9`, `el10`), released on GitHub Releases. They attach to any Java type except `JavaLibraryProject`, and to any other GitHub project.
+
+- **`RpmPackage`**: one per RPM. projen writes the spec to `packaging/rpm/<name>.spec`, so reviewers see the real spec in the diff. The options cover the header, files (`%config(noreplace)` included), owned directories, systemd system and user units (with the standard `%systemd_*` macros, and lingering for a user unit's `user`), a `sysusers.d` file, Podman Quadlet files (installed in `/usr/share/containers/systemd/`), and `scriptlets` text for anything else. `specFile` uses a hand-written spec as-is.
+- **`DeployableRelease`**: the release, added once per repo. It collects every `RpmPackage`.
+
+```typescript
+// .projenrc.ts
+import { DeployableRelease, JavaSpringBootProject, RpmConfig, RpmPackage } from '@xpertss/projen-types';
+
+const project = new JavaSpringBootProject({
+  name: 'acme-server',
+  groupId: 'com.example.acme',
+  artifactId: 'acme-server',
+});
+project.addDependency('org.springframework.boot/spring-boot-starter-web');
+
+// Two forms of the same server. Each provides acme-server-form and conflicts
+// with it, so a host has exactly one of them.
+new RpmPackage(project, {
+  name: 'acme-server',
+  summary: 'Acme server as a systemd service',
+  description: 'The Acme server, run by systemd as the acme user.',
+  requires: ['java-21-openjdk-headless'],
+  provides: ['acme-server-form'],
+  conflicts: ['acme-server-form'],
+  sysusers: 'packaging/acme.sysusers',
+  files: [
+    { source: 'target/acme-server-*.jar', dest: '/usr/share/acme/acme-server.jar' },
+    { source: 'packaging/acme.conf', dest: '/etc/acme/acme.conf', mode: '0640', config: RpmConfig.NOREPLACE },
+  ],
+  directories: [
+    { path: '/etc/acme' },
+    { path: '/usr/share/acme' },
+    { path: '/var/lib/acme', owner: 'acme', mode: '0750' },
+  ],
+  systemdUnits: [{ file: 'packaging/acme-server.service' }],
+});
+new RpmPackage(project, {
+  name: 'acme-server-container',
+  summary: 'Acme server as a Podman Quadlet',
+  description: 'The Acme server, run by Podman from its container image.',
+  requires: ['podman'],
+  provides: ['acme-server-form'],
+  conflicts: ['acme-server-form'],
+  quadlets: ['packaging/acme-server.container'],
+});
+
+new DeployableRelease(project, { indexRepo: 'acme/acme-packages' });
+
+project.synth();
+```
+
+What you get:
+
+- **Tasks.** `npx projen rpm` builds what the RPMs package (`mvn package` on a Maven project), then each RPM for each dist in a Rocky Linux container pinned by digest, then runs `rpmlint` (pinned; no errors allowed). `npx projen rpm:install-test` installs each RPM into a clean container with `dnf` and runs `rpm -V`. Both take `--dist el9`. They need Docker or Podman (`RPM_CONTAINER_RUNTIME` picks one). The RPMs go to `dist/rpm/<dist>/<arch>/`.
+- **`rpm.yml`** on pull requests: one job per dist that builds, lints and install-tests the RPMs (unsigned) and keeps them as an artifact for 7 days.
+- **`release.yml`**, manual, `main` only, in the `release` environment. It computes the version from the commits exactly like `JavaLibraryProject` (`version`, `minMajorVersion`, the `version` input), refuses a version whose tag or published Release exists, builds with that version (`versions:set`, not committed), builds and signs the RPMs, checks them with `rpm -K`, and creates the tag and the GitHub Release with the RPMs and `SHA256SUMS`. Releases are **pre-releases by default** (`prerelease` input): you promote a candidate by marking it a full release in GitHub. `dry_run` builds and signs, then keeps the RPMs as an artifact and publishes nothing.
+- **`reject-release.yml`**, manual: marks a pre-release rejected (title `[REJECTED] <version>`, the reason appended to the notes). A full release cannot be rejected; ship the next version instead. A version is never reused.
+- **`release-promoted.yml`**, with `indexRepo` only: runs when a Release is marked a full release or deleted, and builds nothing.
+
+With `indexRepo` set, the release, promotion, deletion and rejection each send that repo a `repository_dispatch` (`event_type` `package-release`, or `dispatchEventType`; payload `repo`, `tag`, `prerelease`, `action`). The token comes from a GitHub App installed only on the index repo with **Contents: write**. A failed dispatch warns and does not fail the run, because the Release is already published; rebuild the index by hand.
+
+Set up the `release` environment in each repo that releases: required reviewers, a deployment-branch rule of `main` only, and the signing secrets `RPM_GPG_PRIVATE_KEY` (ASCII-armored) and `RPM_GPG_PASSPHRASE`. Keep them as environment secrets, not organization secrets, so only an approved release job can read them.
+
 ## Common options
 
 CDK project types (`CdkInfraProjectOptions` / `CdkAppProjectOptions`):
@@ -851,6 +919,8 @@ Requires the `SONAR_TOKEN` secret (rename it with `sonarTokenSecret`).
 | `SONAR_TOKEN` | any type with `sonarHostUrl` set | SonarCloud scan in `sonar.yml`; override the secret name via `sonarTokenSecret` |
 | `DOCKER_USERNAME` / `DOCKER_PASSWORD` | `JavaServiceProject` | Docker image push |
 | `MAVEN_GPG_PRIVATE_KEY`, `MAVEN_GPG_PASSPHRASE`, `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD` | `JavaLibraryProject` | Intended to be **organization** secrets, shared by every library repo; the workflow reads the names and does not care whether they are repo- or org-level. Passed only to the publish step. The key must be the primary signing key, published to a keyserver; the user is the Central user token. |
+| `RPM_GPG_PRIVATE_KEY`, `RPM_GPG_PASSPHRASE` | `DeployableRelease` | **Environment** secrets of the `release` environment (required reviewers, `main` only), so only an approved release job can read them. The key is ASCII-armored. |
+| `RELEASE_DISPATCH_APP_ID`, `RELEASE_DISPATCH_APP_PRIVATE_KEY` | `DeployableRelease` with `indexRepo` | A GitHub App installed only on the index repo, with only **Contents: write**; the job mints a token for that repo per run |
 
 ## Customizing `.gitignore`
 

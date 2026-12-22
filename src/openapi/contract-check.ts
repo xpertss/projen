@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { CommitMessage, git, isBreakingCommit, latestReleaseVersion } from '../java/release-version';
+import { CommitMessage, git, isBreakingCommit, latestReleaseVersion } from '../common/release-version';
 
 /**
  * The PR-time and release-time checks of an OpenAPI contract repo (F048),
