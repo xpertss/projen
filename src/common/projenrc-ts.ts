@@ -1,6 +1,6 @@
 import { Project, typescript } from 'projen';
 
-// The toolchain that runs `.projenrc.ts`, pinned exactly (AD-001): `ts-node`
+// The toolchain that runs `.projenrc.ts`, pinned exactly: `ts-node`
 // resolves `typescript` as a peer, and an unpinned `typescript` now installs
 // 7.x, whose JS API no longer exposes `ts.sys` - ts-node 10.x then dies with
 // `TypeError: Cannot read properties of undefined (reading 'fileExists')`.

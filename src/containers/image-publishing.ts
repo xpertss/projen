@@ -94,7 +94,7 @@ export class ImagePublishing extends Component {
         { name: 'Build what the images package', run: 'npx projen image:prepare' },
         { name: 'Build', run: 'npx projen image:build --image ${{ matrix.image }}' },
         { name: 'Smoke test (rootless Podman)', run: 'npx projen image:smoke --image ${{ matrix.image }}' },
-        // Reports only: a PR never fails on a finding (D3).
+        // Reports only: a PR never fails on a finding.
         { name: 'Scan', run: 'npx projen image:scan --image ${{ matrix.image }}' },
         {
           name: 'Upload the scan to code scanning',
@@ -177,7 +177,7 @@ export function imageBuildSteps(names: string[], condition: string | undefined, 
 }
 
 /**
- * Push, tag, sign and attest every image (D2, D4). Image `i`'s step id is
+ * Push, tag, sign and attest every image. Image `i`'s step id is
  * `image-<i>`, with the outputs `digest` and `image`.
  */
 export function imagePublishSteps(

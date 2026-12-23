@@ -64,7 +64,7 @@ function allWorkflowUses(snapshot: Record<string, any>): string[] {
   return uses;
 }
 
-test('synthesizes the full AD-001 file tree', () => {
+test('synthesizes the full file tree', () => {
   const snapshot = synthSnapshot(new GitHubActionProject(baseOptions()));
 
   for (const file of [
@@ -474,7 +474,7 @@ test('package.json is owner-writable on disk - npm must be able to bump the pinn
   ).not.toThrow();
 });
 
-test('F003 components are present', () => {
+test('the verify workflows are present', () => {
   const snapshot = synthSnapshot(new GitHubActionProject(baseOptions()));
 
   expect(snapshot['.github/workflows/projen-drift-check.yml']).toBeDefined();
@@ -491,7 +491,7 @@ test('license defaults to MIT and honors override', () => {
   expect(apache).toContain('Apache License');
 });
 
-test('F003 drift-check needs no secret: it runs on the default job token', () => {
+test('the drift check needs no secret: it runs on the default job token', () => {
   const snapshot = synthSnapshot(new GitHubActionProject(baseOptions()));
 
   const drift = snapshot['.github/workflows/projen-drift-check.yml'];

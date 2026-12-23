@@ -4,8 +4,7 @@ import { delimiter, join, resolve } from 'node:path';
 
 /**
  * Computes the next release version of a Maven library or a deployable from
- * its commits, so the version is never stored in `pom.xml` (F028 section 3.7;
- * deployables, F049).
+ * its commits, so the version is never stored in `pom.xml`.
  *
  * The rules are the ones the npm and action projects get from projen's
  * `Release` (`commit-and-tag-version` with the conventionalcommits preset), as

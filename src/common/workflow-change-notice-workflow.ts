@@ -15,8 +15,7 @@ import { noteWorkflowPurpose } from './workflow-purpose';
  *
  * This check NEVER fails the build - it is purely informational (reviewer
  * attention). It is the tamper-proof backstop that bounds Check 1's
- * (`ProjenDriftCheckWorkflow`) residual exposure. See the F003 spec's
- * Security section.
+ * (`ProjenDriftCheckWorkflow`) residual exposure.
  */
 export interface WorkflowChangeNoticeWorkflowOptions {
   /**

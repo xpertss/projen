@@ -49,7 +49,7 @@ const SAFE_DEST = /^\/[A-Za-z0-9._/@+-]+$/;
 const SAFE_NAME = /^[a-z_][a-z0-9_-]*$/;
 
 /**
- * Renders the RPM spec (F049 D2). The build defines `pkg_version`,
+ * Renders the RPM spec. The build defines `pkg_version`,
  * `pkg_release` and `srcroot` (the repo root, read-only in the build
  * container); the spec reads every source from there, so it has no `Source:`
  * tags and nothing to unpack.

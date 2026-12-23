@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { RpmManifest, buildScript, checksums, installTestScript, main, rpmVersion, signScript } from '../../src/packaging/rpm-build';
 
-// F049: the script the rpm:* tasks run. The containers themselves are
+// The script the rpm:* tasks run. The containers themselves are
 // exercised by the scratch-repo verification, not here.
 
 const MANIFEST: RpmManifest = {

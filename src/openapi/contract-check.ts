@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { CommitMessage, git, isBreakingCommit, latestReleaseVersion } from '../common/release-version';
 
 /**
- * The PR-time and release-time checks of an OpenAPI contract repo (F048),
+ * The PR-time and release-time checks of an OpenAPI contract repo,
  * run in the generated repo as
  * `node node_modules/@xpertss/projen-types/lib/openapi/contract-check.js`.
  *

@@ -79,7 +79,7 @@ describe('tagExists', () => {
   });
 });
 
-describe('publish (digest first, D4)', () => {
+describe('publish (digest first)', () => {
   let dir: string;
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'publish-'));

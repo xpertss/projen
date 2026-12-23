@@ -4,7 +4,7 @@ export const NIGHTLY_UPGRADE_SCHEDULE = '0 3 * * *';
 /** Pinned `@sourcegraph/scip-typescript` that indexes CDK/TypeScript projects. */
 export const SCIP_TYPESCRIPT_VERSION = '0.5.1';
 
-// OpenAPI contract tooling (F048), pinned exactly (AD-001). The Maven side
+// OpenAPI contract tooling, pinned exactly. The Maven side
 // (the generator plugin and the libraries the generated code needs) is in
 // `src/java/java-versions.ts`.
 
@@ -33,7 +33,7 @@ export const OASDIFF_VERSION = '1.46.0';
  */
 export const OASDIFF_LINUX_AMD64_SHA256 = 'f426537c8798109d096d2b72e63b02bfcc1de03f3b732c215032b872f76b39c9';
 
-// RPM packaging (F049), pinned exactly (AD-001).
+// RPM packaging, pinned exactly.
 
 /**
  * The build and test containers, one per dist, pinned by the digest of the

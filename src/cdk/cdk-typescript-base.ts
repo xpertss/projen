@@ -58,8 +58,8 @@ export class CdkTypescriptProject extends awscdk.AwsCdkTypeScriptApp {
       projenrcTs: true,
       // Pinned, not `TypeScriptProject`'s default `*`: `typescript@7` no
       // longer exposes `ts.sys` from its JS API, which breaks the `ts-node`
-      // that `projenrcTs` wires the default task to (AD-001 wants the pin
-      // regardless).
+      // that `projenrcTs` wires the default task to (and every tool a
+      // generated repo depends on is pinned regardless).
       typescriptVersion: '~6.0.3',
       // Declared floor for the generated repo. Also required by the pin
       // above: with no `minNodeVersion`, projen derives `@types/node` from

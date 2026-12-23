@@ -243,7 +243,7 @@ export class JavaMavenProject extends github.GitHubProject {
   }
 
   /**
-   * The SCIP code index (F025). The compile and the merge of its output are
+   * The SCIP code index. The compile and the merge of its output are
    * a profile, switched on with `-Dscip`, so an ordinary build neither forks
    * the compiler nor writes anything: only the `codeindex` task pays for it.
    * The task then copies the merged index out of `target/` and normalizes it.
@@ -284,7 +284,7 @@ export class JavaMavenProject extends github.GitHubProject {
         {
           spec: pin(EXEC_MAVEN_PLUGIN),
           options: {
-            // The shim carries the Windows fix for `ScipWriter` (F027).
+            // The shim carries the Windows fix for `ScipWriter`.
             dependencies: [pin(SCIP_JAVA), pin(SCIP_AGGREGATOR_SHIM)],
             executions: [
               {

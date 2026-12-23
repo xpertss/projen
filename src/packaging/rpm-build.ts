@@ -5,7 +5,7 @@ import { delimiter, join, relative, resolve } from 'node:path';
 
 /**
  * Builds, lints, install-tests and signs the repo's RPMs in Rocky Linux
- * containers (F049). Run as a script by the `rpm:*` tasks, from the repo root:
+ * containers. Run as a script by the `rpm:*` tasks, from the repo root:
  *
  * - `build [--dist <d>]`: `rpmbuild` every package, then `rpmlint` the result.
  * - `install-test [--dist <d>]`: install each package into a clean container

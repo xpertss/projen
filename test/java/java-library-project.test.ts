@@ -96,7 +96,7 @@ test('upgrade workflow is report-only', () => {
     }),
   );
 
-  // F013: the upgrade workflow reports updates and opens no PR, so it
+  // The upgrade workflow reports updates and opens no PR, so it
   // references no (placeholder) PR action.
   const upgrade = snapshot['.github/workflows/upgrade.yml'];
   expect(upgrade.jobs.upgrade.permissions).toEqual({ contents: 'read' });

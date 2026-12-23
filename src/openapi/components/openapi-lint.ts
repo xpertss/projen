@@ -11,7 +11,7 @@ export interface OpenApiLintOptions {
 }
 
 /**
- * Spectral lint of the specs (F048): `.spectral.yaml` extends Spectral's
+ * Spectral lint of the specs: `.spectral.yaml` extends Spectral's
  * `spectral:oas` ruleset (edit the generated file through
  * `.projenrc.ts`), and `openapi:lint` fails on any error-level finding. The
  * CLI is pinned in the root `package.json`, so `npm ci` installs it.

@@ -21,7 +21,7 @@ export interface OpenApiBreakingCheckOptions {
 }
 
 /**
- * The contract checks of a pull request (F048), against the specs at the
+ * The contract checks of a pull request, against the specs at the
  * latest `vX.Y.Z` tag, classified by `oasdiff`:
  *
  * - protocol version: each spec's `info.version` must get a new major for a

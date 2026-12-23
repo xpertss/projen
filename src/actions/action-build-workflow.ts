@@ -2,13 +2,13 @@ import { Component, Task, github } from 'projen';
 import { noteWorkflowPurpose } from '../common/workflow-purpose';
 
 // Pinned release + verified SHA-256 (linux_amd64) - upgrade is a reviewed
-// diff of this constant, never a floating version (AD-001).
+// diff of this constant, never a floating version.
 const ACTIONLINT_VERSION = '1.7.12';
 const ACTIONLINT_SHA256 =
   '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8';
 
 /**
- * The AD-001 Layer-1 lint gate for a composite-action repo: shellcheck,
+ * The lint gate for a composite-action repo: shellcheck,
  * yamllint, and a pinned `actionlint` release binary (verified by SHA-256,
  * never a marketplace action - org policy). Creates a dedicated `lint` task
  * (named to avoid colliding with projen's own reserved `build` task, which

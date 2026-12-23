@@ -14,8 +14,8 @@ import { assertSpecName, rootPackage } from '../packages';
 const SPECS_DIR = '${project.build.directory}/openapi-specs';
 
 /**
- * Spring server interfaces generated from a contract repo's specs jar (F048
- * section 3.1, D5), for the side that implements a spec: the controllers
+ * Spring server interfaces generated from a contract repo's specs jar,
+ * for the side that implements a spec: the controllers
  * implement the generated interfaces, so a spec change is a compile error.
  *
  * At `initialize` the specs jar is unpacked into `target/openapi-specs/`, then

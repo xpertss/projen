@@ -128,7 +128,7 @@ export class ContainerImageProject extends OrgGitHubProject {
         // --pull: the point of the rebuild is the base image's updates.
         ...imageBuildSteps(names, tagged, '${{ steps.tag.outputs.version }}', true)
           // The rebuild pushes even when the scan finds a fixable critical: the
-          // separate scan job fails instead (D3).
+          // separate scan job fails instead.
           .filter((step) => !step.name!.startsWith('Scan image')),
         ...imagePublishSteps(names, tagged, ['$VERSION-$DATE'], env),
       ],

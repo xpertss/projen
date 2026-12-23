@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { findPoms, main, projectVersion } from '../../src/packaging/maven-set-version';
 
-// F049: the release build's version step (the mvn run itself is covered by
+// The release build's version step (the mvn run itself is covered by
 // the scratch-repo verification).
 
 describe('projectVersion', () => {

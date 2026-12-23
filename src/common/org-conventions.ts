@@ -12,7 +12,7 @@ import { noteWorkflowPurpose } from './workflow-purpose';
 // read the versions actually installed in the consuming repo's
 // node_modules - exactly the "PROJEN_VERSION of the synth" / "version of
 // this package that scaffolded the repo" the private package.json's
-// devDependencies need to pin (see F010 CI-dependencies section).
+// devDependencies need to pin.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 export const PROJEN_VERSION: string = require('projen/package.json').version;
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -20,7 +20,7 @@ export const PROJEN_TYPES_VERSION: string = require('../../package.json').versio
 
 /**
  * Exact pin of the version bumper the continuous release runs, recorded as a
- * constant (AD-001: no latest/moving tag/semver range in anything a generated
+ * constant (no latest/moving tag/semver range in anything a generated
  * repo depends on). Upgrading this is a reviewed diff of this file.
  *
  * @internal
@@ -29,7 +29,7 @@ export const COMMIT_AND_TAG_VERSION = '13.2.1';
 
 /**
  * The org conventions shared by the project types that have no language build
- * of their own (F052). Every option keeps the behavior the existing types had.
+ * of their own. Every option keeps the behavior the existing types had.
  * A type's options interface extends it; jsii erases it (`@internal`), so its
  * properties are documented on each type.
  *
@@ -80,7 +80,7 @@ export function addOrgLicense(project: Project, options: OrgConventionOptions): 
 }
 
 /**
- * The F003 verify pair: the projen drift check and the workflow-change notice.
+ * The verify pair: the projen drift check and the workflow-change notice.
  *
  * @param condition optional job `if:` for both workflows
  */
@@ -91,12 +91,12 @@ export function addOrgVerifyWorkflows(project: github.GitHubProject, condition?:
 
 /**
  * Applies the conventions every non-Java type shares, in this order:
- * internal-action overrides (AD-001), ignores, `.editorconfig`, the F003
- * verify workflows, `LICENSE`, and the TypeScript `.projenrc.ts`. The order is
+ * internal-action overrides, ignores, `.editorconfig`, the verify
+ * workflows, `LICENSE`, and the TypeScript `.projenrc.ts`. The order is
  * part of the contract: it fixes the order of lines in `.gitignore` and
  * `.gitattributes`, which the consuming repos' drift checks see.
  *
- * @param verifyCondition optional job `if:` for the F003 workflows
+ * @param verifyCondition optional job `if:` for the verify workflows
  */
 export function applyOrgConventions(
   project: github.GitHubProject,

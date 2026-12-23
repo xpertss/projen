@@ -4,7 +4,7 @@ import { StarterFile } from '../common/starter-file';
 
 /**
  * DB provisioning construct + migration tooling wiring. The migration tool
- * itself is left fully pluggable per the spec's open question - if
+ * itself is left fully pluggable: if
  * `migrationTool` is provided it's added as a dev dependency and left for
  * the consuming team to wire up; no opinionated default is imposed.
  * The construct is a stub, written once.

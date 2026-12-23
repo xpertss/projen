@@ -1,6 +1,6 @@
 import { main } from '../common/release-version';
 
-// The implementation moved to `src/common/release-version.ts` (F049). This
+// The implementation moved to `src/common/release-version.ts`. This
 // path stays because every published Maven library's `release:version` task
 // runs `lib/java/release-version.js`.
 export * from '../common/release-version';

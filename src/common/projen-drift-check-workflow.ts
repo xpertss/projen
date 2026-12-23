@@ -14,7 +14,7 @@ import { noteWorkflowPurpose } from './workflow-purpose';
  * only way to detect drift) - and therefore, by necessity, a PR author can
  * disable it within their own PR. That residual exposure is bounded by
  * `WorkflowChangeNoticeWorkflow` (Check 2), which is tamper-proof and flags
- * any touch to `.github/workflows/**`. See the F003 spec's Security section.
+ * any touch to `.github/workflows/**`.
  *
  * The check itself needs no token. The best-effort drift report comment runs
  * on the default `GITHUB_TOKEN` (job permission `pull-requests: write`), so

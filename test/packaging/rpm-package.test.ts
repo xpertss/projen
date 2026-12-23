@@ -11,7 +11,7 @@ import {
 import { ROCKY_IMAGES } from '../../src/common/constants';
 import { synthSnapshot } from '../util';
 
-// F049: the RpmPackage component.
+// The RpmPackage component.
 
 const BOOT: JavaSpringBootProjectOptions = { name: 'acme-server', groupId: 'com.example', artifactId: 'acme-server' };
 

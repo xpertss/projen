@@ -23,7 +23,7 @@ export interface OrgGitHubProjectOptions
 }
 
 /**
- * Internal base (F052) for the project types with no language build of their
+ * Internal base for the project types with no language build of their
  * own: it applies the org conventions (see `applyOrgConventions`) and writes
  * the private toolchain `package.json`. It is abstract, so `projen new` never
  * offers it; the concrete types are built on it.
@@ -68,7 +68,7 @@ export abstract class OrgGitHubProject extends github.GitHubProject {
   }
 
   /**
-   * Job `if:` for the F003 drift-check and workflow-change-notice workflows.
+   * Job `if:` for the drift-check and workflow-change-notice workflows.
    *
    * @param _options the options passed to the constructor
    * @returns the condition, or undefined for none

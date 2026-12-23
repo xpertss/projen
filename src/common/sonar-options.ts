@@ -3,7 +3,7 @@ export interface SonarScanOptions {
    * URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When
    * set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no
    * Sonar workflow is produced. Must be reachable from github.com-hosted
-   * (public) runners (AD-001).
+   * (public) runners.
    */
   readonly sonarHostUrl?: string;
 

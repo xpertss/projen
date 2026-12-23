@@ -2,7 +2,7 @@ import { Component, github } from 'projen';
 import { dogfoodBranches } from '../common/dogfood-pr-guard';
 import { noteWorkflowPurpose } from '../common/workflow-purpose';
 
-// Nightly environment-regression canary (AD-001/F006): re-runs the same
+// Nightly environment-regression canary: re-runs the same
 // scenario against settled `main` in today's runner image, independent of
 // the pull_request gate. Quiet UTC hour; a component constant, not a
 // project option - upgrading it is a reviewed diff.
@@ -12,8 +12,8 @@ const NIGHTLY_DOGFOOD_SCHEDULE = '17 3 * * *';
  * One invocation of the action within the dogfood scenario: optional fixture
  * setup, the `uses: ./` call with this step's inputs, then this step's
  * assertions. Most actions need exactly one; actions with a re-run/no-op
- * behavior to verify (e.g. F006's reuse-the-PR path, F007's no-op-commit
- * path) declare two.
+ * behavior to verify (e.g. reusing an open PR, or having nothing to
+ * commit) declare two.
  */
 export interface ActionDogfoodStep {
   /** Label used to name this step-group's generated workflow steps. */
@@ -68,7 +68,7 @@ function slug(name: string, index: number): string {
  * (`GraphQL: GitHub Actions is not permitted to create or approve pull
  * requests`), so a `uses: ./` call that creates a PR must run under a
  * different identity. It is also the org's standing credential for machine
- * automation (F020 builder-app-migration): a short-lived, revocable app
+ * automation: a short-lived, revocable app
  * token instead of a long-lived PAT.
  *
  * The minted token is passed to the action explicitly, e.g.
@@ -124,7 +124,7 @@ export interface ActionDogfoodOptions {
 // The stand-in scenario used when a project declares no `dogfood` at all
 // (e.g. a repo `projen new` just scaffolded). The workflow is still
 // generated and still runs on every PR - it just fails, telling you what to
-// write. AD-001's rule is that a dogfood must never be *silently* absent;
+// write. The rule is that a dogfood must never be *silently* absent;
 // throwing during synth instead would make the project type unscaffoldable,
 // since `projen new` has no way to supply a scenario.
 const UNCONFIGURED_STEPS: string[] = [
@@ -165,7 +165,7 @@ function selfTriggerGuardFor(branches: string[]): string | undefined {
 }
 
 /**
- * Per AD-001's dogfood test: the composite action is run **against this
+ * The dogfood test: the composite action is run **against this
  * repo**, end-to-end, via a local `uses: ./` reference - no external harness.
  * Builds `test-dogfood.yml` from an ordered `scenario` of invocation steps
  * (see `ActionDogfoodStep`) followed by a shared cleanup step.

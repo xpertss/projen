@@ -10,7 +10,7 @@ export const AUTO_COMMIT_VERSION = 'v0.0.4';
 // GitHubActionsProvider.get() a name-keyed override redirects every ref
 // variant at once, so a single entry covers both this package's literals and
 // projen's built-in workflows (SHA refs) for the same action. Pins are exact
-// release versions (AD-001 consumer-pinning policy); upgrading a pin is a
+// release versions, never a moving tag; upgrading a pin is a
 // one-line change here plus a re-synth.
 const ACTION_OVERRIDES: Record<string, string> = {
   'peter-evans/create-pull-request': `xpertss/create-pull-request@${CREATE_PULL_REQUEST_VERSION}`,

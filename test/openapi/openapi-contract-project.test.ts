@@ -44,7 +44,7 @@ test('the specs jar packages specs/ and schemas/ and has a javadoc placeholder f
   expect(snapshot['api-specs/src/javadoc/README.md']).toContain('placeholder');
 });
 
-test('one client execution per spec, each in its own packages (D2), Jackson 3, generated into target/', () => {
+test('one client execution per spec, each in its own packages, Jackson 3, generated into target/', () => {
   const pom: string = synth()['java-client/pom.xml'];
   const executions = [...pom.matchAll(/<id>(client-[a-z]+)<\/id>/g)].map((m) => m[1]);
   expect(executions).toEqual(['client-public', 'client-runner', 'client-job']);
@@ -59,7 +59,7 @@ test('one client execution per spec, each in its own packages (D2), Jackson 3, g
   expect(pom).toContain('<artifactId>jackson-databind</artifactId>');
 });
 
-test('D2: a spec named after a Java keyword needs an explicit package', () => {
+test('a spec named after a Java keyword needs an explicit package', () => {
   expect(() => synth({ ...OPTIONS, specs: [{ name: 'public' }] }))
     .toThrow(/spec "public" cannot be a Java package segment.*org\.xpertss\.obeya\.api\.publicapi/);
   expect(() => synth({ ...OPTIONS, specs: [{ name: 'job-runner' }] })).toThrow(/cannot be a Java package segment/);

@@ -1,5 +1,5 @@
 /**
- * F020 — builder-app-migration.
+ * Automation credentials.
  *
  * Core projen's own automation (the dependency-upgrade PR, the self-mutation
  * push) authenticates with the org's `builder` GitHub App **by default**

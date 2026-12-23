@@ -11,7 +11,7 @@ const licenses = new WeakMap<Project, string>();
 
 /**
  * The SPDX id of the project's generated `LICENSE`, or undefined when it has
- * none (F049: the default `License:` of an RPM).
+ * none. It is the default `License:` of an RPM.
  */
 export function projectLicense(project: Project): string | undefined {
   return licenses.get(project);

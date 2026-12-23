@@ -39,7 +39,7 @@ export interface OpenApiTypeScriptClientComponentOptions {
 }
 
 /**
- * The TypeScript client (F048, D3): types generated from each spec by
+ * The TypeScript client: types generated from each spec by
  * `openapi-typescript`, plus a small typed client on `openapi-fetch` (its only
  * runtime dependency), compiled with `tsc`. Each spec is a subpath export,
  * `<packageName>/<name>`, exporting the spec's types and `create<Name>Client`.

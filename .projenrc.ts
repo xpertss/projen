@@ -45,7 +45,7 @@ const project = new cdk.JsiiProject({
   peerDeps: ['projen', 'constructs'],
   // Authenticate core projen's own automation (self-mutation push, dependency-
   // upgrade PR) with the org's `builder` GitHub App instead of a long-lived
-  // PAT (F020). Tokens are minted per-run and expire after an hour; commits
+  // PAT. Tokens are minted per-run and expire after an hour; commits
   // and PRs are attributed to `builder[bot]`.
   projenCredentials: github.GithubCredentials.fromApp(),
   projenrcTs: true,

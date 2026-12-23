@@ -9,7 +9,7 @@ import {
 } from '../../src';
 import { synthSnapshot } from '../util';
 
-// F049: DeployableRelease and its three workflows.
+// DeployableRelease and its three workflows.
 
 const PKG = { name: 'acme-server', summary: 'Acme server', description: 'The Acme server.' };
 
@@ -122,7 +122,7 @@ describe('release.yml', () => {
   });
 });
 
-describe('dispatch (D3)', () => {
+describe('dispatch', () => {
   const snapshot = synthSnapshot(deployable(INDEXED));
   const job = snapshot['.github/workflows/release.yml'].jobs.release;
 

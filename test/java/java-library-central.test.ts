@@ -2,7 +2,7 @@ import { Testing } from 'projen';
 import { JavaLibraryProject } from '../../src';
 import { synthSnapshot } from '../util';
 
-// F028: publishing a JavaLibraryProject to Maven Central from GitHub Actions.
+// Publishing a JavaLibraryProject to Maven Central from GitHub Actions.
 
 // What Maven Central requires of a library's pom.
 const LIB = {
@@ -163,8 +163,8 @@ describe('publish workflow', () => {
   const publish = () => synthSnapshot(lib())['.github/workflows/publish-maven-central.yml'];
   const stepNamed = (name: string) => publish().jobs.publish.steps.find((s: any) => s.name === name);
 
-  // F048 added an extension point (post-upload steps, skip_central, custom
-  // release notes). A library that uses none must keep F028's workflow byte
+  // There is an extension point (post-upload steps, skip_central, custom
+  // release notes). A library that uses none must keep its workflow byte
   // for byte: this snapshot is that workflow.
   test('without an extension, the workflow is unchanged (snapshot)', () => {
     const raw = Testing.synth(lib())['.github/workflows/publish-maven-central.yml'];

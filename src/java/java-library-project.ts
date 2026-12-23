@@ -29,7 +29,7 @@ const DEFAULT_VERSION = '0.1.0';
 export class JavaLibraryProject extends JavaMavenProject {
   /**
    * The Maven Central publish workflow. A type built on this one adds its own
-   * publish steps with `addPostUploadSteps` (F048).
+   * publish steps with `addPostUploadSteps`.
    */
   public readonly centralPublish: MavenCentralPublish;
 

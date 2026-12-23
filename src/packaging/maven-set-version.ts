@@ -3,7 +3,7 @@ import { chmodSync, existsSync, readdirSync, readFileSync, statSync } from 'node
 import { delimiter, join, resolve } from 'node:path';
 
 /**
- * Sets a Maven project's version for a deployable's release (F049), without
+ * Sets a Maven project's version for a deployable's release, without
  * committing it: `node maven-set-version.js <versions-plugin-coordinates>`,
  * run from the repo root with `VERSION` in the environment.
  *

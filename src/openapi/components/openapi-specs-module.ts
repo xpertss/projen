@@ -16,7 +16,7 @@ export interface OpenApiSpecsModuleOptions {
 }
 
 /**
- * The specs jar (F048): `specs/` and `schemas/` of the repo, packaged as
+ * The specs jar: `specs/` and `schemas/` of the repo, packaged as
  * resources (`specs/<name>/openapi.yaml`, `schemas/...` inside the jar) so the
  * repos that implement a spec unpack it and generate from exactly the released
  * files (`OpenApiServerInterfaces`). It has no Java code. Maven Central still

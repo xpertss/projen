@@ -34,9 +34,9 @@ export interface OpenApiJavaClientOptions {
 }
 
 /**
- * The Java client (F048, D3): `openapi-generator`'s `java` generator with
+ * The Java client: `openapi-generator`'s `java` generator with
  * `library: native` (`java.net.http`, no other HTTP stack) and Jackson 3, one
- * execution per spec, each in its own packages (D2), so a consumer of several
+ * execution per spec, each in its own packages, so a consumer of several
  * specs never sees colliding class names. The generated sources live in
  * `target/` and are never committed.
  */

@@ -32,11 +32,11 @@ const NATIVE_SIGN_PERMISSIONS: github.workflows.JobPermissions = {
 };
 const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const EVENT_TYPE = /^[A-Za-z0-9_.-]{1,100}$/;
-/** The title prefix of a rejected candidate, matched exactly by the index (F053). */
+/** The title prefix of a rejected candidate, matched exactly by the index repo. */
 const REJECTED_PREFIX = '[REJECTED] ';
 
 /**
- * The release of a deployable (F049): a manual `release.yml` that versions
+ * The release of a deployable: a manual `release.yml` that versions
  * from the commits exactly as the Maven libraries do, builds, builds every
  * `RpmPackage` for every dist, signs them, and creates the tag and the GitHub
  * Release with the RPMs and `SHA256SUMS`, as a pre-release by default.
@@ -415,7 +415,7 @@ export class DeployableRelease extends Component {
   }
 
   /**
-   * The dispatch to the index repo (D3), or a notice when there is none. It
+   * The dispatch to the index repo, or a notice when there is none. It
    * never fails the job: the Release is already published.
    */
   private dispatchSteps(

@@ -1,7 +1,7 @@
 import { RpmBuildArch, RpmConfig, SystemdUnitScope } from '../../src';
 import { RpmSpecInput, renderRpmSpec } from '../../src/packaging/rpm-spec';
 
-// F049: the generated RPM spec (D2).
+// The generated RPM spec.
 
 const BASE: RpmSpecInput = {
   name: 'acme-server',

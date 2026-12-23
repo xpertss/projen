@@ -1,8 +1,8 @@
 /**
- * F052 - the internal `OrgGitHubProject` base and the convention helpers.
+ * The internal `OrgGitHubProject` base and the convention helpers.
  *
  * `GitHubActionProject`'s own suite proves the rebase kept its output; this
- * suite covers the base as the future types (F050, F053) will see it: a
+ * suite covers the base as the types built on it see it: a
  * concrete subclass with no hooks overridden, and with each hook overridden.
  */
 import { github } from 'projen';
@@ -99,7 +99,7 @@ test('the continuous release can be wired only once', () => {
   expect(() => new ReleasingProject(OPTIONS, 2)).toThrow(/already called/);
 });
 
-test('the verify-condition hook guards both F003 workflows', () => {
+test('the verify-condition hook guards both verify workflows', () => {
   const snapshot = synthSnapshot(new GuardedProject(OPTIONS));
   for (const file of ['projen-drift-check.yml', 'workflow-change-notice.yml']) {
     const jobs = Object.values<any>(snapshot[`.github/workflows/${file}`].jobs);

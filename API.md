@@ -257,7 +257,7 @@ public readonly workflow: TaskWorkflow;
 
 - *Implements:* constructs.IConstruct, constructs.IDependable
 
-Per AD-001's dogfood test: the composite action is run **against this repo**, end-to-end, via a local `uses: ./` reference - no external harness. Builds `test-dogfood.yml` from an ordered `scenario` of invocation steps (see `ActionDogfoodStep`) followed by a shared cleanup step.
+The dogfood test: the composite action is run **against this repo**, end-to-end, via a local `uses: ./` reference - no external harness. Builds `test-dogfood.yml` from an ordered `scenario` of invocation steps (see `ActionDogfoodStep`) followed by a shared cleanup step.
 
 Omitting `options` generates the workflow with a single failing step (see
 `UNCONFIGURED_STEPS`). A *partially* declared dogfood is still a synth
@@ -6759,7 +6759,7 @@ this task should synthesize the project files.
 DB provisioning construct + migration tooling wiring.
 
 The migration tool
-itself is left fully pluggable per the spec's open question - if
+itself is left fully pluggable: if
 `migrationTool` is provided it's added as a dev dependency and left for
 the consuming team to wire up; no opinionated default is imposed.
 The construct is a stub, written once.
@@ -6993,7 +6993,7 @@ public readonly project: Project;
 
 - *Implements:* constructs.IConstruct, constructs.IDependable
 
-The release of a deployable (F049): a manual `release.yml` that versions from the commits exactly as the Maven libraries do, builds, builds every `RpmPackage` for every dist, signs them, and creates the tag and the GitHub Release with the RPMs and `SHA256SUMS`, as a pre-release by default.
+The release of a deployable: a manual `release.yml` that versions from the commits exactly as the Maven libraries do, builds, builds every `RpmPackage` for every dist, signs them, and creates the tag and the GitHub Release with the RPMs and `SHA256SUMS`, as a pre-release by default.
 
 With a `GhcrImagePublish` it also builds, smoke-tests and scans each
 image, refuses a version whose image tag exists, and pushes, signs and
@@ -9338,7 +9338,7 @@ The image name.
 
 - *Implements:* constructs.IConstruct, constructs.IDependable
 
-Scaffolds the repo lifecycle (AD-001) around a hand-committed, composite (shell) GitHub Action: the `build`/`test-dogfood`/`sonar`/`release`  workflows, versioning and release discipline, the F003 verify components,  and repo boilerplate (a private version-source `package.json`, `.yamllint`,  `LICENSE`, and a `README.md` template). The action's own content (`action.yml`, its shell scripts, `test/` fixtures) is authored by hand per the action's own F### spec - this type only lints it.
+Scaffolds the repo lifecycle around a hand-committed, composite (shell) GitHub Action: the `build`/`test-dogfood`/`sonar`/`release`  workflows, versioning and release discipline, the verify workflows  (projen drift check and workflow-change notice),  and repo boilerplate (a private version-source `package.json`, `.yamllint`,  `LICENSE`, and a `README.md` template). The action's own content (`action.yml`, its shell scripts, `test/` fixtures) is authored by hand; this type only lints it.
 
 #### Initializers <a name="Initializers" id="@xpertss/projen-types.GitHubActionProject.Initializer"></a>
 
@@ -12793,7 +12793,7 @@ public readonly centralPublish: MavenCentralPublish;
 The Maven Central publish workflow.
 
 A type built on this one adds its own
-publish steps with `addPostUploadSteps` (F048).
+publish steps with `addPostUploadSteps`.
 
 ---
 
@@ -15984,7 +15984,7 @@ this task should synthesize the project files.
 
 - *Implements:* constructs.IConstruct, constructs.IDependable
 
-On-demand publish workflow to Maven Central (F028).
+On-demand publish workflow to Maven Central.
 
 The version is computed
 from the commits since the last `vX.Y.Z` tag and never committed; the run
@@ -16030,7 +16030,7 @@ new MavenCentralPublish(project: JavaMavenProject, options?: MavenCentralPublish
 | <code><a href="#@xpertss/projen-types.MavenCentralPublish.preSynthesize">preSynthesize</a></code> | Called before synthesis. |
 | <code><a href="#@xpertss/projen-types.MavenCentralPublish.projectCreation">projectCreation</a></code> | Called once, right after `synthesize()`, only when the project is created for the first time. |
 | <code><a href="#@xpertss/projen-types.MavenCentralPublish.synthesize">synthesize</a></code> | Synthesizes files to the project output directory. |
-| <code><a href="#@xpertss/projen-types.MavenCentralPublish.addPostUploadSteps">addPostUploadSteps</a></code> | Adds steps that publish elsewhere once the Central release is public (F048). |
+| <code><a href="#@xpertss/projen-types.MavenCentralPublish.addPostUploadSteps">addPostUploadSteps</a></code> | Adds steps that publish elsewhere once the Central release is public. |
 | <code><a href="#@xpertss/projen-types.MavenCentralPublish.useReleaseNotes">useReleaseNotes</a></code> | Writes the GitHub Release body with this command instead of GitHub's generated notes. |
 
 ---
@@ -16136,7 +16136,7 @@ Synthesizes files to the project output directory.
 public addPostUploadSteps(options: PostUploadStepsOptions): void
 ```
 
-Adds steps that publish elsewhere once the Central release is public (F048).
+Adds steps that publish elsewhere once the Central release is public.
 
 It also adds the `skip_central` input: when that second
 registry fails after Central succeeded, re-run with the same `version`
@@ -17572,7 +17572,7 @@ public readonly workflow: GithubWorkflow;
 
 - *Implements:* constructs.IConstruct, constructs.IDependable
 
-The contract checks of a pull request (F048), against the specs at the latest `vX.Y.Z` tag, classified by `oasdiff`:.
+The contract checks of a pull request, against the specs at the latest `vX.Y.Z` tag, classified by `oasdiff`:.
 
 protocol version: each spec's `info.version` must get a new major for a
   breaking change and at least a new minor for any other API change;
@@ -17840,7 +17840,7 @@ Needs `oasdiff` on `PATH` (or in `OASDIFF`).
 
 - *Implements:* constructs.IConstruct, constructs.IDependable
 
-A repo of OpenAPI specs that publishes everything its consumers build against from one release (F048): the specs jar (`api-specs`) and a Java client (`java-client`) to Maven Central, and optionally a TypeScript client (`ts-client`) to npmjs.com.
+A repo of OpenAPI specs that publishes everything its consumers build against from one release: the specs jar (`api-specs`) and a Java client (`java-client`) to Maven Central, and optionally a TypeScript client (`ts-client`) to npmjs.com.
 
 It is a `JavaLibraryProject` (multi-module), so it keeps that type's Central
 release: the version computed from the commits, `release:version`, signing,
@@ -18869,7 +18869,7 @@ public readonly centralPublish: MavenCentralPublish;
 The Maven Central publish workflow.
 
 A type built on this one adds its own
-publish steps with `addPostUploadSteps` (F048).
+publish steps with `addPostUploadSteps`.
 
 ---
 
@@ -18964,7 +18964,7 @@ this task should synthesize the project files.
 
 - *Implements:* constructs.IConstruct, constructs.IDependable
 
-The Java client (F048, D3): `openapi-generator`'s `java` generator with `library: native` (`java.net.http`, no other HTTP stack) and Jackson 3, one execution per spec, each in its own packages (D2), so a consumer of several specs never sees colliding class names. The generated sources live in `target/` and are never committed.
+The Java client: `openapi-generator`'s `java` generator with `library: native` (`java.net.http`, no other HTTP stack) and Jackson 3, one execution per spec, each in its own packages, so a consumer of several specs never sees colliding class names. The generated sources live in `target/` and are never committed.
 
 #### Initializers <a name="Initializers" id="@xpertss/projen-types.OpenApiJavaClient.Initializer"></a>
 
@@ -19208,7 +19208,7 @@ The Maven module.
 
 - *Implements:* constructs.IConstruct, constructs.IDependable
 
-Spectral lint of the specs (F048): `.spectral.yaml` extends Spectral's `spectral:oas` ruleset (edit the generated file through `.projenrc.ts`), and `openapi:lint` fails on any error-level finding. The CLI is pinned in the root `package.json`, so `npm ci` installs it.
+Spectral lint of the specs: `.spectral.yaml` extends Spectral's `spectral:oas` ruleset (edit the generated file through `.projenrc.ts`), and `openapi:lint` fails on any error-level finding. The CLI is pinned in the root `package.json`, so `npm ci` installs it.
 
 #### Initializers <a name="Initializers" id="@xpertss/projen-types.OpenApiLint.Initializer"></a>
 
@@ -19465,7 +19465,7 @@ public readonly task: Task;
 
 - *Implements:* constructs.IConstruct, constructs.IDependable
 
-Spring server interfaces generated from a contract repo's specs jar (F048 section 3.1, D5), for the side that implements a spec: the controllers implement the generated interfaces, so a spec change is a compile error.
+Spring server interfaces generated from a contract repo's specs jar, for the side that implements a spec: the controllers implement the generated interfaces, so a spec change is a compile error.
 
 At `initialize` the specs jar is unpacked into `target/openapi-specs/`, then
 `openapi-generator`'s `spring` generator (the same pinned version as the
@@ -19705,7 +19705,7 @@ public readonly project: Project;
 
 - *Implements:* constructs.IConstruct, constructs.IDependable
 
-The specs jar (F048): `specs/` and `schemas/` of the repo, packaged as resources (`specs/<name>/openapi.yaml`, `schemas/...` inside the jar) so the repos that implement a spec unpack it and generate from exactly the released files (`OpenApiServerInterfaces`). It has no Java code. Maven Central still requires a javadoc jar for every jar, so the release profile attaches a placeholder that holds only a README.
+The specs jar: `specs/` and `schemas/` of the repo, packaged as resources (`specs/<name>/openapi.yaml`, `schemas/...` inside the jar) so the repos that implement a spec unpack it and generate from exactly the released files (`OpenApiServerInterfaces`). It has no Java code. Maven Central still requires a javadoc jar for every jar, so the release profile attaches a placeholder that holds only a README.
 
 #### Initializers <a name="Initializers" id="@xpertss/projen-types.OpenApiSpecsModule.Initializer"></a>
 
@@ -19949,7 +19949,7 @@ The Maven module.
 
 - *Implements:* constructs.IConstruct, constructs.IDependable
 
-The TypeScript client (F048, D3): types generated from each spec by `openapi-typescript`, plus a small typed client on `openapi-fetch` (its only runtime dependency), compiled with `tsc`.
+The TypeScript client: types generated from each spec by `openapi-typescript`, plus a small typed client on `openapi-fetch` (its only runtime dependency), compiled with `tsc`.
 
 Each spec is a subpath export,
 `<packageName>/<name>`, exporting the spec's types and `create<Name>Client`.
@@ -20453,7 +20453,7 @@ public readonly workflow: GithubWorkflow;
 
 - *Implements:* constructs.IConstruct, constructs.IDependable
 
-One RPM (F049), built for each of its `dists` in a pinned Rocky Linux container.
+One RPM, built for each of its `dists` in a pinned Rocky Linux container.
 
 projen writes the spec to `packaging/rpm/<name>.spec`, so a
 reviewer sees it in the diff; `specFile` uses a hand-written one instead.
@@ -20737,7 +20737,7 @@ The spec it is built from, relative to the repo root.
 
 - *Implements:* constructs.IConstruct, constructs.IDependable
 
-AD-001 Layer 2: SonarCloud via the Scanner CLI only (never `SonarSource/sonarqube-scan-action` - third-party, and it carried a security advisory).
+The code-quality scan: SonarCloud via the Scanner CLI only (never `SonarSource/sonarqube-scan-action` - third-party, and it carried a security advisory).
 
 `sonar.projectKey` defaults to
 `${sonarOrganization}_${name}` (the org + project key SonarCloud uses);
@@ -22537,7 +22537,7 @@ public readonly workflow: GithubWorkflow;
 
 ### ActionBuildWorkflowOptions <a name="ActionBuildWorkflowOptions" id="@xpertss/projen-types.ActionBuildWorkflowOptions"></a>
 
-The AD-001 Layer-1 lint gate for a composite-action repo: shellcheck, yamllint, and a pinned `actionlint` release binary (verified by SHA-256, never a marketplace action - org policy).
+The lint gate for a composite-action repo: shellcheck, yamllint, and a pinned `actionlint` release binary (verified by SHA-256, never a marketplace action - org policy).
 
 Creates a dedicated `lint` task
 (named to avoid colliding with projen's own reserved `build` task, which
@@ -22587,7 +22587,7 @@ dogfood scenario's own throwaway PR.
 
 ### ActionDogfoodAppTokenOptions <a name="ActionDogfoodAppTokenOptions" id="@xpertss/projen-types.ActionDogfoodAppTokenOptions"></a>
 
-Mint a short-lived GitHub App token at the start of the dogfood job (via `actions/create-github-app-token`) instead of running on the built-in `github.token`. Required for any scenario whose load-bearing behavior the Actions app cannot perform: the GitHub Actions app is platform-forbidden from creating or approving pull requests (`GraphQL: GitHub Actions is not permitted to create or approve pull requests`), so a `uses: ./` call that creates a PR must run under a different identity. It is also the org's standing credential for machine automation (F020 builder-app-migration): a short-lived, revocable app token instead of a long-lived PAT.
+Mint a short-lived GitHub App token at the start of the dogfood job (via `actions/create-github-app-token`) instead of running on the built-in `github.token`. Required for any scenario whose load-bearing behavior the Actions app cannot perform: the GitHub Actions app is platform-forbidden from creating or approving pull requests (`GraphQL: GitHub Actions is not permitted to create or approve pull requests`), so a `uses: ./` call that creates a PR must run under a different identity. It is also the org's standing credential for machine automation: a short-lived, revocable app token instead of a long-lived PAT.
 
 The minted token is passed to the action explicitly, e.g.
 `token: ${{ steps.token.outputs.token }}`, and exposed to every shell step
@@ -22715,7 +22715,7 @@ Mint a short-lived GitHub App token for the job (see `ActionDogfoodAppTokenOptio
 
 ### ActionDogfoodStep <a name="ActionDogfoodStep" id="@xpertss/projen-types.ActionDogfoodStep"></a>
 
-One invocation of the action within the dogfood scenario: optional fixture setup, the `uses: ./` call with this step's inputs, then this step's assertions. Most actions need exactly one; actions with a re-run/no-op behavior to verify (e.g. F006's reuse-the-PR path, F007's no-op-commit path) declare two.
+One invocation of the action within the dogfood scenario: optional fixture setup, the `uses: ./` call with this step's inputs, then this step's assertions. Most actions need exactly one; actions with a re-run/no-op behavior to verify (e.g. reusing an open PR, or having nothing to commit) declare two.
 
 #### Initializer <a name="Initializer" id="@xpertss/projen-types.ActionDogfoodStep.Initializer"></a>
 
@@ -22818,7 +22818,7 @@ const cdkAppProjectOptions: CdkAppProjectOptions = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#@xpertss/projen-types.CdkAppProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001). |
+| <code><a href="#@xpertss/projen-types.CdkAppProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners. |
 | <code><a href="#@xpertss/projen-types.CdkAppProjectOptions.property.sonarOrganization">sonarOrganization</a></code> | <code>string</code> | SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails. |
 | <code><a href="#@xpertss/projen-types.CdkAppProjectOptions.property.sonarProjectKey">sonarProjectKey</a></code> | <code>string</code> | `sonar.projectKey`. |
 | <code><a href="#@xpertss/projen-types.CdkAppProjectOptions.property.sonarPullRequestGate">sonarPullRequestGate</a></code> | <code>boolean</code> | Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate. |
@@ -22851,7 +22851,7 @@ public readonly sonarHostUrl: string;
 
 - *Type:* string
 
-URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001).
+URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners.
 
 ---
 
@@ -23155,7 +23155,7 @@ const cdkInfraProjectOptions: CdkInfraProjectOptions = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#@xpertss/projen-types.CdkInfraProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001). |
+| <code><a href="#@xpertss/projen-types.CdkInfraProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners. |
 | <code><a href="#@xpertss/projen-types.CdkInfraProjectOptions.property.sonarOrganization">sonarOrganization</a></code> | <code>string</code> | SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails. |
 | <code><a href="#@xpertss/projen-types.CdkInfraProjectOptions.property.sonarProjectKey">sonarProjectKey</a></code> | <code>string</code> | `sonar.projectKey`. |
 | <code><a href="#@xpertss/projen-types.CdkInfraProjectOptions.property.sonarPullRequestGate">sonarPullRequestGate</a></code> | <code>boolean</code> | Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate. |
@@ -23186,7 +23186,7 @@ public readonly sonarHostUrl: string;
 
 - *Type:* string
 
-URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001).
+URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners.
 
 ---
 
@@ -23438,7 +23438,7 @@ const cdkTypescriptProjectOptions: CdkTypescriptProjectOptions = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#@xpertss/projen-types.CdkTypescriptProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001). |
+| <code><a href="#@xpertss/projen-types.CdkTypescriptProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners. |
 | <code><a href="#@xpertss/projen-types.CdkTypescriptProjectOptions.property.sonarOrganization">sonarOrganization</a></code> | <code>string</code> | SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails. |
 | <code><a href="#@xpertss/projen-types.CdkTypescriptProjectOptions.property.sonarProjectKey">sonarProjectKey</a></code> | <code>string</code> | `sonar.projectKey`. |
 | <code><a href="#@xpertss/projen-types.CdkTypescriptProjectOptions.property.sonarPullRequestGate">sonarPullRequestGate</a></code> | <code>boolean</code> | Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate. |
@@ -23467,7 +23467,7 @@ public readonly sonarHostUrl: string;
 
 - *Type:* string
 
-URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001).
+URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners.
 
 ---
 
@@ -23761,7 +23761,7 @@ const commonCdkOptions: CommonCdkOptions = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#@xpertss/projen-types.CommonCdkOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001). |
+| <code><a href="#@xpertss/projen-types.CommonCdkOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners. |
 | <code><a href="#@xpertss/projen-types.CommonCdkOptions.property.sonarOrganization">sonarOrganization</a></code> | <code>string</code> | SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails. |
 | <code><a href="#@xpertss/projen-types.CommonCdkOptions.property.sonarProjectKey">sonarProjectKey</a></code> | <code>string</code> | `sonar.projectKey`. |
 | <code><a href="#@xpertss/projen-types.CommonCdkOptions.property.sonarPullRequestGate">sonarPullRequestGate</a></code> | <code>boolean</code> | Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate. |
@@ -23790,7 +23790,7 @@ public readonly sonarHostUrl: string;
 
 - *Type:* string
 
-URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001).
+URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners.
 
 ---
 
@@ -24055,7 +24055,7 @@ const commonJavaOptions: CommonJavaOptions = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#@xpertss/projen-types.CommonJavaOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001). |
+| <code><a href="#@xpertss/projen-types.CommonJavaOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners. |
 | <code><a href="#@xpertss/projen-types.CommonJavaOptions.property.sonarOrganization">sonarOrganization</a></code> | <code>string</code> | SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails. |
 | <code><a href="#@xpertss/projen-types.CommonJavaOptions.property.sonarProjectKey">sonarProjectKey</a></code> | <code>string</code> | `sonar.projectKey`. |
 | <code><a href="#@xpertss/projen-types.CommonJavaOptions.property.sonarPullRequestGate">sonarPullRequestGate</a></code> | <code>boolean</code> | Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate. |
@@ -24092,7 +24092,7 @@ public readonly sonarHostUrl: string;
 
 - *Type:* string
 
-URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001).
+URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners.
 
 ---
 
@@ -26206,7 +26206,7 @@ const gitHubActionProjectOptions: GitHubActionProjectOptions = { ... }
 | <code><a href="#@xpertss/projen-types.GitHubActionProjectOptions.property.stale">stale</a></code> | <code>boolean</code> | Auto-close of stale issues and pull request. |
 | <code><a href="#@xpertss/projen-types.GitHubActionProjectOptions.property.staleOptions">staleOptions</a></code> | <code>projen.github.StaleOptions</code> | Auto-close stale issues and pull requests. |
 | <code><a href="#@xpertss/projen-types.GitHubActionProjectOptions.property.vscode">vscode</a></code> | <code>boolean</code> | Enable VSCode integration. |
-| <code><a href="#@xpertss/projen-types.GitHubActionProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001). |
+| <code><a href="#@xpertss/projen-types.GitHubActionProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners. |
 | <code><a href="#@xpertss/projen-types.GitHubActionProjectOptions.property.sonarOrganization">sonarOrganization</a></code> | <code>string</code> | SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails. |
 | <code><a href="#@xpertss/projen-types.GitHubActionProjectOptions.property.sonarProjectKey">sonarProjectKey</a></code> | <code>string</code> | `sonar.projectKey`. |
 | <code><a href="#@xpertss/projen-types.GitHubActionProjectOptions.property.sonarPullRequestGate">sonarPullRequestGate</a></code> | <code>boolean</code> | Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate. |
@@ -26214,7 +26214,7 @@ const gitHubActionProjectOptions: GitHubActionProjectOptions = { ... }
 | <code><a href="#@xpertss/projen-types.GitHubActionProjectOptions.property.copyrightOwner">copyrightOwner</a></code> | <code>string</code> | Copyright owner named in the `LICENSE`. |
 | <code><a href="#@xpertss/projen-types.GitHubActionProjectOptions.property.copyrightPeriod">copyrightPeriod</a></code> | <code>string</code> | Copyright period named in the `LICENSE`. |
 | <code><a href="#@xpertss/projen-types.GitHubActionProjectOptions.property.description">description</a></code> | <code>string</code> | One-line description of the action. |
-| <code><a href="#@xpertss/projen-types.GitHubActionProjectOptions.property.dogfood">dogfood</a></code> | <code><a href="#@xpertss/projen-types.ActionDogfoodOptions">ActionDogfoodOptions</a></code> | The dogfood scenario (AD-001). |
+| <code><a href="#@xpertss/projen-types.GitHubActionProjectOptions.property.dogfood">dogfood</a></code> | <code><a href="#@xpertss/projen-types.ActionDogfoodOptions">ActionDogfoodOptions</a></code> | The dogfood scenario: what fixture state to create, what to assert, and how to clean up. |
 | <code><a href="#@xpertss/projen-types.GitHubActionProjectOptions.property.editorconfig">editorconfig</a></code> | <code>boolean</code> | Write a projen-managed `.editorconfig`. |
 | <code><a href="#@xpertss/projen-types.GitHubActionProjectOptions.property.license">license</a></code> | <code>string</code> | SPDX identifier for the generated `LICENSE`. |
 
@@ -26596,7 +26596,7 @@ public readonly sonarHostUrl: string;
 
 - *Type:* string
 
-URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001).
+URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners.
 
 ---
 
@@ -26700,16 +26700,14 @@ public readonly dogfood: ActionDogfoodOptions;
 - *Type:* <a href="#@xpertss/projen-types.ActionDogfoodOptions">ActionDogfoodOptions</a>
 - *Default:* `test-dogfood.yml` runs one failing step that tells you to declare a scenario
 
-The dogfood scenario (AD-001).
+The dogfood scenario: what fixture state to create, what to assert, and how to clean up.
 
-What fixture state, what to assert, and
-how to clean up are specified by the action's own F### spec - the
-highest-risk behavior of that action.
+Cover the highest-risk behavior of the action.
 
 Its type is a struct, which projen's CLI cannot render into a projenrc,
 so it can only be written by hand - it is therefore optional, because a
 *required* option `projen new` cannot supply would make this project
-type impossible to scaffold. AD-001's "never a silent no-op dogfood"
+type impossible to scaffold. The "never a silent no-op dogfood"
 rule is enforced instead by the workflow it generates in that case: a
 single step that fails on every PR until a scenario is declared.
 
@@ -26907,7 +26905,7 @@ const javaAppProjectOptions: JavaAppProjectOptions = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#@xpertss/projen-types.JavaAppProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001). |
+| <code><a href="#@xpertss/projen-types.JavaAppProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners. |
 | <code><a href="#@xpertss/projen-types.JavaAppProjectOptions.property.sonarOrganization">sonarOrganization</a></code> | <code>string</code> | SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails. |
 | <code><a href="#@xpertss/projen-types.JavaAppProjectOptions.property.sonarProjectKey">sonarProjectKey</a></code> | <code>string</code> | `sonar.projectKey`. |
 | <code><a href="#@xpertss/projen-types.JavaAppProjectOptions.property.sonarPullRequestGate">sonarPullRequestGate</a></code> | <code>boolean</code> | Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate. |
@@ -26945,7 +26943,7 @@ public readonly sonarHostUrl: string;
 
 - *Type:* string
 
-URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001).
+URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners.
 
 ---
 
@@ -27356,7 +27354,7 @@ const javaLibraryProjectOptions: JavaLibraryProjectOptions = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#@xpertss/projen-types.JavaLibraryProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001). |
+| <code><a href="#@xpertss/projen-types.JavaLibraryProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners. |
 | <code><a href="#@xpertss/projen-types.JavaLibraryProjectOptions.property.sonarOrganization">sonarOrganization</a></code> | <code>string</code> | SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails. |
 | <code><a href="#@xpertss/projen-types.JavaLibraryProjectOptions.property.sonarProjectKey">sonarProjectKey</a></code> | <code>string</code> | `sonar.projectKey`. |
 | <code><a href="#@xpertss/projen-types.JavaLibraryProjectOptions.property.sonarPullRequestGate">sonarPullRequestGate</a></code> | <code>boolean</code> | Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate. |
@@ -27395,7 +27393,7 @@ public readonly sonarHostUrl: string;
 
 - *Type:* string
 
-URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001).
+URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners.
 
 ---
 
@@ -27777,7 +27775,7 @@ const javaMavenProjectOptions: JavaMavenProjectOptions = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#@xpertss/projen-types.JavaMavenProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001). |
+| <code><a href="#@xpertss/projen-types.JavaMavenProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners. |
 | <code><a href="#@xpertss/projen-types.JavaMavenProjectOptions.property.sonarOrganization">sonarOrganization</a></code> | <code>string</code> | SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails. |
 | <code><a href="#@xpertss/projen-types.JavaMavenProjectOptions.property.sonarProjectKey">sonarProjectKey</a></code> | <code>string</code> | `sonar.projectKey`. |
 | <code><a href="#@xpertss/projen-types.JavaMavenProjectOptions.property.sonarPullRequestGate">sonarPullRequestGate</a></code> | <code>boolean</code> | Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate. |
@@ -27814,7 +27812,7 @@ public readonly sonarHostUrl: string;
 
 - *Type:* string
 
-URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001).
+URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners.
 
 ---
 
@@ -28160,7 +28158,7 @@ const javaServiceProjectOptions: JavaServiceProjectOptions = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#@xpertss/projen-types.JavaServiceProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001). |
+| <code><a href="#@xpertss/projen-types.JavaServiceProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners. |
 | <code><a href="#@xpertss/projen-types.JavaServiceProjectOptions.property.sonarOrganization">sonarOrganization</a></code> | <code>string</code> | SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails. |
 | <code><a href="#@xpertss/projen-types.JavaServiceProjectOptions.property.sonarProjectKey">sonarProjectKey</a></code> | <code>string</code> | `sonar.projectKey`. |
 | <code><a href="#@xpertss/projen-types.JavaServiceProjectOptions.property.sonarPullRequestGate">sonarPullRequestGate</a></code> | <code>boolean</code> | Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate. |
@@ -28203,7 +28201,7 @@ public readonly sonarHostUrl: string;
 
 - *Type:* string
 
-URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001).
+URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners.
 
 ---
 
@@ -28630,7 +28628,7 @@ const javaSpringBootProjectOptions: JavaSpringBootProjectOptions = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#@xpertss/projen-types.JavaSpringBootProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001). |
+| <code><a href="#@xpertss/projen-types.JavaSpringBootProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners. |
 | <code><a href="#@xpertss/projen-types.JavaSpringBootProjectOptions.property.sonarOrganization">sonarOrganization</a></code> | <code>string</code> | SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails. |
 | <code><a href="#@xpertss/projen-types.JavaSpringBootProjectOptions.property.sonarProjectKey">sonarProjectKey</a></code> | <code>string</code> | `sonar.projectKey`. |
 | <code><a href="#@xpertss/projen-types.JavaSpringBootProjectOptions.property.sonarPullRequestGate">sonarPullRequestGate</a></code> | <code>boolean</code> | Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate. |
@@ -28668,7 +28666,7 @@ public readonly sonarHostUrl: string;
 
 - *Type:* string
 
-URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001).
+URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners.
 
 ---
 
@@ -29435,7 +29433,7 @@ const openApiContractProjectOptions: OpenApiContractProjectOptions = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001). |
+| <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners. |
 | <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.sonarOrganization">sonarOrganization</a></code> | <code>string</code> | SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails. |
 | <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.sonarProjectKey">sonarProjectKey</a></code> | <code>string</code> | `sonar.projectKey`. |
 | <code><a href="#@xpertss/projen-types.OpenApiContractProjectOptions.property.sonarPullRequestGate">sonarPullRequestGate</a></code> | <code>boolean</code> | Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate. |
@@ -29479,7 +29477,7 @@ public readonly sonarHostUrl: string;
 
 - *Type:* string
 
-URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001).
+URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners.
 
 ---
 
@@ -30337,10 +30335,7 @@ The npm package name, e.g. `@xpertss/obeya-api-client`.
 
 ### PostUploadStepsOptions <a name="PostUploadStepsOptions" id="@xpertss/projen-types.PostUploadStepsOptions"></a>
 
-Steps a type adds to the publish job after the Central upload and before the tag (F048: the TypeScript client's npm publish).
-
-See
-`MavenCentralPublish.addPostUploadSteps`.
+Steps a type adds to the publish job after the Central upload and before the tag (e.g. the TypeScript client's npm publish). See `MavenCentralPublish.addPostUploadSteps`.
 
 #### Initializer <a name="Initializer" id="@xpertss/projen-types.PostUploadStepsOptions.Initializer"></a>
 
@@ -30414,7 +30409,7 @@ Runs on `pull_request` so it genuinely executes the PR's own code (the
 only way to detect drift) - and therefore, by necessity, a PR author can
 disable it within their own PR. That residual exposure is bounded by
 `WorkflowChangeNoticeWorkflow` (Check 2), which is tamper-proof and flags
-any touch to `.github/workflows/**`. See the F003 spec's Security section.
+any touch to `.github/workflows/**`.
 
 The check itself needs no token. The best-effort drift report comment runs
 on the default `GITHUB_TOKEN` (job permission `pull-requests: write`), so
@@ -31057,7 +31052,7 @@ const sonarScanOptions: SonarScanOptions = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#@xpertss/projen-types.SonarScanOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001). |
+| <code><a href="#@xpertss/projen-types.SonarScanOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners. |
 | <code><a href="#@xpertss/projen-types.SonarScanOptions.property.sonarOrganization">sonarOrganization</a></code> | <code>string</code> | SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails. |
 | <code><a href="#@xpertss/projen-types.SonarScanOptions.property.sonarProjectKey">sonarProjectKey</a></code> | <code>string</code> | `sonar.projectKey`. |
 | <code><a href="#@xpertss/projen-types.SonarScanOptions.property.sonarPullRequestGate">sonarPullRequestGate</a></code> | <code>boolean</code> | Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate. |
@@ -31073,7 +31068,7 @@ public readonly sonarHostUrl: string;
 
 - *Type:* string
 
-URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001).
+URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners.
 
 ---
 
@@ -31258,7 +31253,7 @@ const vueViteAppProjectOptions: VueViteAppProjectOptions = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001). |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners. |
 | <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.sonarOrganization">sonarOrganization</a></code> | <code>string</code> | SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails. |
 | <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.sonarProjectKey">sonarProjectKey</a></code> | <code>string</code> | `sonar.projectKey`. |
 | <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.sonarPullRequestGate">sonarPullRequestGate</a></code> | <code>boolean</code> | Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate. |
@@ -31292,7 +31287,7 @@ public readonly sonarHostUrl: string;
 
 - *Type:* string
 
-URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001).
+URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners.
 
 ---
 
@@ -31606,8 +31601,7 @@ posts reliably with no degraded fallback.
 
 This check NEVER fails the build - it is purely informational (reviewer
 attention). It is the tamper-proof backstop that bounds Check 1's
-(`ProjenDriftCheckWorkflow`) residual exposure. See the F003 spec's
-Security section.
+(`ProjenDriftCheckWorkflow`) residual exposure.
 
 #### Initializer <a name="Initializer" id="@xpertss/projen-types.WorkflowChangeNoticeWorkflowOptions.Initializer"></a>
 

@@ -73,7 +73,7 @@ components:
 
 /**
  * A repo of OpenAPI specs that publishes everything its consumers build
- * against from one release (F048): the specs jar (`api-specs`) and a Java
+ * against from one release: the specs jar (`api-specs`) and a Java
  * client (`java-client`) to Maven Central, and optionally a TypeScript client
  * (`ts-client`) to npmjs.com.
  *

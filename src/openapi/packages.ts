@@ -23,7 +23,7 @@ export function isJavaPackage(pkg: string): boolean {
 }
 
 /**
- * @internal The root package of a spec's generated code (F048 D2): the given
+ * @internal The root package of a spec's generated code: the given
  * one, or `<groupId>.api.<name>`. There is no automatic mapping of a name that
  * cannot be a package segment (`public`, `job-runner`): synthesis fails and
  * asks for the package.

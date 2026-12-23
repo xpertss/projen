@@ -16,14 +16,13 @@ export interface GitHubActionProjectOptions
   readonly description?: string;
 
   /**
-   * The dogfood scenario (AD-001). What fixture state, what to assert, and
-   * how to clean up are specified by the action's own F### spec - the
-   * highest-risk behavior of that action.
+   * The dogfood scenario: what fixture state to create, what to assert, and
+   * how to clean up. Cover the highest-risk behavior of the action.
    *
    * Its type is a struct, which projen's CLI cannot render into a projenrc,
    * so it can only be written by hand - it is therefore optional, because a
    * *required* option `projen new` cannot supply would make this project
-   * type impossible to scaffold. AD-001's "never a silent no-op dogfood"
+   * type impossible to scaffold. The "never a silent no-op dogfood"
    * rule is enforced instead by the workflow it generates in that case: a
    * single step that fails on every PR until a scenario is declared.
    *
@@ -60,14 +59,15 @@ hand-committed.
 }
 
 /**
- * Scaffolds the repo lifecycle (AD-001) around a hand-committed, composite
+ * Scaffolds the repo lifecycle around a hand-committed, composite
  * (shell) GitHub Action: the `build`/`test-dogfood`/`sonar`/`release`
-  * workflows, versioning and release discipline, the F003 verify components,
+  * workflows, versioning and release discipline, the verify workflows
+  * (projen drift check and workflow-change notice),
   * and repo boilerplate (a private version-source `package.json`, `.yamllint`,
   * `LICENSE`, and a `README.md` template). The
  * action's own content
- * (`action.yml`, its shell scripts, `test/` fixtures) is authored by hand
- * per the action's own F### spec - this type only lints it.
+ * (`action.yml`, its shell scripts, `test/` fixtures) is authored by hand;
+ * this type only lints it.
  */
 export class GitHubActionProject extends OrgGitHubProject {
   public readonly buildWorkflow: ActionBuildWorkflow;
@@ -82,7 +82,7 @@ export class GitHubActionProject extends OrgGitHubProject {
     // no-dogfood-declared case).
 
     // The org conventions (internal-action overrides, ignores,
-    // `.editorconfig`, the F003 workflows, `LICENSE`, `.projenrc.ts`, and the
+    // `.editorconfig`, the verify workflows, `LICENSE`, `.projenrc.ts`, and the
     // private version-source `package.json`) come from `OrgGitHubProject`.
     super({
       ...options,
@@ -118,13 +118,13 @@ export class GitHubActionProject extends OrgGitHubProject {
       });
     }
 
-    // No build artifact for a composite action (AD-001): the release only
+    // No build artifact for a composite action: the release only
     // bumps, tags, and creates the GitHub Release.
     this.release = this._addContinuousRelease([this.buildWorkflow.task]);
   }
 
   /**
-   * The F003 workflows skip the dogfood scenario's own PR, like every PR check.
+   * The verify workflows skip the dogfood scenario's own PR, like every PR check.
    *
    * @internal
    */

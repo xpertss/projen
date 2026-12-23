@@ -19,7 +19,7 @@ export interface MavenCentralPublishOptions {
 
 /**
  * Steps a type adds to the publish job after the Central upload and before the
- * tag (F048: the TypeScript client's npm publish). See
+ * tag (e.g. the TypeScript client's npm publish). See
  * `MavenCentralPublish.addPostUploadSteps`.
  */
 export interface PostUploadStepsOptions {
@@ -50,7 +50,7 @@ const VERSION = '${{ steps.version.outputs.version }}';
 const RELEASE_VERSION_SCRIPT = 'node_modules/@xpertss/projen-types/lib/java/release-version.js';
 
 /**
- * On-demand publish workflow to Maven Central (F028). The version is computed
+ * On-demand publish workflow to Maven Central. The version is computed
  * from the commits since the last `vX.Y.Z` tag and never committed; the run
  * signs with the GPG key and uploads with the Central token, both read from
  * GitHub secrets; after a successful upload it tags the commit and creates a
@@ -97,8 +97,8 @@ export class MavenCentralPublish extends Component {
   }
 
   /**
-   * Adds steps that publish elsewhere once the Central release is public
-   * (F048). It also adds the `skip_central` input: when that second
+   * Adds steps that publish elsewhere once the Central release is public.
+   * It also adds the `skip_central` input: when that second
    * registry fails after Central succeeded, re-run with the same `version`
    * and `skip_central: true` to publish the rest and tag. Central cannot be
    * rolled back, so the run refuses `skip_central` unless that version is
@@ -120,8 +120,8 @@ export class MavenCentralPublish extends Component {
   public preSynthesize(): void {
     super.preSynthesize();
     const project = this.mavenProject;
-    // Without an extension, every input, condition and step below is the one
-    // F028 shipped: existing libraries' workflows do not change.
+    // Without an extension, every input, condition and step below is the
+    // one a plain library has always had: existing libraries' workflows do not change.
     const extended = this.postUpload.length > 0;
 
     // The build's Node and JDK steps, with the settings.xml server and the key

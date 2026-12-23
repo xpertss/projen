@@ -57,7 +57,7 @@ test('the generator version is the one the contract repo client uses', () => {
   expect(generator(bootPom())).toBe(contractVersion);
 });
 
-test('D2: a keyword spec without a package fails; packages must name selected specs', () => {
+test('a keyword spec without a package fails; packages must name selected specs', () => {
   expect(() => bootPom({ ...OPTIONS, packages: undefined })).toThrow(/spec "public" cannot be a Java package segment/);
   expect(() => bootPom({ ...OPTIONS, packages: { job: 'org.x.job' } })).toThrow(/packages names spec "job"/);
   expect(() => bootPom({ ...OPTIONS, specsArtifact: 'org.xpertss.obeya/obeya-api-specs' })).toThrow(/needs a version/);

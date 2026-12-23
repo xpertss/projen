@@ -2,7 +2,7 @@ import { Component, github } from 'projen';
 import { noteWorkflowPurpose } from './workflow-purpose';
 
 // Pinned release + verified SHA-256 (linux-x64) - upgrade is a reviewed diff
-// of this constant, never a floating version (AD-001).
+// of this constant, never a floating version.
 const SONAR_SCANNER_VERSION = '8.1.0.6389';
 const SONAR_SCANNER_SHA256 =
   'bb8f709f9cb73352f8d1260a3b3c506c0f41146754bc630762c126d795499d0b';
@@ -56,7 +56,7 @@ export interface SonarWorkflowOptions {
 }
 
 /**
- * AD-001 Layer 2: SonarCloud via the Scanner CLI only (never
+ * The code-quality scan: SonarCloud via the Scanner CLI only (never
  * `SonarSource/sonarqube-scan-action` - third-party, and it carried a
  * security advisory). `sonar.projectKey` defaults to
  * `${sonarOrganization}_${name}` (the org + project key SonarCloud uses);

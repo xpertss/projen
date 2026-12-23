@@ -1,5 +1,5 @@
 // Every Java-line-dependent value a generated Maven build uses lives in this
-// file, grouped by Java line (F013 §4). Nothing else in `src/java` may
+// file, grouped by Java line. Nothing else in `src/java` may
 // hard-code a Java version or a default plugin/BOM version - adding a Java
 // line is one new entry in JAVA_LINES. Versions are exact pins, verified
 // against Maven Central (and, for plugins, run on the oldest JDK of the line
@@ -22,13 +22,13 @@ export const SPRING_BOOT_MAVEN_PLUGIN = 'org.springframework.boot/spring-boot-ma
 export const FLYWAY_MAVEN_PLUGIN = 'org.flywaydb/flyway-maven-plugin';
 export const VERSIONS_MAVEN_PLUGIN = 'org.codehaus.mojo/versions-maven-plugin';
 export const EXEC_MAVEN_PLUGIN = 'org.codehaus.mojo/exec-maven-plugin';
-// The SCIP code index (F025): the javac plugin, the CLI that merges its output,
-// and the temporary patch for `ScipWriter` on Windows (F027; drop it, and raise
+// The SCIP code index: the javac plugin, the CLI that merges its output,
+// and the temporary patch for `ScipWriter` on Windows (drop it, and raise
 // the pins, once a scip-aggregator release contains the fix).
 export const SCIP_JAVAC = 'org.scip-code/scip-javac';
 export const SCIP_JAVA = 'org.scip-code/scip-java';
 export const SCIP_AGGREGATOR_SHIM = 'org.xpertss/scip-aggregator-shim';
-// OpenAPI (F048): the generator for the Java client and for the server
+// OpenAPI: the generator for the Java client and for the server
 // interfaces (one pin, so both sides always generate from the same version),
 // the plugin that unpacks a specs jar, and the libraries the generated code
 // compiles against. Jackson is 3 (`tools.jackson`), the line Spring Boot 4 uses.

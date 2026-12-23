@@ -9,7 +9,7 @@ const DEFAULT_DISTS = ['el9', 'el10'];
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._+-]*$/;
 
 /**
- * One RPM (F049), built for each of its `dists` in a pinned Rocky Linux
+ * One RPM, built for each of its `dists` in a pinned Rocky Linux
  * container. projen writes the spec to `packaging/rpm/<name>.spec`, so a
  * reviewer sees it in the diff; `specFile` uses a hand-written one instead.
  *
