@@ -1,4 +1,5 @@
 import { Component, Task, github } from 'projen';
+import { SETUP_NODE_STEP } from '../common/ci-steps';
 import { noteWorkflowPurpose } from '../common/workflow-purpose';
 
 // Pinned release + verified SHA-256 (linux_amd64) - upgrade is a reviewed
@@ -84,7 +85,7 @@ export class ActionBuildWorkflow extends Component {
       triggers: { pullRequest: {} },
       permissions: { contents: github.workflows.JobPermission.READ },
       condition: options.condition,
-      preBuildSteps: [{ name: 'Install dependencies', run: 'npm ci' }],
+      preBuildSteps: [SETUP_NODE_STEP, { name: 'Install dependencies', run: 'npm ci' }],
     });
     noteWorkflowPurpose(
       this.workflow.file,

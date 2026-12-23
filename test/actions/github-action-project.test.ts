@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { GitHubActionProject } from '../../src';
+import { WORKFLOW_NODE_VERSION } from '../../src/common/ci-steps';
 import { synthSnapshot } from '../util';
 
 function baseOptions() {
@@ -641,4 +642,12 @@ test('projen-drift-check.yml: checks out the immutable head SHA, not the branch 
   ];
   const checkout = wf.jobs.check.steps.find((s: { name: string }) => s.name === 'Checkout');
   expect(checkout.with.ref).toBe('${{ github.event.pull_request.head.sha }}');
+});
+
+test.each([['build.yml', 'build'], ['release.yml', 'release']])('%s sets up the pinned Node before npm ci', (file, job) => {
+  const { steps } = synthSnapshot(new GitHubActionProject(baseOptions()))[`.github/workflows/${file}`].jobs[job];
+  const setup = steps.findIndex((s: any) => s.uses?.startsWith('actions/setup-node'));
+  expect(setup).toBeGreaterThanOrEqual(0);
+  expect(setup).toBeLessThan(steps.findIndex((s: any) => s.run === 'npm ci'));
+  expect(steps[setup].with['node-version']).toBe(WORKFLOW_NODE_VERSION);
 });
