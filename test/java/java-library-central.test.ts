@@ -29,14 +29,11 @@ function splitRelease(pom: string): { release: string; rest: string } {
 }
 
 describe('release profile', () => {
-  test('is explicit-only and holds sources, javadoc, flatten, gpg and the publishing plugin', () => {
+  test('is explicit-only and holds sources, javadoc, gpg and the publishing plugin', () => {
     const { release } = splitRelease(synthSnapshot(lib())['pom.xml']);
     expect(release).not.toContain('<activation>');
     expect(release).toMatch(/<id>attach-sources<\/id>\s*<goals>\s*<goal>jar-no-fork<\/goal>/);
     expect(release).toMatch(/<id>attach-javadocs<\/id>\s*<goals>\s*<goal>jar<\/goal>/);
-    expect(release).toContain('<artifactId>flatten-maven-plugin</artifactId>');
-    expect(release).toContain('<flattenMode>resolveCiFriendliesOnly</flattenMode>');
-    expect(release).toContain('<updatePomFile>true</updatePomFile>');
     expect(release).toMatch(/<artifactId>maven-gpg-plugin<\/artifactId>[\s\S]*<phase>verify<\/phase>\s*<goals>\s*<goal>sign<\/goal>/);
     expect(release).toContain('<arg>loopback</arg>');
     expect(release).toMatch(/<artifactId>central-publishing-maven-plugin<\/artifactId>\s*<version>0\.12\.0<\/version>\s*<extensions>true<\/extensions>/);
@@ -45,12 +42,22 @@ describe('release profile', () => {
     expect(release).toContain('<waitUntil>validated</waitUntil>');
   });
 
-  test('the default build has no sources, flatten, gpg or publishing plugin', () => {
+  test('the default build has no sources, gpg or publishing plugin', () => {
     const { rest } = splitRelease(synthSnapshot(lib())['pom.xml']);
-    for (const plugin of ['maven-source-plugin', 'flatten-maven-plugin', 'maven-gpg-plugin', 'central-publishing']) {
+    for (const plugin of ['maven-source-plugin', 'maven-gpg-plugin', 'central-publishing']) {
       expect(rest).not.toContain(plugin);
     }
     expect(rest).not.toContain('distributionManagement');
+  });
+
+  test('every build resolves ${revision} in the installed pom, so that mvn install gives usable modules', () => {
+    const { rest, release } = splitRelease(synthSnapshot(multiModule())['pom.xml']);
+    expect(rest).toContain('<artifactId>flatten-maven-plugin</artifactId>');
+    expect(rest).toContain('<flattenMode>resolveCiFriendliesOnly</flattenMode>');
+    expect(rest).toContain('<updatePomFile>true</updatePomFile>');
+    expect(rest).toMatch(/<id>flatten<\/id>\s*<phase>process-resources<\/phase>/);
+    expect(rest).toMatch(/<id>flatten-clean<\/id>\s*<phase>clean<\/phase>/);
+    expect(release).not.toContain('flatten');
   });
 
   test('the default build runs the javadoc tool (report only, early) so errors fail mvn test, not the release', () => {

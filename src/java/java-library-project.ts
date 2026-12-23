@@ -62,6 +62,17 @@ export class JavaLibraryProject extends JavaMavenProject {
     this.pom.addPlugin(pin(MAVEN_JAVADOC_PLUGIN), {
       executions: [{ id: 'check-javadoc', phase: 'process-classes', goals: ['javadoc'] }],
     });
+    // Writes the concrete version into the pom that is installed and deployed.
+    // Maven leaves `${revision}` in it otherwise, and a consumer of a module
+    // then cannot find the parent pom. In the ordinary build, not only the
+    // release, so that `mvn install` gives other local builds usable modules.
+    this.pom.addPlugin(pin(FLATTEN_MAVEN_PLUGIN), {
+      configuration: { updatePomFile: true, flattenMode: 'resolveCiFriendliesOnly' },
+      executions: [
+        { id: 'flatten', phase: 'process-resources', goals: ['flatten'] },
+        { id: 'flatten-clean', phase: 'clean', goals: ['clean'] },
+      ],
+    });
     this.pom.addProfile({
       id: 'release',
       // Defaults for `mvn deploy -P release`; the publish workflow overrides
@@ -75,18 +86,6 @@ export class JavaLibraryProject extends JavaMavenProject {
         {
           spec: pin(MAVEN_JAVADOC_PLUGIN),
           options: { executions: [{ id: 'attach-javadocs', goals: ['jar'] }] },
-        },
-        {
-          // Writes the concrete version into the pom that is installed and
-          // deployed (Maven 3 deploys `${revision}` unresolved otherwise).
-          spec: pin(FLATTEN_MAVEN_PLUGIN),
-          options: {
-            configuration: { updatePomFile: true, flattenMode: 'resolveCiFriendliesOnly' },
-            executions: [
-              { id: 'flatten', phase: 'process-resources', goals: ['flatten'] },
-              { id: 'flatten-clean', phase: 'clean', goals: ['clean'] },
-            ],
-          },
         },
         {
           // Reads the passphrase from MAVEN_GPG_PASSPHRASE, never from a file.
