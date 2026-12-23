@@ -4,6 +4,7 @@ import {
   WorkflowChangeNoticeWorkflow,
   applyInternalActionOverrides,
 } from './src';
+import { WORKFLOW_NODE_VERSION } from './src/common/ci-steps';
 const project = new cdk.JsiiProject({
   author: 'Chris Floersch',
   authorAddress: 'product@xpertss.org',
@@ -58,7 +59,8 @@ const project = new cdk.JsiiProject({
   // can resolve a different npm than whatever generated the committed
   // package-lock.json, and npm ci then fails on optional-dependency drift
   // (e.g. @emnapi/core/@emnapi/runtime) that isn't a real dependency bug.
-  workflowNodeVersion: '24',
+  // The same version as in the workflows this package generates.
+  workflowNodeVersion: WORKFLOW_NODE_VERSION,
 });
 project.addFields({ publishConfig: { access: 'public' } });
 if (project.github) {

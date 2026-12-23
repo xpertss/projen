@@ -1,7 +1,7 @@
 import { awscdk, github, javascript } from 'projen';
 import { addCdkDeployWorkflow } from './cdk-deploy-workflow';
 import { CommonCdkOptions } from './options';
-import { NPM_CI_STEP, SETUP_NODE_STEP } from '../common/ci-steps';
+import { NPM_CI_STEP, SETUP_NODE_STEP, WORKFLOW_NODE_VERSION } from '../common/ci-steps';
 import { CodeIndexWorkflow } from '../common/code-index-workflow';
 import { SCIP_TYPESCRIPT_VERSION } from '../common/constants';
 import { addEditorConfig } from '../common/editorconfig';
@@ -69,9 +69,9 @@ export class CdkTypescriptProject extends awscdk.AwsCdkTypeScriptApp {
       // `node >= 22.13.0`); anything lower installs with EBADENGINE warnings.
       minNodeVersion: '22.13.0',
       // projen otherwise runs `build.yml` / `upgrade.yml` on `minNodeVersion`
-      // (the floor), while every workflow this package adds runs Node 24
-      // (`SETUP_NODE_STEP`). Keep all generated workflows on one runtime.
-      workflowNodeVersion: '24',
+      // (the floor), while every workflow this package adds runs
+      // `WORKFLOW_NODE_VERSION`. Keep all generated workflows on one runtime.
+      workflowNodeVersion: WORKFLOW_NODE_VERSION,
       // `projen` moves only with a deliberate `@xpertss/projen-types` bump,
       // never on its own in the nightly upgrade: this package declares
       // `projen@^0.<minor>.x` as a peer, and on 0.x a caret admits patches

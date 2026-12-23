@@ -1,6 +1,9 @@
 import { github } from 'projen';
 
-/** The Node major that {@link SETUP_NODE_STEP} installs. */
+/**
+ * The Node major of every generated workflow, and of this repo's own. The one
+ * place it is written.
+ */
 export const WORKFLOW_NODE_VERSION = '24';
 
 /**

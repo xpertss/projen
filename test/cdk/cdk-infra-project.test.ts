@@ -1,5 +1,6 @@
 import { github, Testing } from 'projen';
 import { CREATE_PULL_REQUEST_VERSION, CdkInfraProject } from '../../src';
+import { WORKFLOW_NODE_VERSION } from '../../src/common/ci-steps';
 import { synthSnapshot } from '../util';
 
 test('synthesizes cdk.json and a PR-check build workflow', () => {
@@ -261,13 +262,13 @@ describe('Node version', () => {
     expect(snapshot['package.json'].engines.node).toBe('>= 22.13.0');
   });
 
-  test.each(['build.yml', 'upgrade.yml'])('%s runs Node 24 like the other generated workflows', (file) => {
+  test.each(['build.yml', 'upgrade.yml'])('%s runs the same Node as the other generated workflows', (file) => {
     const workflow = snapshot[`.github/workflows/${file}`];
     const versions = Object.values<any>(workflow.jobs)
       .flatMap((job) => job.steps ?? [])
       .filter((step: any) => step.uses?.startsWith('actions/setup-node'))
       .map((step: any) => String(step.with['node-version']));
     expect(versions.length).toBeGreaterThan(0);
-    expect(new Set(versions)).toEqual(new Set(['24']));
+    expect(new Set(versions)).toEqual(new Set([WORKFLOW_NODE_VERSION]));
   });
 });
