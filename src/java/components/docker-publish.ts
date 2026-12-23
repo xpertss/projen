@@ -18,8 +18,9 @@ export class DockerPublish extends Component {
     }
 
     const registry = options.dockerRegistry ?? 'docker.io';
+    // `$NAME`, not `${NAME}`: projen's task shell does not expand the braces.
     const publishTask = project.addTask('publish:docker', {
-      exec: `mvn -B package && docker build -t ${registry}/\${IMAGE_NAME}:\${IMAGE_TAG} .`,
+      exec: `mvn -B package && docker build -t ${registry}/$IMAGE_NAME:$IMAGE_TAG .`,
     });
 
     const publishWorkflow = new github.TaskWorkflow(gh, {

@@ -20,9 +20,11 @@ export class GitHubPackagesPublish extends Component {
       throw new Error('GitHubPackagesPublish requires GitHub integration');
     }
 
+    // The runner's own variable, not `${{ github.repository }}`: this goes into
+    // the task, where GitHub does not evaluate expressions.
     const registry =
       options.ghPackagesRegistry ??
-      'https://maven.pkg.github.com/${{ github.repository }}';
+      'https://maven.pkg.github.com/$GITHUB_REPOSITORY';
 
     const publishTask = project.addTask('publish:ghpackages', {
       exec: `mvn -B deploy -DaltDeploymentRepository=github::${registry}`,
