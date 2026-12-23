@@ -1,4 +1,5 @@
-import { Component, TextFile } from 'projen';
+import { Component } from 'projen';
+import { StarterFile } from '../../common/starter-file';
 import type { JavaSpringBootProject } from '../java-spring-boot-project';
 import { FLYWAY_MAVEN_PLUGIN } from '../java-versions';
 
@@ -15,8 +16,10 @@ export class FlywayMigration extends Component {
     project.addPlugin(`${FLYWAY_MAVEN_PLUGIN}@${project.pinnedVersion(FLYWAY_MAVEN_PLUGIN)}`);
     project.addDependency('org.flywaydb/flyway-core');
 
-    new TextFile(project, 'src/main/resources/db/migration/V1__init.sql', {
-      lines: ['-- Add your first migration here.'],
-    });
+    // Written once: a migration is the repo's own, and must not change after it
+    // has been applied.
+    new StarterFile(project, 'src/main/resources/db/migration/V1__init.sql', [
+      '-- Add your first migration here.',
+    ]);
   }
 }

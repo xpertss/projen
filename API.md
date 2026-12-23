@@ -765,6 +765,8 @@ public readonly workflow: GithubWorkflow;
 
 Full TypeScript application source structure (handlers/business logic), layered on top of `CdkTypescriptProject`'s pure-infra scaffold.
 
+Written once.
+
 #### Initializers <a name="Initializers" id="@xpertss/projen-types.AppRuntimeScaffold.Initializer"></a>
 
 ```typescript
@@ -6760,6 +6762,7 @@ The migration tool
 itself is left fully pluggable per the spec's open question - if
 `migrationTool` is provided it's added as a dev dependency and left for
 the consuming team to wire up; no opinionated default is imposed.
+The construct is a stub, written once.
 
 #### Initializers <a name="Initializers" id="@xpertss/projen-types.DatabaseComponent.Initializer"></a>
 
@@ -8382,7 +8385,7 @@ Reusable construct helper for an ECR repo + Fargate ECS cluster/service standing
 
 `externalImageSource` controls whether the
 service pulls an externally-published image (infra-only projects) or one
-built from this project's own source (app projects).
+built from this project's own source (app projects). A stub, written once.
 
 #### Initializers <a name="Initializers" id="@xpertss/projen-types.EcrEcsConstructs.Initializer"></a>
 
@@ -8614,6 +8617,9 @@ public readonly project: Project;
 - *Implements:* constructs.IConstruct, constructs.IDependable
 
 Construct helpers for CloudFront/Route53/API Gateway/Cognito/SQS, scoped to whichever `edgeResources` the consuming project type opts into.
+
+Generated
+from that list on every synth, so it is not for editing.
 
 #### Initializers <a name="Initializers" id="@xpertss/projen-types.EdgeNetworkingConstructs.Initializer"></a>
 

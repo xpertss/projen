@@ -7,13 +7,6 @@ const UNMARKED = [
   '.mvn/README.md',
   'LICENSE',
   'api-specs/src/javadoc/README.md',
-  // starter code
-  'src/app.ts',
-  'src/constructs/database.ts',
-  'src/constructs/ecr-ecs.ts',
-  'src/constructs/edge-networking.ts',
-  'src/handlers/example.ts',
-  'src/main/resources/db/migration/V1__init.sql',
 ];
 
 // A file without the marker reads as hand-written, and someone will edit it.

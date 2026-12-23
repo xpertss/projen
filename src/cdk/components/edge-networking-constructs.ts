@@ -40,7 +40,8 @@ const HELPERS: Record<EdgeResource, string[]> = {
 
 /**
  * Construct helpers for CloudFront/Route53/API Gateway/Cognito/SQS, scoped
- * to whichever `edgeResources` the consuming project type opts into.
+ * to whichever `edgeResources` the consuming project type opts into. Generated
+ * from that list on every synth, so it is not for editing.
  */
 export class EdgeNetworkingConstructs extends Component {
   constructor(project: Project, resources: EdgeResource[]) {
@@ -51,6 +52,9 @@ export class EdgeNetworkingConstructs extends Component {
     }
 
     const src = new SourceCode(project, 'src/constructs/edge-networking.ts');
+    if (src.marker) {
+      src.line(`// ${src.marker}`);
+    }
     src.line('import { Construct } from "constructs";');
     for (const resource of resources) {
       src.line(IMPORTS[resource]);
