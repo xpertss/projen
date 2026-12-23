@@ -181,6 +181,8 @@ git diff                                      # review before committing
 
 The diff here is the workflows gaining a `# Purpose:` comment and `sonar.yml` reflecting the SonarCloud wording. Commit the result with a normal `chore:` or `fix:` message - you never hand-edit the generated files themselves.
 
+**When the Node version of the workflows changes.** The workflows run one pinned Node version, now 26 (it was 24). It comes with an upgrade of this package, like any other change to the workflows. If `npm ci` then fails in CI because `package-lock.json` is out of sync, the lockfile was written by an older npm: run `npm install` under Node 26 and commit the new `package-lock.json`. Your own machine may stay on an older Node (22.13 or later), except for `VueViteAppProject`, whose `engines.node` is now 26.
+
 ## Examples
 
 Each example shows the `projen new` command first, then a fuller

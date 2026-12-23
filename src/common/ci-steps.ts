@@ -4,7 +4,7 @@ import { github } from 'projen';
  * The Node major of every generated workflow, and of this repo's own. The one
  * place it is written.
  */
-export const WORKFLOW_NODE_VERSION = '24';
+export const WORKFLOW_NODE_VERSION = '26';
 
 /**
  * Node setup for workflows that run `npx projen`. Pinned, not `lts/*` - a

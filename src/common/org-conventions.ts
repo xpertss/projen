@@ -1,4 +1,5 @@
 import { JsonFile, Project, ReleasableCommits, Task, github, release } from 'projen';
+import { WORKFLOW_NODE_VERSION } from './ci-steps';
 import { addEditorConfig } from './editorconfig';
 import { applyInternalActionOverrides } from './internal-actions';
 import { addLicenseFile } from './license-file';
@@ -189,6 +190,8 @@ export function addContinuousRelease(project: github.GitHubProject, tasks: Task[
     // version/changelog files.
     artifactsDirectory: 'dist',
     tasks,
+    // The job that creates the GitHub Release; projen's default is `lts/*`.
+    workflowNodeVersion: WORKFLOW_NODE_VERSION,
     releaseWorkflowSetupSteps: [
       { name: 'Install dependencies', run: 'npm ci' },
     ],
