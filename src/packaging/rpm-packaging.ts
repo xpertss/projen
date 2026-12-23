@@ -1,4 +1,5 @@
 import { Component, JsonFile, Project, Task, TextFile, github } from 'projen';
+import { RpmBuildArch } from './options';
 import { MANIFEST_PATH, OUTPUT_DIR, RPMLINT_CONFIG_PATH, RpmManifestPackage } from './rpm-build';
 import { NPM_CI_STEP, SETUP_NODE_STEP } from '../common/ci-steps';
 import { RPMLINT_PIP_VERSION, RPMLINT_VERSION, ROCKY_IMAGES } from '../common/constants';
@@ -23,6 +24,18 @@ const RPMLINT_FILTERS: Array<[string, string]> = [
   [' non-readable ', 'file modes are set explicitly in the RpmPackage options'],
 ];
 
+/** The findings that never apply once a package holds a native executable. */
+const RPMLINT_NATIVE_FILTERS: Array<[string, string]> = [
+  [' statically-linked-binary ', 'a fully static executable is deliberate: it runs on every distribution'],
+  [' unstripped-binary-or-object ', 'executables are packaged exactly as they were built and tested'],
+];
+
+/** A package as registered: what the build reads, and what only the synth needs. */
+interface RegisteredPackage extends RpmManifestPackage {
+  readonly license: string;
+  readonly buildArch: RpmBuildArch;
+}
+
 /**
  * What every `RpmPackage` of a project shares: the manifest the build script
  * reads, the rpmlint configuration, the tasks and the PR workflow.
@@ -45,7 +58,7 @@ export class RpmPackaging extends Component {
   /** Signs the built RPMs and writes `SHA256SUMS` (`rpm:sign`). */
   public readonly signTask: Task;
 
-  private readonly packages: Array<RpmManifestPackage & { readonly license: string }> = [];
+  private readonly packages: RegisteredPackage[] = [];
   private readonly workflow: github.GithubWorkflow;
   private readonly lintConfig: TextFile;
 
@@ -59,7 +72,7 @@ export class RpmPackaging extends Component {
 
     new JsonFile(project, MANIFEST_PATH, {
       obj: () => ({
-        packages: this.packages.map(({ license: _license, ...p }) => p),
+        packages: this.packages.map(({ license: _license, buildArch: _buildArch, ...p }) => p),
         images: Object.fromEntries(this.dists().map((d) => [d, ROCKY_IMAGES[d]])),
         rpmlint: RPMLINT_VERSION,
         pip: RPMLINT_PIP_VERSION,
@@ -102,7 +115,8 @@ export class RpmPackaging extends Component {
     const licenses = [...new Set(this.packages.map((p) => p.license))].sort();
     lint.addLine(`ValidLicenses = [${licenses.map((l) => JSON.stringify(l)).join(', ')}]`);
     lint.addLine('Filters = [');
-    for (const [filter, reason] of RPMLINT_FILTERS) {
+    const native = this.packages.some((p) => p.buildArch !== RpmBuildArch.NOARCH);
+    for (const [filter, reason] of [...RPMLINT_FILTERS, ...(native ? RPMLINT_NATIVE_FILTERS : [])]) {
       lint.addLine(`    # ${reason}`);
       lint.addLine(`    '${filter}',`);
     }
@@ -133,7 +147,7 @@ export class RpmPackaging extends Component {
   }
 
   /** Registers a package; names are unique. */
-  public add(pkg: RpmManifestPackage & { readonly license: string }): void {
+  public add(pkg: RegisteredPackage): void {
     if (this.packages.some((p) => p.name === pkg.name)) {
       throw new Error(`Duplicate RpmPackage "${pkg.name}".`);
     }

@@ -8,6 +8,71 @@ export enum RpmBuildArch {
   X86_64 = 'x86_64',
 }
 
+/** The architecture a native executable is built for. */
+export enum NativeArch {
+  /** 64-bit Intel and AMD. */
+  X86_64 = 'x86_64',
+  /** 64-bit Arm. Not with `NativeLinkage.STATIC_MUSL`, and not released by `DeployableRelease`. */
+  AARCH64 = 'aarch64',
+}
+
+/** What a native executable links statically. */
+export enum NativeLinkage {
+  /** Everything, with musl as the C library: needs nothing from the system it runs on. */
+  STATIC_MUSL = 'static-musl',
+  /** Everything but glibc: needs a glibc distribution at least as new as Enterprise Linux 9. */
+  MOSTLY_STATIC = 'mostly-static',
+  /** Nothing beyond GraalVM's defaults: needs glibc and zlib. */
+  DYNAMIC = 'dynamic',
+}
+
+/** Options for {@link GraalVmNativeImage}. */
+export interface GraalVmNativeImageOptions {
+  /** The class with the `main` method (`com.example.acme.Main`). */
+  readonly mainClass: string;
+
+  /**
+   * The name of the executable.
+   * @default - the artifactId
+   */
+  readonly imageName?: string;
+
+  /**
+   * How it is linked.
+   * @default NativeLinkage.STATIC_MUSL
+   */
+  readonly linkage?: NativeLinkage;
+
+  /**
+   * The Linux architectures to build for, each on a runner of its own.
+   * @default [NativeArch.X86_64]
+   */
+  readonly arches?: NativeArch[];
+
+  /**
+   * More `native-image` flags, after the generated ones, so they win
+   * (`-march=x86-64-v3`, `--enable-url-protocols=https`).
+   * @default - none
+   */
+  readonly buildArgs?: string[];
+
+  /**
+   * The arguments the smoke test runs the executable with. It must exit 0.
+   * Prefer a command that exercises real code: a class that is only reached
+   * by reflection fails when it runs, not when it is built.
+   * @default ["--version"]
+   */
+  readonly smokeTest?: string[];
+
+  /**
+   * Generate the reflection configuration of picocli commands, with
+   * `picocli-codegen` as an annotation processor of the native build. The
+   * project adds `info.picocli/picocli` itself.
+   * @default true
+   */
+  readonly picocli?: boolean;
+}
+
 /** How a file is marked in the spec's `%files`. */
 export enum RpmConfig {
   /** `%config`: an upgrade replaces a changed file and keeps a `.rpmsave`. */

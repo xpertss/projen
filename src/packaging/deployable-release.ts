@@ -1,5 +1,7 @@
 import { Component, github } from 'projen';
-import { DeployableReleaseOptions } from './options';
+import { GraalVmNativeImage } from './graalvm-native-image';
+import { NATIVE_OUTPUT_DIR } from './native-image-tool';
+import { DeployableReleaseOptions, NativeArch } from './options';
 import { CHECKSUMS_FILE, OUTPUT_DIR } from './rpm-build';
 import { RpmPackaging, setupSteps } from './rpm-packaging';
 import { noteWorkflowPurpose } from '../common/workflow-purpose';
@@ -20,7 +22,14 @@ import { VERSIONS_MAVEN_PLUGIN } from '../java/java-versions';
 const SET_VERSION_SCRIPT = 'node_modules/@xpertss/projen-types/lib/packaging/maven-set-version.js';
 const RELEASE_VERSION_SCRIPT = 'node_modules/@xpertss/projen-types/lib/common/release-version.js';
 const RELEASING = "steps.version.outputs.release == 'true'";
+const PUBLISHING = `${RELEASING} && !inputs.dry_run`;
 const VERSION = '${{ steps.version.outputs.version }}';
+/** What `cosign verify-blob --bundle` reads. */
+const BUNDLE_SUFFIX = '.sigstore.json';
+const NATIVE_SIGN_PERMISSIONS: github.workflows.JobPermissions = {
+  idToken: github.workflows.JobPermission.WRITE,
+  attestations: github.workflows.JobPermission.WRITE,
+};
 const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const EVENT_TYPE = /^[A-Za-z0-9_.-]{1,100}$/;
 /** The title prefix of a rejected candidate, matched exactly by the index (F053). */
@@ -37,6 +46,10 @@ const REJECTED_PREFIX = '[REJECTED] ';
  * attests the images **before** it creates the Release, whose notes then list
  * each image's digest. A project with images and no RPMs releases its images
  * only.
+ *
+ * With a `GraalVmNativeImage` it also builds and smoke-tests the native
+ * executable, signs it (cosign keyless), attests it, and attaches it with its
+ * signature bundle; `SHA256SUMS` covers it and the RPMs.
  *
  * - A version is never reused: the run refuses one whose tag or published
  *   Release exists.
@@ -132,24 +145,31 @@ export class DeployableRelease extends Component {
     super.preSynthesize();
     const packaging = this.gitHubProject.components.find((c) => c instanceof RpmPackaging) as RpmPackaging | undefined;
     const images = ImagePublishing.find(this.gitHubProject);
-    if (!packaging && !images) {
-      throw new Error('DeployableRelease has nothing to release: add an RpmPackage or a GhcrImagePublish.');
+    const native = GraalVmNativeImage.find(this.gitHubProject);
+    if (!packaging && !images && !native) {
+      throw new Error('DeployableRelease has nothing to release: add an RpmPackage, a GhcrImagePublish or a GraalVmNativeImage.');
     }
-    const what = [packaging ? 'build and sign the RPMs' : undefined, images ? 'build, push and sign the images' : undefined]
+    if (native?.arches.some((arch) => arch !== NativeArch.X86_64)) {
+      throw new Error('DeployableRelease releases x86_64 native executables only: native-image does not cross-compile, and the release is one x86_64 job.');
+    }
+    if (native) {
+      this.gitHubProject.tasks.tryFind('release:build')!.spawn(native.task);
+    }
+    const what = [packaging ? 'build and sign the RPMs' : undefined, native ? 'build and sign the native executable' : undefined, images ? 'build, push and sign the images' : undefined]
       .filter(Boolean).join(', ');
     const prerelease = this.prereleaseByDefault ? ' (a pre-release by default)' : '';
     noteWorkflowPurpose(
       this.releaseWorkflow.file,
       `Release on demand: ${what}, then create the tag and the GitHub Release${prerelease}.`,
     );
-    this.addReleaseJob(packaging !== undefined, images?.names() ?? []);
+    this.addReleaseJob(packaging !== undefined, images?.names() ?? [], native);
     this.addRejectJob();
     if (this.promotedWorkflow) {
       this.addPromotedJob(this.promotedWorkflow);
     }
   }
 
-  private addReleaseJob(rpms: boolean, images: string[]): void {
+  private addReleaseJob(rpms: boolean, images: string[], native?: GraalVmNativeImage): void {
     const workflow = this.releaseWorkflow;
     workflow.on({
       workflowDispatch: {
@@ -180,9 +200,11 @@ export class DeployableRelease extends Component {
       if: "github.ref == 'refs/heads/main'",
       environment: this.environment,
       concurrency: { 'group': 'release', 'cancel-in-progress': false },
-      permissions: images.length > 0
-        ? { contents: github.workflows.JobPermission.WRITE, ...IMAGE_PUSH_PERMISSIONS }
-        : { contents: github.workflows.JobPermission.WRITE },
+      permissions: {
+        contents: github.workflows.JobPermission.WRITE,
+        ...(native ? NATIVE_SIGN_PERMISSIONS : {}),
+        ...(images.length > 0 ? IMAGE_PUSH_PERMISSIONS : {}),
+      },
       steps: [
         { name: 'Checkout', uses: 'actions/checkout@v7', with: { 'fetch-depth': 0 } },
         ...setupSteps(this.gitHubProject),
@@ -232,18 +254,21 @@ export class DeployableRelease extends Component {
           env: { VERSION },
           run: 'npx projen release:build',
         },
+        ...(native ? [{ name: 'Smoke test the native executable', if: RELEASING, run: 'npx projen native:smoke' }] : []),
         ...(rpms ? this.rpmSteps() : []),
+        ...(native ? nativeSteps(native) : []),
         ...(images.length > 0
           ? [
             installTrivyStep(RELEASING),
             ...imageBuildSteps(images, RELEASING, VERSION, true),
-            installCosignStep(`${RELEASING} && !inputs.dry_run`),
+            // The native executable's steps have installed it already.
+            ...(native ? [] : [installCosignStep(PUBLISHING)]),
             registryLoginStep(`${RELEASING} && !inputs.dry_run`, true),
             // Before the Release: a failed push leaves no Release and no RPM.
             ...imagePublishSteps(images, `${RELEASING} && !inputs.dry_run`, ['$VERSION'], { VERSION }),
           ]
           : []),
-        this.createReleaseStep(rpms, images),
+        this.createReleaseStep(rpms, images, native),
         ...this.dispatchSteps(`${RELEASING} && !inputs.dry_run`, {
           tag: `v${VERSION}`,
           prerelease: '${{ inputs.prerelease }}',
@@ -289,7 +314,7 @@ export class DeployableRelease extends Component {
    * are uploaded: a failed upload leaves an untagged draft. With images, the
    * notes start with each image's digest.
    */
-  private createReleaseStep(rpms: boolean, images: string[]): github.workflows.JobStep {
+  private createReleaseStep(rpms: boolean, images: string[], native?: GraalVmNativeImage): github.workflows.JobStep {
     const env: Record<string, string> = { VERSION, PRERELEASE: '${{ inputs.prerelease }}', GH_TOKEN: '${{ github.token }}' };
     const run = ['flag=""', 'if [ "$PRERELEASE" = true ]; then flag=--prerelease; fi'];
     let notes = '';
@@ -304,7 +329,13 @@ export class DeployableRelease extends Component {
       });
       notes = ' --notes-file "$notes"';
     }
-    const assets = rpms ? ` \\\n  ${OUTPUT_DIR}/*/*/*.rpm ${OUTPUT_DIR}/${CHECKSUMS_FILE}` : '';
+    const files = [
+      ...(rpms ? [`${OUTPUT_DIR}/*/*/*.rpm`] : []),
+      ...(native?.executables.flatMap((file) => [file, `${file}${BUNDLE_SUFFIX}`]) ?? []),
+      // With an executable, its file has the RPMs' lines too.
+      ...(rpms || native ? [`${native ? NATIVE_OUTPUT_DIR : OUTPUT_DIR}/${CHECKSUMS_FILE}`] : []),
+    ];
+    const assets = files.length > 0 ? ` \\\n  ${files.join(' ')}` : '';
     run.push(`gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION"${notes} --generate-notes $flag${assets}`);
     return {
       name: 'Create the tag and the GitHub Release',
@@ -442,4 +473,34 @@ export class DeployableRelease extends Component {
       },
     ];
   }
+}
+
+/** Checksums, then the keyless signature and the provenance of each executable. */
+function nativeSteps(native: GraalVmNativeImage): github.workflows.JobStep[] {
+  return [
+    { name: 'Write the checksums', if: RELEASING, run: 'npx projen native:checksums' },
+    {
+      name: 'Keep the native executable (dry run)',
+      if: `${RELEASING} && inputs.dry_run`,
+      uses: 'actions/upload-artifact@v7',
+      with: {
+        'name': 'native-dry-run',
+        'path': NATIVE_OUTPUT_DIR,
+        'retention-days': 7,
+        'if-no-files-found': 'error',
+      },
+    },
+    installCosignStep(PUBLISHING),
+    {
+      name: 'Sign the native executable (cosign keyless)',
+      if: PUBLISHING,
+      run: native.executables.map((file) => `cosign sign-blob --yes --bundle ${file}${BUNDLE_SUFFIX} ${file}`).join('\n'),
+    },
+    {
+      name: 'Attest the native executable (build provenance)',
+      if: PUBLISHING,
+      uses: 'actions/attest-build-provenance@v4',
+      with: { 'subject-path': native.executables.join('\n') },
+    },
+  ];
 }

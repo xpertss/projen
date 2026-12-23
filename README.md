@@ -851,6 +851,44 @@ With `indexRepo` set (usually a [DnfRepositorySiteProject](#dnfrepositorysitepro
 
 Set up the `release` environment in each repo that releases: required reviewers, a deployment-branch rule of `main` only, and the signing secrets `RPM_GPG_PRIVATE_KEY` (ASCII-armored) and `RPM_GPG_PASSPHRASE`. Keep them as environment secrets, not organization secrets, so only an approved release job can read them.
 
+### Native executables
+
+`GraalVmNativeImage` builds a Java command-line program into one native executable with GraalVM Community Edition. By default it is **fully static** (musl), so it runs in any x86_64 Linux container, even an empty one, with no JVM and no C library. Add it to a single-module Java project; `RpmPackage` and `DeployableRelease` pick it up:
+
+```typescript
+// .projenrc.ts
+import { DeployableRelease, GraalVmNativeImage, JavaMavenProject, RpmBuildArch, RpmPackage } from '@xpertss/projen-types';
+
+const project = new JavaMavenProject({
+  name: 'acme-cli',
+  groupId: 'com.example.acme',
+  artifactId: 'acme-cli',
+});
+project.addDependency('info.picocli/picocli@4.7.7');
+
+new GraalVmNativeImage(project, {
+  mainClass: 'com.example.acme.Main',
+  imageName: 'acme',
+});
+new RpmPackage(project, {
+  name: 'acme-cli',
+  summary: 'Acme command line',
+  description: 'The acme command-line client.',
+  buildArch: RpmBuildArch.X86_64,
+  files: [{ source: 'dist/native/acme-linux-x86_64', dest: '/usr/bin/acme', mode: '0755' }],
+});
+new DeployableRelease(project);
+
+project.synth();
+```
+
+- **Tasks.** `npx projen native` packages the jar with Maven on the project's own JDK, then runs `native-image` in GraalVM's container, pinned by digest, so you install no GraalVM. The result is `dist/native/<imageName>-linux-<arch>`. `npx projen native:smoke` runs it with `smokeTest` (default `--version`) in an empty image. They need Docker or Podman (`NATIVE_CONTAINER_RUNTIME` picks one). On an Arm machine the x86_64 build is emulated and takes many times longer; leave it to the pull request.
+- **`native.yml`** on pull requests builds and smoke-tests it, and keeps it as an artifact for 7 days. Make it a required check.
+- **The release** attaches the executable, its cosign bundle (`.sigstore.json`) and a build provenance attestation; one `SHA256SUMS` covers it and the RPMs. The RPM holds the same file byte for byte: a package with `buildArch: X86_64` is not stripped. Check a download with `gh attestation verify acme-linux-x86_64 --repo <owner>/<repo>`.
+- **Java version.** Every `javaVersion` is built with the GraalVM 25 container, because GraalVM's community images for Java 21 stopped in January 2024. Your code still compiles at its own level; the executable contains the Java 25 class library.
+- **Reflection.** Code reached only by reflection must be declared, or it fails when it runs. picocli commands are covered by `picocli-codegen` (`picocli: false` turns it off). Libraries are covered when GraalVM's reachability metadata repository knows them. Declare the rest, such as your own classes that Jackson reads, in `src/main/resources/META-INF/native-image/<groupId>/<artifactId>/reachability-metadata.json`, and give `smokeTest` a command that uses them.
+- **`linkage`**: `MOSTLY_STATIC` or `DYNAMIC` need glibc 2.34 or later (Enterprise Linux 9) where they run, and are the only choices for `aarch64`, which `DeployableRelease` does not release.
+
 ### Container images
 
 **`GhcrImagePublish`** adds one container image to a project, built from a Containerfile and pushed to `ghcr.io/<owner>/<imageName>`. With a `DeployableRelease`, the release builds the image after the RPMs, pushes it before it creates the Release, and lists each image and its digest in the Release notes. A project can have images and no RPMs.
@@ -1084,6 +1122,7 @@ The project types are composed from smaller components you can also attach to yo
 | `GitHubPackagesPublish` | `JavaMavenProject` | Manual-dispatch GitHub Packages publish workflow |
 | `FlywayMigration` | `JavaSpringBootProject` | Flyway plugin/dependency + migrations directory |
 | `CdkDeployHook` | `JavaMavenProject` | Manual-dispatch workflow that triggers `deploy.yml` in a companion CDK repo |
+| `GraalVmNativeImage` | `JavaMavenProject` | Native executable built with GraalVM, fully static by default ([Native executables](#native-executables)) |
 | `CodeIndexWorkflow` | `GitHubProject` | Code index generation on push to `main`; shared by the Java and CDK types |
 | `ActionBuildWorkflow` | `GitHubProject` | The `lint` task (shellcheck/yamllint/pinned actionlint) + `build.yml` |
 | `ActionDogfoodWorkflow` | `GitHubProject` | `test-dogfood.yml` from an `ActionDogfoodOptions` scenario |

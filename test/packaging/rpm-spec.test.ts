@@ -59,6 +59,16 @@ describe('header', () => {
     expect(spec({ buildArch: RpmBuildArch.X86_64 })).toContain('BuildArch:      x86_64');
   });
 
+  test('packages a native binary as built: no stripping, no debuginfo', () => {
+    const lines = ['%global debug_package %{nil}', '%global __strip /bin/true'];
+    const native = spec({ buildArch: RpmBuildArch.X86_64 });
+    const noarch = spec();
+    for (const line of lines) {
+      expect(native).toContain(line);
+      expect(noarch).not.toContain(line);
+    }
+  });
+
   test('wraps the description at 79 characters, keeping paragraphs', () => {
     const text = spec({ description: `${'word '.repeat(40)}\n\nSecond paragraph.` });
     const body = section(text, 'description').split('\n');

@@ -49,6 +49,7 @@ export * from './openapi/components/openapi-server-interfaces';
 export * from './packaging/options';
 export * from './packaging/rpm-package';
 export * from './packaging/deployable-release';
+export * from './packaging/graalvm-native-image';
 export * from './packaging/dnf-repository-site-project';
 
 export * from './containers/options';

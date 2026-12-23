@@ -3,6 +3,7 @@ import {
   JavaMavenProject,
   JavaSpringBootProject,
   JavaSpringBootProjectOptions,
+  RpmBuildArch,
   RpmConfig,
   RpmPackage,
   RpmPackageOptions,
@@ -76,6 +77,14 @@ describe('files', () => {
     expect(lint).toContain('ValidLicenses = ["MIT"]');
     for (const filter of ['no-group-tag', 'no-packager-tag', 'no-signature', 'no-changelogname-tag']) {
       expect(lint).toMatch(new RegExp(`# .+\\n    ' ${filter}`));
+    }
+  });
+
+  test('accepts a static, unstripped executable only once a package is native', () => {
+    const native: string = synthSnapshot(server({ ...SERVER, buildArch: RpmBuildArch.X86_64 }))['packaging/rpm/rpmlint.toml'];
+    for (const filter of ['statically-linked-binary', 'unstripped-binary-or-object']) {
+      expect(snapshot['packaging/rpm/rpmlint.toml']).not.toContain(filter);
+      expect(native).toMatch(new RegExp(`# .+\\n    ' ${filter} '`));
     }
   });
 

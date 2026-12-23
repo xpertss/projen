@@ -7,12 +7,14 @@ import {
   DnfRepositorySiteProject,
   GhcrImagePublish,
   GitHubActionProject,
+  GraalVmNativeImage,
   JavaAppProject,
   JavaLibraryProject,
   JavaMavenProject,
   JavaServiceProject,
   JavaSpringBootProject,
   OpenApiContractProject,
+  RpmBuildArch,
   RpmPackage,
 } from '../src';
 
@@ -51,6 +53,18 @@ export const VARIANTS: Record<string, (outdir?: string) => Project> = {
   'java maven, multi-module': (outdir) => {
     const project = new JavaMavenProject({ ...JAVA, outdir });
     project.addModule({ dir: 'core', artifactId: 'acme-core' });
+    return project;
+  },
+  'java native cli': (outdir) => {
+    const project = new JavaMavenProject({ ...JAVA, outdir });
+    project.addDependency('info.picocli/picocli@4.7.7');
+    new GraalVmNativeImage(project, { mainClass: 'com.example.Main' });
+    new RpmPackage(project, {
+      ...PKG,
+      buildArch: RpmBuildArch.X86_64,
+      files: [{ source: 'dist/native/acme-linux-x86_64', dest: '/usr/bin/acme', mode: '0755' }],
+    });
+    new DeployableRelease(project);
     return project;
   },
   'java service': (outdir) => new JavaServiceProject({ ...JAVA, outdir, cdkDeployTargetRepo: 'acme/infra' }),

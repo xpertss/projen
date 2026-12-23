@@ -7001,6 +7001,10 @@ attests the images **before** it creates the Release, whose notes then list
 each image's digest. A project with images and no RPMs releases its images
 only.
 
+With a `GraalVmNativeImage` it also builds and smoke-tests the native
+executable, signs it (cosign keyless), attests it, and attaches it with its
+signature bundle; `SHA256SUMS` covers it and the RPMs.
+
 - A version is never reused: the run refuses one whose tag or published
   Release exists.
 - `release-promoted.yml` tells the index repo when a pre-release is marked a
@@ -10409,6 +10413,330 @@ public readonly project: Project;
 ```
 
 - *Type:* projen.Project
+
+---
+
+
+### GraalVmNativeImage <a name="GraalVmNativeImage" id="@xpertss/projen-types.GraalVmNativeImage"></a>
+
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
+A native executable built from a Java project with GraalVM Community Edition, by default fully static (musl), so it runs in any Linux container of its architecture, even an empty one.
+
+The task `native` builds it: Maven packages the jar on the project's own
+  JDK with the `native` profile, then `native-image` runs in GraalVM's
+  container, pinned by digest. It goes to
+  `dist/native/<imageName>-linux-<arch>`. `native:smoke` runs it.
+- `native.yml` does both on pull requests, one job per architecture.
+- An `RpmPackage` can package it (its build runs `native` first), and
+  `DeployableRelease` attaches it to the GitHub Release, signed and
+  attested.
+
+One per project, and only for a single-module one.
+
+#### Initializers <a name="Initializers" id="@xpertss/projen-types.GraalVmNativeImage.Initializer"></a>
+
+```typescript
+import { GraalVmNativeImage } from '@xpertss/projen-types'
+
+new GraalVmNativeImage(project: JavaMavenProject, options: GraalVmNativeImageOptions)
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.Initializer.parameter.project">project</a></code> | <code><a href="#@xpertss/projen-types.JavaMavenProject">JavaMavenProject</a></code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.Initializer.parameter.options">options</a></code> | <code><a href="#@xpertss/projen-types.GraalVmNativeImageOptions">GraalVmNativeImageOptions</a></code> | *No description.* |
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.GraalVmNativeImage.Initializer.parameter.project"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.JavaMavenProject">JavaMavenProject</a>
+
+---
+
+##### `options`<sup>Required</sup> <a name="options" id="@xpertss/projen-types.GraalVmNativeImage.Initializer.parameter.options"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.GraalVmNativeImageOptions">GraalVmNativeImageOptions</a>
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.toString">toString</a></code> | Returns a string representation of this construct. |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.with">with</a></code> | Applies one or more mixins to this construct. |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.postProjectCreation">postProjectCreation</a></code> | Called once, right after `postSynthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.postSynthesize">postSynthesize</a></code> | Called after synthesis. |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.preSynthesize">preSynthesize</a></code> | Called before synthesis. |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.projectCreation">projectCreation</a></code> | Called once, right after `synthesize()`, only when the project is created for the first time. |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.synthesize">synthesize</a></code> | Synthesizes files to the project output directory. |
+
+---
+
+##### `toString` <a name="toString" id="@xpertss/projen-types.GraalVmNativeImage.toString"></a>
+
+```typescript
+public toString(): string
+```
+
+Returns a string representation of this construct.
+
+##### `with` <a name="with" id="@xpertss/projen-types.GraalVmNativeImage.with"></a>
+
+```typescript
+public with(mixins: ...IMixin[]): IConstruct
+```
+
+Applies one or more mixins to this construct.
+
+Mixins are applied in order. The list of constructs is captured at the
+start of the call, so constructs added by a mixin will not be visited.
+Use multiple `with()` calls if subsequent mixins should apply to added
+constructs.
+
+###### `mixins`<sup>Required</sup> <a name="mixins" id="@xpertss/projen-types.GraalVmNativeImage.with.parameter.mixins"></a>
+
+- *Type:* ...constructs.IMixin[]
+
+The mixins to apply.
+
+---
+
+##### `postProjectCreation` <a name="postProjectCreation" id="@xpertss/projen-types.GraalVmNativeImage.postProjectCreation"></a>
+
+```typescript
+public postProjectCreation(initProject: InitProject): void
+```
+
+Called once, right after `postSynthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+It is also skipped when post-synthesis steps are disabled, e.g. `--no-post` or `PROJEN_DISABLE_POST`.
+Use it for one-off setup that can be turned off by the user, like running a task to give the user immediate
+feedback on their new project. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.GraalVmNativeImage.postProjectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `postSynthesize` <a name="postSynthesize" id="@xpertss/projen-types.GraalVmNativeImage.postSynthesize"></a>
+
+```typescript
+public postSynthesize(): void
+```
+
+Called after synthesis.
+
+Order is *not* guaranteed.
+
+##### `preSynthesize` <a name="preSynthesize" id="@xpertss/projen-types.GraalVmNativeImage.preSynthesize"></a>
+
+```typescript
+public preSynthesize(): void
+```
+
+Called before synthesis.
+
+##### `projectCreation` <a name="projectCreation" id="@xpertss/projen-types.GraalVmNativeImage.projectCreation"></a>
+
+```typescript
+public projectCreation(initProject: InitProject): void
+```
+
+Called once, right after `synthesize()`, only when the project is created for the first time.
+
+It does not run on later `projen` invocations. It only fires for `projen new` (or `Projects.createProject`).
+Use it for deterministic, one-off file generation. Order across components is not guaranteed.
+
+###### `initProject`<sup>Required</sup> <a name="initProject" id="@xpertss/projen-types.GraalVmNativeImage.projectCreation.parameter.initProject"></a>
+
+- *Type:* projen.InitProject
+
+Details about how the project was created, e.g. its type and the original CLI args.
+
+---
+
+##### `synthesize` <a name="synthesize" id="@xpertss/projen-types.GraalVmNativeImage.synthesize"></a>
+
+```typescript
+public synthesize(): void
+```
+
+Synthesizes files to the project output directory.
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.isComponent">isComponent</a></code> | Test whether the given construct is a component. |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.find">find</a></code> | The project's native image, if it has one. |
+
+---
+
+##### `isConstruct` <a name="isConstruct" id="@xpertss/projen-types.GraalVmNativeImage.isConstruct"></a>
+
+```typescript
+import { GraalVmNativeImage } from '@xpertss/projen-types'
+
+GraalVmNativeImage.isConstruct(x: any)
+```
+
+Checks if `x` is a construct.
+
+Use this method instead of `instanceof` to properly detect `Construct`
+instances, even when the construct library is symlinked.
+
+Explanation: in JavaScript, multiple copies of the `constructs` library on
+disk are seen as independent, completely different libraries. As a
+consequence, the class `Construct` in each copy of the `constructs` library
+is seen as a different class, and an instance of one class will not test as
+`instanceof` the other class. `npm install` will not create installations
+like this, but users may manually symlink construct libraries together or
+use a monorepo tool: in those cases, multiple copies of the `constructs`
+library can be accidentally installed, and `instanceof` will behave
+unpredictably. It is safest to avoid using `instanceof`, and using
+this type-testing method instead.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.GraalVmNativeImage.isConstruct.parameter.x"></a>
+
+- *Type:* any
+
+Any object.
+
+---
+
+##### `isComponent` <a name="isComponent" id="@xpertss/projen-types.GraalVmNativeImage.isComponent"></a>
+
+```typescript
+import { GraalVmNativeImage } from '@xpertss/projen-types'
+
+GraalVmNativeImage.isComponent(x: any)
+```
+
+Test whether the given construct is a component.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.GraalVmNativeImage.isComponent.parameter.x"></a>
+
+- *Type:* any
+
+---
+
+##### `find` <a name="find" id="@xpertss/projen-types.GraalVmNativeImage.find"></a>
+
+```typescript
+import { GraalVmNativeImage } from '@xpertss/projen-types'
+
+GraalVmNativeImage.find(project: GitHubProject)
+```
+
+The project's native image, if it has one.
+
+###### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.GraalVmNativeImage.find.parameter.project"></a>
+
+- *Type:* projen.github.GitHubProject
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.property.project">project</a></code> | <code>projen.Project</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.property.arches">arches</a></code> | <code><a href="#@xpertss/projen-types.NativeArch">NativeArch</a>[]</code> | The architectures it is built for. |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.property.executables">executables</a></code> | <code>string[]</code> | The executables, relative to the repo root, in the order of `arches`. |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.property.imageName">imageName</a></code> | <code>string</code> | The name of the executable. |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.property.task">task</a></code> | <code>projen.Task</code> | Builds the executables (`native`). |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImage.property.workflow">workflow</a></code> | <code>projen.github.GithubWorkflow</code> | `native.yml`. |
+
+---
+
+##### `node`<sup>Required</sup> <a name="node" id="@xpertss/projen-types.GraalVmNativeImage.property.node"></a>
+
+```typescript
+public readonly node: Node;
+```
+
+- *Type:* constructs.Node
+
+The tree node.
+
+---
+
+##### `project`<sup>Required</sup> <a name="project" id="@xpertss/projen-types.GraalVmNativeImage.property.project"></a>
+
+```typescript
+public readonly project: Project;
+```
+
+- *Type:* projen.Project
+
+---
+
+##### `arches`<sup>Required</sup> <a name="arches" id="@xpertss/projen-types.GraalVmNativeImage.property.arches"></a>
+
+```typescript
+public readonly arches: NativeArch[];
+```
+
+- *Type:* <a href="#@xpertss/projen-types.NativeArch">NativeArch</a>[]
+
+The architectures it is built for.
+
+---
+
+##### `executables`<sup>Required</sup> <a name="executables" id="@xpertss/projen-types.GraalVmNativeImage.property.executables"></a>
+
+```typescript
+public readonly executables: string[];
+```
+
+- *Type:* string[]
+
+The executables, relative to the repo root, in the order of `arches`.
+
+---
+
+##### `imageName`<sup>Required</sup> <a name="imageName" id="@xpertss/projen-types.GraalVmNativeImage.property.imageName"></a>
+
+```typescript
+public readonly imageName: string;
+```
+
+- *Type:* string
+
+The name of the executable.
+
+---
+
+##### `task`<sup>Required</sup> <a name="task" id="@xpertss/projen-types.GraalVmNativeImage.property.task"></a>
+
+```typescript
+public readonly task: Task;
+```
+
+- *Type:* projen.Task
+
+Builds the executables (`native`).
+
+---
+
+##### `workflow`<sup>Required</sup> <a name="workflow" id="@xpertss/projen-types.GraalVmNativeImage.property.workflow"></a>
+
+```typescript
+public readonly workflow: GithubWorkflow;
+```
+
+- *Type:* projen.github.GithubWorkflow
+
+`native.yml`.
 
 ---
 
@@ -25129,6 +25457,129 @@ public readonly ghPackagesRegistry: string;
 
 ---
 
+### GraalVmNativeImageOptions <a name="GraalVmNativeImageOptions" id="@xpertss/projen-types.GraalVmNativeImageOptions"></a>
+
+Options for {@link GraalVmNativeImage }.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.GraalVmNativeImageOptions.Initializer"></a>
+
+```typescript
+import { GraalVmNativeImageOptions } from '@xpertss/projen-types'
+
+const graalVmNativeImageOptions: GraalVmNativeImageOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImageOptions.property.mainClass">mainClass</a></code> | <code>string</code> | The class with the `main` method (`com.example.acme.Main`). |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImageOptions.property.arches">arches</a></code> | <code><a href="#@xpertss/projen-types.NativeArch">NativeArch</a>[]</code> | The Linux architectures to build for, each on a runner of its own. |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImageOptions.property.buildArgs">buildArgs</a></code> | <code>string[]</code> | More `native-image` flags, after the generated ones, so they win (`-march=x86-64-v3`, `--enable-url-protocols=https`). |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImageOptions.property.imageName">imageName</a></code> | <code>string</code> | The name of the executable. |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImageOptions.property.linkage">linkage</a></code> | <code><a href="#@xpertss/projen-types.NativeLinkage">NativeLinkage</a></code> | How it is linked. |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImageOptions.property.picocli">picocli</a></code> | <code>boolean</code> | Generate the reflection configuration of picocli commands, with `picocli-codegen` as an annotation processor of the native build. |
+| <code><a href="#@xpertss/projen-types.GraalVmNativeImageOptions.property.smokeTest">smokeTest</a></code> | <code>string[]</code> | The arguments the smoke test runs the executable with. |
+
+---
+
+##### `mainClass`<sup>Required</sup> <a name="mainClass" id="@xpertss/projen-types.GraalVmNativeImageOptions.property.mainClass"></a>
+
+```typescript
+public readonly mainClass: string;
+```
+
+- *Type:* string
+
+The class with the `main` method (`com.example.acme.Main`).
+
+---
+
+##### `arches`<sup>Optional</sup> <a name="arches" id="@xpertss/projen-types.GraalVmNativeImageOptions.property.arches"></a>
+
+```typescript
+public readonly arches: NativeArch[];
+```
+
+- *Type:* <a href="#@xpertss/projen-types.NativeArch">NativeArch</a>[]
+- *Default:* [NativeArch.X86_64]
+
+The Linux architectures to build for, each on a runner of its own.
+
+---
+
+##### `buildArgs`<sup>Optional</sup> <a name="buildArgs" id="@xpertss/projen-types.GraalVmNativeImageOptions.property.buildArgs"></a>
+
+```typescript
+public readonly buildArgs: string[];
+```
+
+- *Type:* string[]
+- *Default:* none
+
+More `native-image` flags, after the generated ones, so they win (`-march=x86-64-v3`, `--enable-url-protocols=https`).
+
+---
+
+##### `imageName`<sup>Optional</sup> <a name="imageName" id="@xpertss/projen-types.GraalVmNativeImageOptions.property.imageName"></a>
+
+```typescript
+public readonly imageName: string;
+```
+
+- *Type:* string
+- *Default:* the artifactId
+
+The name of the executable.
+
+---
+
+##### `linkage`<sup>Optional</sup> <a name="linkage" id="@xpertss/projen-types.GraalVmNativeImageOptions.property.linkage"></a>
+
+```typescript
+public readonly linkage: NativeLinkage;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.NativeLinkage">NativeLinkage</a>
+- *Default:* NativeLinkage.STATIC_MUSL
+
+How it is linked.
+
+---
+
+##### `picocli`<sup>Optional</sup> <a name="picocli" id="@xpertss/projen-types.GraalVmNativeImageOptions.property.picocli"></a>
+
+```typescript
+public readonly picocli: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Generate the reflection configuration of picocli commands, with `picocli-codegen` as an annotation processor of the native build.
+
+The
+project adds `info.picocli/picocli` itself.
+
+---
+
+##### `smokeTest`<sup>Optional</sup> <a name="smokeTest" id="@xpertss/projen-types.GraalVmNativeImageOptions.property.smokeTest"></a>
+
+```typescript
+public readonly smokeTest: string[];
+```
+
+- *Type:* string[]
+- *Default:* ["--version"]
+
+The arguments the smoke test runs the executable with.
+
+It must exit 0.
+Prefer a command that exercises real code: a class that is only reached
+by reflection fails when it runs, not when it is built.
+
+---
+
 ### JavaAppProjectOptions <a name="JavaAppProjectOptions" id="@xpertss/projen-types.JavaAppProjectOptions"></a>
 
 #### Initializer <a name="Initializer" id="@xpertss/projen-types.JavaAppProjectOptions.Initializer"></a>
@@ -29556,6 +30007,70 @@ public readonly workflowName: string;
 
 
 ## Enums <a name="Enums" id="Enums"></a>
+
+### NativeArch <a name="NativeArch" id="@xpertss/projen-types.NativeArch"></a>
+
+The architecture a native executable is built for.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.NativeArch.X86_64">X86_64</a></code> | 64-bit Intel and AMD. |
+| <code><a href="#@xpertss/projen-types.NativeArch.AARCH64">AARCH64</a></code> | 64-bit Arm. |
+
+---
+
+##### `X86_64` <a name="X86_64" id="@xpertss/projen-types.NativeArch.X86_64"></a>
+
+64-bit Intel and AMD.
+
+---
+
+
+##### `AARCH64` <a name="AARCH64" id="@xpertss/projen-types.NativeArch.AARCH64"></a>
+
+64-bit Arm.
+
+Not with `NativeLinkage.STATIC_MUSL`, and not released by `DeployableRelease`.
+
+---
+
+
+### NativeLinkage <a name="NativeLinkage" id="@xpertss/projen-types.NativeLinkage"></a>
+
+What a native executable links statically.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.NativeLinkage.STATIC_MUSL">STATIC_MUSL</a></code> | Everything, with musl as the C library: needs nothing from the system it runs on. |
+| <code><a href="#@xpertss/projen-types.NativeLinkage.MOSTLY_STATIC">MOSTLY_STATIC</a></code> | Everything but glibc: needs a glibc distribution at least as new as Enterprise Linux 9. |
+| <code><a href="#@xpertss/projen-types.NativeLinkage.DYNAMIC">DYNAMIC</a></code> | Nothing beyond GraalVM's defaults: needs glibc and zlib. |
+
+---
+
+##### `STATIC_MUSL` <a name="STATIC_MUSL" id="@xpertss/projen-types.NativeLinkage.STATIC_MUSL"></a>
+
+Everything, with musl as the C library: needs nothing from the system it runs on.
+
+---
+
+
+##### `MOSTLY_STATIC` <a name="MOSTLY_STATIC" id="@xpertss/projen-types.NativeLinkage.MOSTLY_STATIC"></a>
+
+Everything but glibc: needs a glibc distribution at least as new as Enterprise Linux 9.
+
+---
+
+
+##### `DYNAMIC` <a name="DYNAMIC" id="@xpertss/projen-types.NativeLinkage.DYNAMIC"></a>
+
+Nothing beyond GraalVM's defaults: needs glibc and zlib.
+
+---
+
 
 ### RpmBuildArch <a name="RpmBuildArch" id="@xpertss/projen-types.RpmBuildArch"></a>
 

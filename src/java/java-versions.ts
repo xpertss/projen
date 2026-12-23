@@ -38,6 +38,11 @@ export const JACKSON_DATABIND = 'tools.jackson.core/jackson-databind';
 export const JAKARTA_VALIDATION_API = 'jakarta.validation/jakarta.validation-api';
 export const JAKARTA_ANNOTATION_API = 'jakarta.annotation/jakarta.annotation-api';
 
+// GraalVM native executables: the metadata goal, and picocli's annotation
+// processor (use the same version as `info.picocli/picocli`).
+export const NATIVE_MAVEN_PLUGIN = 'org.graalvm.buildtools/native-maven-plugin';
+export const PICOCLI_CODEGEN = 'info.picocli/picocli-codegen';
+
 /** The Java line used when a project sets no `javaVersion`. */
 export const DEFAULT_JAVA_VERSION = '21';
 
@@ -64,6 +69,8 @@ const SHARED_PLUGIN_VERSIONS: Record<string, string> = {
   [SCIP_AGGREGATOR_SHIM]: '0.13.1-1',
   [OPENAPI_GENERATOR_MAVEN_PLUGIN]: '7.28.0',
   [MAVEN_DEPENDENCY_PLUGIN]: '3.11.0',
+  [NATIVE_MAVEN_PLUGIN]: '1.1.21',
+  [PICOCLI_CODEGEN]: '4.7.7',
 };
 
 // Libraries whose current major needs Java 17: JUnit 6, Spring Boot 3+/4,

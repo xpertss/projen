@@ -52,6 +52,7 @@ export class RpmPackage extends Component {
     this.dists = dists;
 
     const license = options.license ?? projectLicense(project);
+    const buildArch = options.buildArch ?? RpmBuildArch.NOARCH;
     if (!license) {
       throw new Error(`RpmPackage "${options.name}": the project has no LICENSE, so set license.`);
     }
@@ -66,7 +67,7 @@ export class RpmPackage extends Component {
         description: options.description,
         license,
         url: options.url,
-        buildArch: options.buildArch ?? RpmBuildArch.NOARCH,
+        buildArch,
         requires: options.requires ?? [],
         conflicts: options.conflicts ?? [],
         provides: options.provides ?? [],
@@ -87,6 +88,7 @@ export class RpmPackage extends Component {
       dists,
       installTest: options.installTest ?? true,
       license,
+      buildArch,
     });
   }
 }

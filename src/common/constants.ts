@@ -81,3 +81,16 @@ export const TRIVY_VERSION = '0.77.0';
  * checksums file. Update it with the version.
  */
 export const TRIVY_LINUX_64BIT_SHA256 = 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6';
+
+// GraalVM Community Edition, pinned by digest. The Java 21 images ended with
+// 21.0.2 (January 2024), so every Java line is built with the current 25 one,
+// which compiles the class files of older releases. The executable then
+// contains the Java 25 class library.
+
+/** `native-image` with the musl toolchain, for fully static executables; x86_64 only. */
+export const GRAALVM_MUSL_IMAGE =
+  'ghcr.io/graalvm/native-image-community:25i6-25.0.5.1-muslib-ol9@sha256:94e570aa559a607cddf700a8d4708d4f0dad6e70833e838daf767e8287adb4da';
+
+/** `native-image` with glibc 2.34 (multi-arch), for the other linkages. */
+export const GRAALVM_IMAGE =
+  'ghcr.io/graalvm/native-image-community:25i6-25.0.5.1-ol9@sha256:7d303a2e4e267a65d26bb1f5df5ea647ce24f158b4ec2f908a661928b6764e3a';

@@ -63,13 +63,19 @@ export function renderRpmSpec(input: RpmSpecInput): string[] {
   const lingerUsers = [...new Set(input.systemdUnits.filter((u) => u.user).map((u) => u.user!))];
   const needsSystemdMacros = input.systemdUnits.length > 0 || input.sysusers !== undefined;
 
-  const lines: string[] = [
+  const lines: string[] = [];
+  if (input.buildArch !== RpmBuildArch.NOARCH) {
+    // Package the executable as built and tested: rpmbuild would strip it,
+    // and split its symbols into a debuginfo package.
+    lines.push('%global debug_package %{nil}', '%global __strip /bin/true', '');
+  }
+  lines.push(
     tag('Name', input.name),
     tag('Version', '%{pkg_version}'),
     tag('Release', '%{pkg_release}%{?dist}'),
     tag('Summary', input.summary),
     tag('License', input.license),
-  ];
+  );
   if (input.url) {
     lines.push(tag('URL', input.url));
   }
