@@ -173,11 +173,14 @@ Your generated scaffold reflects the *installed* version of `@xpertss/projen-typ
 Using the [`auto-commit` action](#githubactionproject) as a running example, say a new release adds the `# Purpose:` workflow header and SonarCloud wording. In the `auto-commit` repo:
 
 ```bash
-npm view @xpertss/projen-types version        # what's the newest release?
-npm i -D @xpertss/projen-types@latest         # bump the installed project type
-npx projen                                    # re-synthesize every generated file
-git diff                                      # review before committing
+npm view @xpertss/projen-types version                   # what's the newest release?
+npm view @xpertss/projen-types peerDependencies.projen   # the projen it needs, e.g. ^0.105.6
+npm i -D -E projen@^0.105.6 @xpertss/projen-types@latest # bump both, pinned exactly
+npx projen                                               # re-synthesize every generated file
+git diff                                                 # review before committing
 ```
+
+Bump `projen` in the same command: the repo pins it exactly, so bumping only `@xpertss/projen-types` fails with `ERESOLVE` when the new release needs a newer `projen`. No generated workflow does this bump for you, not even the nightly `upgrade.yml`.
 
 The diff here is the workflows gaining a `# Purpose:` comment and `sonar.yml` reflecting the SonarCloud wording. Commit the result with a normal `chore:` or `fix:` message - you never hand-edit the generated files themselves.
 
