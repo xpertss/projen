@@ -77,6 +77,7 @@ function run(line: string, shell: 'sh' | 'projen', failing = '') {
     BRANCH: 'main',
     GITHUB_REPOSITORY: 'acme/acme',
     HEAD_COMMIT: 'abc123',
+    DOCKER_USERNAME: 'acme-user',
     IMAGE_NAME: 'acme',
     IMAGE_TAG: '1.2.3',
     LATEST_TAG: 'v1.0.0',

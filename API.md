@@ -8156,6 +8156,11 @@ this task should synthesize the project files.
 
 On-demand build+push of a Docker image, defaulting to Docker Hub.
 
+The image
+is built from the `Dockerfile` at the repo root, which is yours to write,
+and tagged with the commit. For ghcr.io, `GhcrImagePublish` also scans,
+signs and attests the image.
+
 #### Initializers <a name="Initializers" id="@xpertss/projen-types.DockerPublish.Initializer"></a>
 
 ```typescript
@@ -25926,7 +25931,7 @@ const dockerPublishOptions: DockerPublishOptions = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#@xpertss/projen-types.DockerPublishOptions.property.dockerRegistry">dockerRegistry</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.DockerPublishOptions.property.dockerRegistry">dockerRegistry</a></code> | <code>string</code> | Where the image goes: a registry host, with the namespace if the registry has them (`docker.io/acme`). The image is `<dockerRegistry>/<project name>`. |
 
 ---
 
@@ -25937,7 +25942,9 @@ public readonly dockerRegistry: string;
 ```
 
 - *Type:* string
-- *Default:* "docker.io"
+- *Default:* `docker.io/<the DOCKER_USERNAME secret>`
+
+Where the image goes: a registry host, with the namespace if the registry has them (`docker.io/acme`). The image is `<dockerRegistry>/<project name>`.
 
 ---
 
@@ -28187,7 +28194,7 @@ const javaServiceProjectOptions: JavaServiceProjectOptions = { ... }
 | <code><a href="#@xpertss/projen-types.JavaServiceProjectOptions.property.springBootVersion">springBootVersion</a></code> | <code>string</code> | Spring Boot version: imports `spring-boot-dependencies` as the first BOM, and versions `spring-boot-maven-plugin`. |
 | <code><a href="#@xpertss/projen-types.JavaServiceProjectOptions.property.cdkDeployHook">cdkDeployHook</a></code> | <code>boolean</code> | Whether to generate the `deploy-cdk` workflow at all. |
 | <code><a href="#@xpertss/projen-types.JavaServiceProjectOptions.property.cdkDeployTargetRepo">cdkDeployTargetRepo</a></code> | <code>string</code> | The companion CDK infra/app repo (`owner/repo`) whose `deploy.yml` the `deploy-cdk` workflow dispatches. |
-| <code><a href="#@xpertss/projen-types.JavaServiceProjectOptions.property.dockerRegistry">dockerRegistry</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.JavaServiceProjectOptions.property.dockerRegistry">dockerRegistry</a></code> | <code>string</code> | Where the image goes: a registry host, with the namespace if the registry has them (`docker.io/acme`). |
 | <code><a href="#@xpertss/projen-types.JavaServiceProjectOptions.property.environments">environments</a></code> | <code>string \| <a href="#@xpertss/projen-types.EnvironmentOptions">EnvironmentOptions</a>[]</code> | Deploy targets to offer on the `CdkDeployHook`'s manual-dispatch workflow, when the hook is enabled. |
 | <code><a href="#@xpertss/projen-types.JavaServiceProjectOptions.property.useFlyway">useFlyway</a></code> | <code>boolean</code> | *No description.* |
 
@@ -28584,7 +28591,9 @@ public readonly dockerRegistry: string;
 ```
 
 - *Type:* string
-- *Default:* "docker.io"
+- *Default:* `docker.io/<the DOCKER_USERNAME secret>`
+
+Where the image goes: a registry host, with the namespace if the registry has them (`docker.io/acme`).
 
 ---
 

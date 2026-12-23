@@ -191,7 +191,11 @@ export interface CdkDeployHookOptions {
 }
 
 export interface JavaServiceProjectOptions extends JavaSpringBootProjectOptions {
-  /** @default "docker.io" */
+  /**
+   * Where the image goes: a registry host, with the namespace if the registry
+   * has them (`docker.io/acme`).
+   * @default - `docker.io/<the DOCKER_USERNAME secret>`
+   */
   readonly dockerRegistry?: string;
 
   /** @default true */

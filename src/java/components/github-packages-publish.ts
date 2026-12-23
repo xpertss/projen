@@ -39,6 +39,7 @@ export class GitHubPackagesPublish extends Component {
         contents: github.workflows.JobPermission.READ,
         packages: github.workflows.JobPermission.WRITE,
       },
+      preBuildSteps: project.ciSetupSteps.map((s) => (s.uses?.startsWith('actions/setup-java') ? withServer(s) : s)),
       env: { GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}' },
     });
     noteWorkflowPurpose(
@@ -46,4 +47,21 @@ export class GitHubPackagesPublish extends Component {
       'Publish the artifact to GitHub Packages on demand.',
     );
   }
+}
+
+/**
+ * The JDK step, also writing the `settings.xml` server that the deploy's
+ * `github::` repository takes its credentials from. The values are the NAMES
+ * of environment variables; the runner sets `GITHUB_ACTOR`.
+ */
+function withServer(setupJava: github.workflows.JobStep): github.workflows.JobStep {
+  return {
+    ...setupJava,
+    with: {
+      ...setupJava.with,
+      'server-id': 'github',
+      'server-username-env-var': 'GITHUB_ACTOR',
+      'server-password-env-var': 'GITHUB_TOKEN',
+    },
+  };
 }
