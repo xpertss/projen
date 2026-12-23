@@ -1,4 +1,5 @@
 import { Project, TextFile } from 'projen';
+import { markedTextFile } from './marked-text-file';
 
 /**
  * Writes the projen-managed `.editorconfig` every project type shares:
@@ -6,15 +7,12 @@ import { Project, TextFile } from 'projen';
  * 2-space for web/config formats, no trimming in Markdown (trailing spaces
  * are a line break there), and tabs in Makefiles (which require them).
  *
- * The generated-file marker comes from `file.marker`: never write projen's
+ * The generated-file marker comes from `markedTextFile`: never write projen's
  * marker text literally in `.projenrc.ts`, because projen deletes any file
  * containing it as an orphaned generated file - including the projenrc.
  */
 export function addEditorConfig(project: Project): TextFile {
-  const file = new TextFile(project, '.editorconfig');
-  if (file.marker) {
-    file.addLine(`# ${file.marker}`);
-  }
+  const file = markedTextFile(project, '.editorconfig');
   for (const line of [
     'root = true',
     '',

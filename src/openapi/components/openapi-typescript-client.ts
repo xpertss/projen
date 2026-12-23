@@ -1,9 +1,10 @@
-import { Component, JsonFile, Task, TextFile } from 'projen';
+import { Component, JsonFile, Task } from 'projen';
+import { resolveSpecs } from './resolve-specs';
 import { OPENAPI_CLIENT_TYPESCRIPT_VERSION, OPENAPI_FETCH_VERSION, OPENAPI_TYPESCRIPT_VERSION } from '../../common/constants';
+import { markedTextFile } from '../../common/marked-text-file';
 import type { JavaMavenProject } from '../../java/java-maven-base';
 import { OpenApiSpec } from '../options';
 import { pascalCase } from '../packages';
-import { resolveSpecs } from './resolve-specs';
 
 /** Options for `OpenApiTypeScriptClient`. */
 export interface OpenApiTypeScriptClientComponentOptions {
@@ -109,10 +110,7 @@ export class OpenApiTypeScriptClient extends Component {
     });
 
     for (const spec of specs) {
-      const file = new TextFile(project, `${dir}/src/${spec.name}.ts`);
-      if (file.marker) {
-        file.addLine(`// ${file.marker}`);
-      }
+      const file = markedTextFile(project, `${dir}/src/${spec.name}.ts`, '//');
       for (const line of [
         "import createClient, { type ClientOptions } from 'openapi-fetch';",
         `import type { paths } from './generated/${spec.name}.js';`,

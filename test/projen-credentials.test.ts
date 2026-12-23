@@ -87,7 +87,8 @@ test('CDK types: the core-projen upgrade PR is minted with a GitHub App token', 
     expect(genToken).toBeDefined();
     expect(genToken.id).toBe('generate_token');
     expect(genToken.uses).toMatch(/^actions\/create-github-app-token@/);
-    expect(genToken.with['app-id']).toBe('${{ secrets.PROJEN_APP_ID }}');
+    // `client-id` (with the App ID as fallback) since projen moved off `app-id`
+    expect(genToken.with['client-id'] ?? genToken.with['app-id']).toMatch(/\bsecrets\.PROJEN_APP_ID \}\}$/);
     expect(genToken.with['private-key']).toBe('${{ secrets.PROJEN_APP_PRIVATE_KEY }}');
 
     const prStep = prSteps.find((s: { name: string }) => s.name === 'Create Pull Request');

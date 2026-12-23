@@ -89,7 +89,8 @@ test('the deps-upgrade workflow mints a GitHub App token (default) and opens the
   );
   expect(genToken).toBeDefined();
   expect(genToken.id).toBe('generate_token');
-  expect(genToken.with['app-id']).toBe('${{ secrets.PROJEN_APP_ID }}');
+  // `client-id` (with the App ID as fallback) since projen moved off `app-id`
+  expect(genToken.with['client-id'] ?? genToken.with['app-id']).toMatch(/\bsecrets\.PROJEN_APP_ID \}\}$/);
   expect(genToken.with['private-key']).toBe('${{ secrets.PROJEN_APP_PRIVATE_KEY }}');
 
   const prStep = prSteps.find(
@@ -115,7 +116,8 @@ test('projenCredentials: a custom App uses its own secret names; a PAT reverts t
   const genToken = customPrSteps.find(
     (s: { name: string }) => s.name === 'Generate token',
   );
-  expect(genToken.with['app-id']).toBe('${{ secrets.MY_APP_ID }}');
+  // `client-id` (with the App ID as fallback) since projen moved off `app-id`
+  expect(genToken.with['client-id'] ?? genToken.with['app-id']).toBe('${{ secrets.MY_APP_ID }}');
   expect(genToken.with['private-key']).toBe('${{ secrets.MY_APP_PRIVATE_KEY }}');
   const prStep = customPrSteps.find(
     (s: { name: string }) => s.name === 'Create Pull Request',
