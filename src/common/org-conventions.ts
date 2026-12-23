@@ -14,9 +14,9 @@ import { noteWorkflowPurpose } from './workflow-purpose';
 // this package that scaffolded the repo" the private package.json's
 // devDependencies need to pin (see F010 CI-dependencies section).
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const PROJEN_VERSION: string = require('projen/package.json').version;
+export const PROJEN_VERSION: string = require('projen/package.json').version;
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const PROJEN_TYPES_VERSION: string = require('../../package.json').version;
+export const PROJEN_TYPES_VERSION: string = require('../../package.json').version;
 
 /**
  * Exact pin of the version bumper the continuous release runs, recorded as a
@@ -156,6 +156,20 @@ export function addToolchainPackageJson(
 }
 
 /**
+ * What makes a projen `Release` the org's continuous one: every `feat:`/`fix:`
+ * push to `main` releases, with a pinned version bumper.
+ */
+export function continuousReleaseOptions() {
+  return {
+    branch: 'main',
+    versionFile: 'package.json',
+    releasableCommits: ReleasableCommits.featuresAndFixes(),
+    releaseTrigger: release.ReleaseTrigger.continuous(),
+    bumpPackage: `commit-and-tag-version@${COMMIT_AND_TAG_VERSION}`,
+  };
+}
+
+/**
  * The org's continuous release for a repo whose version lives in the private
  * `package.json`: every `feat:`/`fix:` push to `main` bumps the version, and
  * the GitHub Release creates the `vX.Y.Z` tag. Needs `commit-and-tag-version`
@@ -170,15 +184,11 @@ export function addContinuousRelease(project: github.GitHubProject, tasks: Task[
   // continuous (push-to-main) trigger. No separate `publishToGit` call
   // needed (that path only fires for a manual release trigger).
   const rel = new release.Release(project, {
-    branch: 'main',
+    ...continuousReleaseOptions(),
     // No build artifact: this is only where Release stages its own
     // version/changelog files.
     artifactsDirectory: 'dist',
     tasks,
-    versionFile: 'package.json',
-    releasableCommits: ReleasableCommits.featuresAndFixes(),
-    releaseTrigger: release.ReleaseTrigger.continuous(),
-    bumpPackage: `commit-and-tag-version@${COMMIT_AND_TAG_VERSION}`,
     releaseWorkflowSetupSteps: [
       { name: 'Install dependencies', run: 'npm ci' },
     ],

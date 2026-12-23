@@ -20980,6 +20980,1319 @@ public readonly workflow: GithubWorkflow;
 ---
 
 
+### VueViteAppProject <a name="VueViteAppProject" id="@xpertss/projen-types.VueViteAppProject"></a>
+
+- *Implements:* constructs.IConstruct, constructs.IDependable
+
+A Vue 3 app built with Vite, in TypeScript only, whose built assets are published to npmjs.com.
+
+`npx projen build` type-checks, lints, builds into `dist/` and runs the
+  Vitest tests. `npx projen dev` starts the dev server.
+- The shared configuration is generated (`vite.base.mts`,
+  `eslint.base.mts`, the `tsconfig` files). The app's own is written once
+  and extends it (`vite.config.mts`, `eslint.config.mts`), as is the sample
+  app.
+- Every `feat:` or `fix:` pushed to `main` releases: it publishes `dist/`
+  to npm by trusted publishing, tags the version and creates a GitHub
+  Release.
+
+#### Initializers <a name="Initializers" id="@xpertss/projen-types.VueViteAppProject.Initializer"></a>
+
+```typescript
+import { VueViteAppProject } from '@xpertss/projen-types'
+
+new VueViteAppProject(options: VueViteAppProjectOptions)
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.Initializer.parameter.options">options</a></code> | <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions">VueViteAppProjectOptions</a></code> | *No description.* |
+
+---
+
+##### `options`<sup>Required</sup> <a name="options" id="@xpertss/projen-types.VueViteAppProject.Initializer.parameter.options"></a>
+
+- *Type:* <a href="#@xpertss/projen-types.VueViteAppProjectOptions">VueViteAppProjectOptions</a>
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.toString">toString</a></code> | Returns a string representation of this construct. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.with">with</a></code> | Applies one or more mixins to this construct. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.addExcludeFromCleanup">addExcludeFromCleanup</a></code> | Exclude the matching files from pre-synth cleanup. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.addGitIgnore">addGitIgnore</a></code> | Adds a .gitignore pattern. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.addPackageIgnore">addPackageIgnore</a></code> | Adds patterns to be ignored by npm. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.addTask">addTask</a></code> | Adds a new task to this project. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.annotateGenerated">annotateGenerated</a></code> | Marks the provided file(s) as being generated. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.postSynthesize">postSynthesize</a></code> | Called after all components are synthesized. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.preSynthesize">preSynthesize</a></code> | Called before all components are synthesized. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.removeTask">removeTask</a></code> | Removes a task from a project. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.runTaskCommand">runTaskCommand</a></code> | Returns the shell command to execute in order to run a task. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.synth">synth</a></code> | Synthesize all project files into `outdir`. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.tryFindFile">tryFindFile</a></code> | Finds a file at the specified relative path within this project and all its subprojects. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.tryFindObjectFile">tryFindObjectFile</a></code> | Finds an object file (like JsonFile, YamlFile, etc.) by name. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.tryRemoveFile">tryRemoveFile</a></code> | Finds a file at the specified relative path within this project and removes it. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.addBins">addBins</a></code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.addBundledDeps">addBundledDeps</a></code> | Defines bundled dependencies. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.addDeps">addDeps</a></code> | Defines normal dependencies. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.addDevDeps">addDevDeps</a></code> | Defines development/test dependencies. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.addFields">addFields</a></code> | Directly set fields in `package.json`. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.addKeywords">addKeywords</a></code> | Adds keywords to package.json (deduplicated). |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.addPeerDeps">addPeerDeps</a></code> | Defines peer dependencies. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.addScripts">addScripts</a></code> | Replaces the contents of multiple npm package.json scripts. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.removeScript">removeScript</a></code> | Removes the npm script (always successful). |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.renderWorkflowSetup">renderWorkflowSetup</a></code> | Returns the set of workflow steps which should be executed to bootstrap a workflow. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.setScript">setScript</a></code> | Replaces the contents of an npm package.json script. |
+
+---
+
+##### `toString` <a name="toString" id="@xpertss/projen-types.VueViteAppProject.toString"></a>
+
+```typescript
+public toString(): string
+```
+
+Returns a string representation of this construct.
+
+##### `with` <a name="with" id="@xpertss/projen-types.VueViteAppProject.with"></a>
+
+```typescript
+public with(mixins: ...IMixin[]): IConstruct
+```
+
+Applies one or more mixins to this construct.
+
+Mixins are applied in order. The list of constructs is captured at the
+start of the call, so constructs added by a mixin will not be visited.
+Use multiple `with()` calls if subsequent mixins should apply to added
+constructs.
+
+###### `mixins`<sup>Required</sup> <a name="mixins" id="@xpertss/projen-types.VueViteAppProject.with.parameter.mixins"></a>
+
+- *Type:* ...constructs.IMixin[]
+
+The mixins to apply.
+
+---
+
+##### `addExcludeFromCleanup` <a name="addExcludeFromCleanup" id="@xpertss/projen-types.VueViteAppProject.addExcludeFromCleanup"></a>
+
+```typescript
+public addExcludeFromCleanup(globs: ...string[]): void
+```
+
+Exclude the matching files from pre-synth cleanup.
+
+Can be used when, for example, some
+source files include the projen marker and we don't want them to be erased during synth.
+
+###### `globs`<sup>Required</sup> <a name="globs" id="@xpertss/projen-types.VueViteAppProject.addExcludeFromCleanup.parameter.globs"></a>
+
+- *Type:* ...string[]
+
+The glob patterns to match.
+
+---
+
+##### `addGitIgnore` <a name="addGitIgnore" id="@xpertss/projen-types.VueViteAppProject.addGitIgnore"></a>
+
+```typescript
+public addGitIgnore(pattern: string): void
+```
+
+Adds a .gitignore pattern.
+
+###### `pattern`<sup>Required</sup> <a name="pattern" id="@xpertss/projen-types.VueViteAppProject.addGitIgnore.parameter.pattern"></a>
+
+- *Type:* string
+
+The glob pattern to ignore.
+
+---
+
+##### `addPackageIgnore` <a name="addPackageIgnore" id="@xpertss/projen-types.VueViteAppProject.addPackageIgnore"></a>
+
+```typescript
+public addPackageIgnore(pattern: string): void
+```
+
+Adds patterns to be ignored by npm.
+
+###### `pattern`<sup>Required</sup> <a name="pattern" id="@xpertss/projen-types.VueViteAppProject.addPackageIgnore.parameter.pattern"></a>
+
+- *Type:* string
+
+The pattern to ignore.
+
+---
+
+##### `addTask` <a name="addTask" id="@xpertss/projen-types.VueViteAppProject.addTask"></a>
+
+```typescript
+public addTask(name: string, props?: TaskOptions): Task
+```
+
+Adds a new task to this project.
+
+This will fail if the project already has
+a task with this name.
+
+###### `name`<sup>Required</sup> <a name="name" id="@xpertss/projen-types.VueViteAppProject.addTask.parameter.name"></a>
+
+- *Type:* string
+
+The task name to add.
+
+---
+
+###### `props`<sup>Optional</sup> <a name="props" id="@xpertss/projen-types.VueViteAppProject.addTask.parameter.props"></a>
+
+- *Type:* projen.TaskOptions
+
+Task properties.
+
+---
+
+##### `annotateGenerated` <a name="annotateGenerated" id="@xpertss/projen-types.VueViteAppProject.annotateGenerated"></a>
+
+```typescript
+public annotateGenerated(glob: string): void
+```
+
+Marks the provided file(s) as being generated.
+
+This is achieved using the
+github-linguist attributes. Generated files do not count against the
+repository statistics and language breakdown.
+
+> [https://github.com/github/linguist/blob/master/docs/overrides.md](https://github.com/github/linguist/blob/master/docs/overrides.md)
+
+###### `glob`<sup>Required</sup> <a name="glob" id="@xpertss/projen-types.VueViteAppProject.annotateGenerated.parameter.glob"></a>
+
+- *Type:* string
+
+the glob pattern to match (could be a file path).
+
+---
+
+##### `postSynthesize` <a name="postSynthesize" id="@xpertss/projen-types.VueViteAppProject.postSynthesize"></a>
+
+```typescript
+public postSynthesize(): void
+```
+
+Called after all components are synthesized.
+
+Order is *not* guaranteed.
+
+##### `preSynthesize` <a name="preSynthesize" id="@xpertss/projen-types.VueViteAppProject.preSynthesize"></a>
+
+```typescript
+public preSynthesize(): void
+```
+
+Called before all components are synthesized.
+
+##### `removeTask` <a name="removeTask" id="@xpertss/projen-types.VueViteAppProject.removeTask"></a>
+
+```typescript
+public removeTask(name: string): Task
+```
+
+Removes a task from a project.
+
+###### `name`<sup>Required</sup> <a name="name" id="@xpertss/projen-types.VueViteAppProject.removeTask.parameter.name"></a>
+
+- *Type:* string
+
+The name of the task to remove.
+
+---
+
+##### `runTaskCommand` <a name="runTaskCommand" id="@xpertss/projen-types.VueViteAppProject.runTaskCommand"></a>
+
+```typescript
+public runTaskCommand(task: Task): string
+```
+
+Returns the shell command to execute in order to run a task.
+
+This will
+typically be `pnpm projen TASK`.
+
+###### `task`<sup>Required</sup> <a name="task" id="@xpertss/projen-types.VueViteAppProject.runTaskCommand.parameter.task"></a>
+
+- *Type:* projen.Task
+
+The task for which the command is required.
+
+---
+
+##### `synth` <a name="synth" id="@xpertss/projen-types.VueViteAppProject.synth"></a>
+
+```typescript
+public synth(): void
+```
+
+Synthesize all project files into `outdir`.
+
+1. Call "this.preSynthesize()"
+2. Delete all generated files
+3. Synthesize all subprojects
+4. Synthesize all components of this project
+5. Call "projectCreation()" for all components, only if the project is being created for the first time
+6. Call "postSynthesize()" for all components of this project
+7. Call "this.postSynthesize()"
+8. Call "postProjectCreation()" for all components, only if the project is being created for the first time
+
+##### `tryFindFile` <a name="tryFindFile" id="@xpertss/projen-types.VueViteAppProject.tryFindFile"></a>
+
+```typescript
+public tryFindFile(filePath: string): FileBase
+```
+
+Finds a file at the specified relative path within this project and all its subprojects.
+
+###### `filePath`<sup>Required</sup> <a name="filePath" id="@xpertss/projen-types.VueViteAppProject.tryFindFile.parameter.filePath"></a>
+
+- *Type:* string
+
+The file path.
+
+If this path is relative, it will be resolved
+from the root of _this_ project.
+
+---
+
+##### `tryFindObjectFile` <a name="tryFindObjectFile" id="@xpertss/projen-types.VueViteAppProject.tryFindObjectFile"></a>
+
+```typescript
+public tryFindObjectFile(filePath: string): ObjectFile
+```
+
+Finds an object file (like JsonFile, YamlFile, etc.) by name.
+
+###### `filePath`<sup>Required</sup> <a name="filePath" id="@xpertss/projen-types.VueViteAppProject.tryFindObjectFile.parameter.filePath"></a>
+
+- *Type:* string
+
+The file path.
+
+---
+
+##### `tryRemoveFile` <a name="tryRemoveFile" id="@xpertss/projen-types.VueViteAppProject.tryRemoveFile"></a>
+
+```typescript
+public tryRemoveFile(filePath: string): FileBase
+```
+
+Finds a file at the specified relative path within this project and removes it.
+
+###### `filePath`<sup>Required</sup> <a name="filePath" id="@xpertss/projen-types.VueViteAppProject.tryRemoveFile.parameter.filePath"></a>
+
+- *Type:* string
+
+The file path.
+
+If this path is relative, it will be
+resolved from the root of _this_ project.
+
+---
+
+##### `addBins` <a name="addBins" id="@xpertss/projen-types.VueViteAppProject.addBins"></a>
+
+```typescript
+public addBins(bins: {[ key: string ]: string}): void
+```
+
+###### `bins`<sup>Required</sup> <a name="bins" id="@xpertss/projen-types.VueViteAppProject.addBins.parameter.bins"></a>
+
+- *Type:* {[ key: string ]: string}
+
+---
+
+##### `addBundledDeps` <a name="addBundledDeps" id="@xpertss/projen-types.VueViteAppProject.addBundledDeps"></a>
+
+```typescript
+public addBundledDeps(deps: ...string[]): void
+```
+
+Defines bundled dependencies.
+
+Bundled dependencies will be added as normal dependencies as well as to the
+`bundledDependencies` section of your `package.json`.
+
+###### `deps`<sup>Required</sup> <a name="deps" id="@xpertss/projen-types.VueViteAppProject.addBundledDeps.parameter.deps"></a>
+
+- *Type:* ...string[]
+
+Names modules to install.
+
+By default, the the dependency will
+be installed in the next `pnpm projen` run and the version will be recorded
+in your `package.json` file. You can upgrade manually or using `pnpm
+add/update`. If you wish to specify a version range use this syntax:
+`module@^7`.
+
+---
+
+##### `addDeps` <a name="addDeps" id="@xpertss/projen-types.VueViteAppProject.addDeps"></a>
+
+```typescript
+public addDeps(deps: ...string[]): void
+```
+
+Defines normal dependencies.
+
+###### `deps`<sup>Required</sup> <a name="deps" id="@xpertss/projen-types.VueViteAppProject.addDeps.parameter.deps"></a>
+
+- *Type:* ...string[]
+
+Names modules to install.
+
+By default, the the dependency will
+be installed in the next `pnpm projen` run and the version will be recorded
+in your `package.json` file. You can upgrade manually or using `pnpm
+add/update`. If you wish to specify a version range use this syntax:
+`module@^7`.
+
+---
+
+##### `addDevDeps` <a name="addDevDeps" id="@xpertss/projen-types.VueViteAppProject.addDevDeps"></a>
+
+```typescript
+public addDevDeps(deps: ...string[]): void
+```
+
+Defines development/test dependencies.
+
+###### `deps`<sup>Required</sup> <a name="deps" id="@xpertss/projen-types.VueViteAppProject.addDevDeps.parameter.deps"></a>
+
+- *Type:* ...string[]
+
+Names modules to install.
+
+By default, the the dependency will
+be installed in the next `pnpm projen` run and the version will be recorded
+in your `package.json` file. You can upgrade manually or using `pnpm
+add/update`. If you wish to specify a version range use this syntax:
+`module@^7`.
+
+---
+
+##### `addFields` <a name="addFields" id="@xpertss/projen-types.VueViteAppProject.addFields"></a>
+
+```typescript
+public addFields(fields: {[ key: string ]: any}): void
+```
+
+Directly set fields in `package.json`.
+
+###### `fields`<sup>Required</sup> <a name="fields" id="@xpertss/projen-types.VueViteAppProject.addFields.parameter.fields"></a>
+
+- *Type:* {[ key: string ]: any}
+
+The fields to set.
+
+---
+
+##### `addKeywords` <a name="addKeywords" id="@xpertss/projen-types.VueViteAppProject.addKeywords"></a>
+
+```typescript
+public addKeywords(keywords: ...string[]): void
+```
+
+Adds keywords to package.json (deduplicated).
+
+###### `keywords`<sup>Required</sup> <a name="keywords" id="@xpertss/projen-types.VueViteAppProject.addKeywords.parameter.keywords"></a>
+
+- *Type:* ...string[]
+
+The keywords to add.
+
+---
+
+##### `addPeerDeps` <a name="addPeerDeps" id="@xpertss/projen-types.VueViteAppProject.addPeerDeps"></a>
+
+```typescript
+public addPeerDeps(deps: ...string[]): void
+```
+
+Defines peer dependencies.
+
+When adding peer dependencies, a devDependency will also be added on the
+pinned version of the declared peer. This will ensure that you are testing
+your code against the minimum version required from your consumers.
+
+###### `deps`<sup>Required</sup> <a name="deps" id="@xpertss/projen-types.VueViteAppProject.addPeerDeps.parameter.deps"></a>
+
+- *Type:* ...string[]
+
+Names modules to install.
+
+By default, the the dependency will
+be installed in the next `pnpm projen` run and the version will be recorded
+in your `package.json` file. You can upgrade manually or using `pnpm
+add/update`. If you wish to specify a version range use this syntax:
+`module@^7`.
+
+---
+
+##### `addScripts` <a name="addScripts" id="@xpertss/projen-types.VueViteAppProject.addScripts"></a>
+
+```typescript
+public addScripts(scripts: {[ key: string ]: string}): void
+```
+
+Replaces the contents of multiple npm package.json scripts.
+
+###### `scripts`<sup>Required</sup> <a name="scripts" id="@xpertss/projen-types.VueViteAppProject.addScripts.parameter.scripts"></a>
+
+- *Type:* {[ key: string ]: string}
+
+The scripts to set.
+
+---
+
+##### `removeScript` <a name="removeScript" id="@xpertss/projen-types.VueViteAppProject.removeScript"></a>
+
+```typescript
+public removeScript(name: string): void
+```
+
+Removes the npm script (always successful).
+
+###### `name`<sup>Required</sup> <a name="name" id="@xpertss/projen-types.VueViteAppProject.removeScript.parameter.name"></a>
+
+- *Type:* string
+
+The name of the script.
+
+---
+
+##### `renderWorkflowSetup` <a name="renderWorkflowSetup" id="@xpertss/projen-types.VueViteAppProject.renderWorkflowSetup"></a>
+
+```typescript
+public renderWorkflowSetup(options?: RenderWorkflowSetupOptions): JobStep[]
+```
+
+Returns the set of workflow steps which should be executed to bootstrap a workflow.
+
+###### `options`<sup>Optional</sup> <a name="options" id="@xpertss/projen-types.VueViteAppProject.renderWorkflowSetup.parameter.options"></a>
+
+- *Type:* projen.javascript.RenderWorkflowSetupOptions
+
+Options.
+
+---
+
+##### `setScript` <a name="setScript" id="@xpertss/projen-types.VueViteAppProject.setScript"></a>
+
+```typescript
+public setScript(name: string, command: string): void
+```
+
+Replaces the contents of an npm package.json script.
+
+###### `name`<sup>Required</sup> <a name="name" id="@xpertss/projen-types.VueViteAppProject.setScript.parameter.name"></a>
+
+- *Type:* string
+
+The script name.
+
+---
+
+###### `command`<sup>Required</sup> <a name="command" id="@xpertss/projen-types.VueViteAppProject.setScript.parameter.command"></a>
+
+- *Type:* string
+
+The command to execute.
+
+---
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.isProject">isProject</a></code> | Test whether the given construct is a project. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.of">of</a></code> | Find the closest ancestor project for given construct. |
+
+---
+
+##### `isConstruct` <a name="isConstruct" id="@xpertss/projen-types.VueViteAppProject.isConstruct"></a>
+
+```typescript
+import { VueViteAppProject } from '@xpertss/projen-types'
+
+VueViteAppProject.isConstruct(x: any)
+```
+
+Checks if `x` is a construct.
+
+Use this method instead of `instanceof` to properly detect `Construct`
+instances, even when the construct library is symlinked.
+
+Explanation: in JavaScript, multiple copies of the `constructs` library on
+disk are seen as independent, completely different libraries. As a
+consequence, the class `Construct` in each copy of the `constructs` library
+is seen as a different class, and an instance of one class will not test as
+`instanceof` the other class. `npm install` will not create installations
+like this, but users may manually symlink construct libraries together or
+use a monorepo tool: in those cases, multiple copies of the `constructs`
+library can be accidentally installed, and `instanceof` will behave
+unpredictably. It is safest to avoid using `instanceof`, and using
+this type-testing method instead.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.VueViteAppProject.isConstruct.parameter.x"></a>
+
+- *Type:* any
+
+Any object.
+
+---
+
+##### `isProject` <a name="isProject" id="@xpertss/projen-types.VueViteAppProject.isProject"></a>
+
+```typescript
+import { VueViteAppProject } from '@xpertss/projen-types'
+
+VueViteAppProject.isProject(x: any)
+```
+
+Test whether the given construct is a project.
+
+###### `x`<sup>Required</sup> <a name="x" id="@xpertss/projen-types.VueViteAppProject.isProject.parameter.x"></a>
+
+- *Type:* any
+
+---
+
+##### `of` <a name="of" id="@xpertss/projen-types.VueViteAppProject.of"></a>
+
+```typescript
+import { VueViteAppProject } from '@xpertss/projen-types'
+
+VueViteAppProject.of(construct: IConstruct)
+```
+
+Find the closest ancestor project for given construct.
+
+When given a project, this it the project itself.
+
+###### `construct`<sup>Required</sup> <a name="construct" id="@xpertss/projen-types.VueViteAppProject.of.parameter.construct"></a>
+
+- *Type:* constructs.IConstruct
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.buildTask">buildTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.commitGenerated">commitGenerated</a></code> | <code>boolean</code> | Whether to commit the managed files by default. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.compileTask">compileTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.components">components</a></code> | <code>projen.Component[]</code> | Returns all the components within this project. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.deps">deps</a></code> | <code>projen.Dependencies</code> | Project dependencies. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.ejected">ejected</a></code> | <code>boolean</code> | Whether or not the project is being ejected. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.files">files</a></code> | <code>projen.FileBase[]</code> | All files in this project. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.gitattributes">gitattributes</a></code> | <code>projen.GitAttributesFile</code> | The .gitattributes file for this repository. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.gitignore">gitignore</a></code> | <code>projen.IgnoreFile</code> | .gitignore. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.logger">logger</a></code> | <code>projen.Logger</code> | Logging utilities. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.name">name</a></code> | <code>string</code> | Project name. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.outdir">outdir</a></code> | <code>string</code> | Absolute output directory of this project. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.packageTask">packageTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.postCompileTask">postCompileTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.preCompileTask">preCompileTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.projectBuild">projectBuild</a></code> | <code>projen.ProjectBuild</code> | Manages the build process of the project. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.projenCommand">projenCommand</a></code> | <code>string</code> | The command to use in order to run the projen CLI. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.root">root</a></code> | <code>projen.Project</code> | The root project. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.subprojects">subprojects</a></code> | <code>projen.Project[]</code> | Returns all the subprojects within this project. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.tasks">tasks</a></code> | <code>projen.Tasks</code> | Project tasks. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.testTask">testTask</a></code> | <code>projen.Task</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.defaultTask">defaultTask</a></code> | <code>projen.Task</code> | This is the "default" task, the one that executes "projen". |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.initProject">initProject</a></code> | <code>projen.InitProject</code> | The options used when this project is bootstrapped via `projen new`. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.parent">parent</a></code> | <code>projen.Project</code> | A parent project. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.autoApprove">autoApprove</a></code> | <code>projen.github.AutoApprove</code> | Auto approve set up for this project. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.devContainer">devContainer</a></code> | <code>projen.vscode.DevContainer</code> | Access for .devcontainer.json (used for GitHub Codespaces). |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.github">github</a></code> | <code>projen.github.GitHub</code> | Access all github components. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.gitpod">gitpod</a></code> | <code>projen.Gitpod</code> | Access for Gitpod. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.vscode">vscode</a></code> | <code>projen.vscode.VsCode</code> | Access all VSCode components. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.artifactsDirectory">artifactsDirectory</a></code> | <code>string</code> | The build output directory. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.artifactsJavascriptDirectory">artifactsJavascriptDirectory</a></code> | <code>string</code> | The location of the npm tarball after build (`${artifactsDirectory}/js`). |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.bundler">bundler</a></code> | <code>projen.javascript.Bundler</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.npmrc">npmrc</a></code> | <code>projen.javascript.NpmConfig</code> | The .npmrc file. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.package">package</a></code> | <code>projen.javascript.NodePackage</code> | API for managing the node package. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.runScriptCommand">runScriptCommand</a></code> | <code>string</code> | The command to use to run scripts (e.g. `yarn run` or `npm run` depends on the package manager). |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.autoMerge">autoMerge</a></code> | <code>projen.github.AutoMerge</code> | Component that sets up mergify for merging approved pull requests. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.biome">biome</a></code> | <code>projen.javascript.Biome</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.buildWorkflow">buildWorkflow</a></code> | <code>projen.build.BuildWorkflow</code> | The PR build GitHub workflow. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.buildWorkflowJobId">buildWorkflowJobId</a></code> | <code>string</code> | The job ID of the build workflow. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.jest">jest</a></code> | <code>projen.javascript.Jest</code> | The Jest configuration (if enabled). |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.maxNodeVersion">maxNodeVersion</a></code> | <code>string</code> | Maximum node version supported by this package. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.minNodeVersion">minNodeVersion</a></code> | <code>string</code> | The minimum node version required by this package to function. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.npmignore">npmignore</a></code> | <code>projen.IgnoreFile</code> | The .npmignore file. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.prettier">prettier</a></code> | <code>projen.javascript.Prettier</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.release">release</a></code> | <code>projen.release.Release</code> | Release management. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.upgradeWorkflow">upgradeWorkflow</a></code> | <code>projen.javascript.UpgradeDependencies</code> | The upgrade workflow. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.devTask">devTask</a></code> | <code>projen.Task</code> | Starts the Vite dev server (`dev`). |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.lintTask">lintTask</a></code> | <code>projen.Task</code> | Lints everything, warnings included (`lint`). |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.typecheckTask">typecheckTask</a></code> | <code>projen.Task</code> | Type-checks the app, its tests and the tool configs (`typecheck`). |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.sonarWorkflow">sonarWorkflow</a></code> | <code><a href="#@xpertss/projen-types.SonarWorkflow">SonarWorkflow</a></code> | Set only when `sonarHostUrl` is provided. |
+
+---
+
+##### `node`<sup>Required</sup> <a name="node" id="@xpertss/projen-types.VueViteAppProject.property.node"></a>
+
+```typescript
+public readonly node: Node;
+```
+
+- *Type:* constructs.Node
+
+The tree node.
+
+---
+
+##### `buildTask`<sup>Required</sup> <a name="buildTask" id="@xpertss/projen-types.VueViteAppProject.property.buildTask"></a>
+
+```typescript
+public readonly buildTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `commitGenerated`<sup>Required</sup> <a name="commitGenerated" id="@xpertss/projen-types.VueViteAppProject.property.commitGenerated"></a>
+
+```typescript
+public readonly commitGenerated: boolean;
+```
+
+- *Type:* boolean
+
+Whether to commit the managed files by default.
+
+---
+
+##### `compileTask`<sup>Required</sup> <a name="compileTask" id="@xpertss/projen-types.VueViteAppProject.property.compileTask"></a>
+
+```typescript
+public readonly compileTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `components`<sup>Required</sup> <a name="components" id="@xpertss/projen-types.VueViteAppProject.property.components"></a>
+
+```typescript
+public readonly components: Component[];
+```
+
+- *Type:* projen.Component[]
+
+Returns all the components within this project.
+
+---
+
+##### `deps`<sup>Required</sup> <a name="deps" id="@xpertss/projen-types.VueViteAppProject.property.deps"></a>
+
+```typescript
+public readonly deps: Dependencies;
+```
+
+- *Type:* projen.Dependencies
+
+Project dependencies.
+
+---
+
+##### `ejected`<sup>Required</sup> <a name="ejected" id="@xpertss/projen-types.VueViteAppProject.property.ejected"></a>
+
+```typescript
+public readonly ejected: boolean;
+```
+
+- *Type:* boolean
+
+Whether or not the project is being ejected.
+
+---
+
+##### `files`<sup>Required</sup> <a name="files" id="@xpertss/projen-types.VueViteAppProject.property.files"></a>
+
+```typescript
+public readonly files: FileBase[];
+```
+
+- *Type:* projen.FileBase[]
+
+All files in this project.
+
+---
+
+##### `gitattributes`<sup>Required</sup> <a name="gitattributes" id="@xpertss/projen-types.VueViteAppProject.property.gitattributes"></a>
+
+```typescript
+public readonly gitattributes: GitAttributesFile;
+```
+
+- *Type:* projen.GitAttributesFile
+
+The .gitattributes file for this repository.
+
+---
+
+##### `gitignore`<sup>Required</sup> <a name="gitignore" id="@xpertss/projen-types.VueViteAppProject.property.gitignore"></a>
+
+```typescript
+public readonly gitignore: IgnoreFile;
+```
+
+- *Type:* projen.IgnoreFile
+
+.gitignore.
+
+---
+
+##### `logger`<sup>Required</sup> <a name="logger" id="@xpertss/projen-types.VueViteAppProject.property.logger"></a>
+
+```typescript
+public readonly logger: Logger;
+```
+
+- *Type:* projen.Logger
+
+Logging utilities.
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="@xpertss/projen-types.VueViteAppProject.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+Project name.
+
+---
+
+##### `outdir`<sup>Required</sup> <a name="outdir" id="@xpertss/projen-types.VueViteAppProject.property.outdir"></a>
+
+```typescript
+public readonly outdir: string;
+```
+
+- *Type:* string
+
+Absolute output directory of this project.
+
+---
+
+##### `packageTask`<sup>Required</sup> <a name="packageTask" id="@xpertss/projen-types.VueViteAppProject.property.packageTask"></a>
+
+```typescript
+public readonly packageTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `postCompileTask`<sup>Required</sup> <a name="postCompileTask" id="@xpertss/projen-types.VueViteAppProject.property.postCompileTask"></a>
+
+```typescript
+public readonly postCompileTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `preCompileTask`<sup>Required</sup> <a name="preCompileTask" id="@xpertss/projen-types.VueViteAppProject.property.preCompileTask"></a>
+
+```typescript
+public readonly preCompileTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `projectBuild`<sup>Required</sup> <a name="projectBuild" id="@xpertss/projen-types.VueViteAppProject.property.projectBuild"></a>
+
+```typescript
+public readonly projectBuild: ProjectBuild;
+```
+
+- *Type:* projen.ProjectBuild
+
+Manages the build process of the project.
+
+---
+
+##### `projenCommand`<sup>Required</sup> <a name="projenCommand" id="@xpertss/projen-types.VueViteAppProject.property.projenCommand"></a>
+
+```typescript
+public readonly projenCommand: string;
+```
+
+- *Type:* string
+
+The command to use in order to run the projen CLI.
+
+---
+
+##### `root`<sup>Required</sup> <a name="root" id="@xpertss/projen-types.VueViteAppProject.property.root"></a>
+
+```typescript
+public readonly root: Project;
+```
+
+- *Type:* projen.Project
+
+The root project.
+
+---
+
+##### `subprojects`<sup>Required</sup> <a name="subprojects" id="@xpertss/projen-types.VueViteAppProject.property.subprojects"></a>
+
+```typescript
+public readonly subprojects: Project[];
+```
+
+- *Type:* projen.Project[]
+
+Returns all the subprojects within this project.
+
+---
+
+##### `tasks`<sup>Required</sup> <a name="tasks" id="@xpertss/projen-types.VueViteAppProject.property.tasks"></a>
+
+```typescript
+public readonly tasks: Tasks;
+```
+
+- *Type:* projen.Tasks
+
+Project tasks.
+
+---
+
+##### `testTask`<sup>Required</sup> <a name="testTask" id="@xpertss/projen-types.VueViteAppProject.property.testTask"></a>
+
+```typescript
+public readonly testTask: Task;
+```
+
+- *Type:* projen.Task
+
+---
+
+##### `defaultTask`<sup>Optional</sup> <a name="defaultTask" id="@xpertss/projen-types.VueViteAppProject.property.defaultTask"></a>
+
+```typescript
+public readonly defaultTask: Task;
+```
+
+- *Type:* projen.Task
+
+This is the "default" task, the one that executes "projen".
+
+Undefined if
+the project is being ejected.
+
+---
+
+##### ~~`initProject`~~<sup>Optional</sup> <a name="initProject" id="@xpertss/projen-types.VueViteAppProject.property.initProject"></a>
+
+- *Deprecated:* use the `initProject` argument passed to `Component.projectCreation()` instead.
+
+```typescript
+public readonly initProject: InitProject;
+```
+
+- *Type:* projen.InitProject
+
+The options used when this project is bootstrapped via `projen new`.
+
+It
+includes the original set of options passed to the CLI and also the JSII
+FQN of the project type.
+
+---
+
+##### `parent`<sup>Optional</sup> <a name="parent" id="@xpertss/projen-types.VueViteAppProject.property.parent"></a>
+
+```typescript
+public readonly parent: Project;
+```
+
+- *Type:* projen.Project
+
+A parent project.
+
+If undefined, this is the root project.
+
+---
+
+##### `autoApprove`<sup>Optional</sup> <a name="autoApprove" id="@xpertss/projen-types.VueViteAppProject.property.autoApprove"></a>
+
+```typescript
+public readonly autoApprove: AutoApprove;
+```
+
+- *Type:* projen.github.AutoApprove
+
+Auto approve set up for this project.
+
+---
+
+##### `devContainer`<sup>Optional</sup> <a name="devContainer" id="@xpertss/projen-types.VueViteAppProject.property.devContainer"></a>
+
+```typescript
+public readonly devContainer: DevContainer;
+```
+
+- *Type:* projen.vscode.DevContainer
+
+Access for .devcontainer.json (used for GitHub Codespaces).
+
+This will be `undefined` if devContainer boolean is false
+
+---
+
+##### `github`<sup>Optional</sup> <a name="github" id="@xpertss/projen-types.VueViteAppProject.property.github"></a>
+
+```typescript
+public readonly github: GitHub;
+```
+
+- *Type:* projen.github.GitHub
+
+Access all github components.
+
+This will be `undefined` for subprojects.
+
+---
+
+##### `gitpod`<sup>Optional</sup> <a name="gitpod" id="@xpertss/projen-types.VueViteAppProject.property.gitpod"></a>
+
+```typescript
+public readonly gitpod: Gitpod;
+```
+
+- *Type:* projen.Gitpod
+
+Access for Gitpod.
+
+This will be `undefined` if gitpod boolean is false
+
+---
+
+##### `vscode`<sup>Optional</sup> <a name="vscode" id="@xpertss/projen-types.VueViteAppProject.property.vscode"></a>
+
+```typescript
+public readonly vscode: VsCode;
+```
+
+- *Type:* projen.vscode.VsCode
+
+Access all VSCode components.
+
+This will be `undefined` for subprojects.
+
+---
+
+##### `artifactsDirectory`<sup>Required</sup> <a name="artifactsDirectory" id="@xpertss/projen-types.VueViteAppProject.property.artifactsDirectory"></a>
+
+```typescript
+public readonly artifactsDirectory: string;
+```
+
+- *Type:* string
+
+The build output directory.
+
+An npm tarball will be created under the `js`
+subdirectory. For example, if this is set to `dist` (the default), the npm
+tarball will be placed under `dist/js/boom-boom-1.2.3.tg`.
+
+---
+
+##### `artifactsJavascriptDirectory`<sup>Required</sup> <a name="artifactsJavascriptDirectory" id="@xpertss/projen-types.VueViteAppProject.property.artifactsJavascriptDirectory"></a>
+
+```typescript
+public readonly artifactsJavascriptDirectory: string;
+```
+
+- *Type:* string
+
+The location of the npm tarball after build (`${artifactsDirectory}/js`).
+
+---
+
+##### `bundler`<sup>Required</sup> <a name="bundler" id="@xpertss/projen-types.VueViteAppProject.property.bundler"></a>
+
+```typescript
+public readonly bundler: Bundler;
+```
+
+- *Type:* projen.javascript.Bundler
+
+---
+
+##### `npmrc`<sup>Required</sup> <a name="npmrc" id="@xpertss/projen-types.VueViteAppProject.property.npmrc"></a>
+
+```typescript
+public readonly npmrc: NpmConfig;
+```
+
+- *Type:* projen.javascript.NpmConfig
+
+The .npmrc file.
+
+---
+
+##### `package`<sup>Required</sup> <a name="package" id="@xpertss/projen-types.VueViteAppProject.property.package"></a>
+
+```typescript
+public readonly package: NodePackage;
+```
+
+- *Type:* projen.javascript.NodePackage
+
+API for managing the node package.
+
+---
+
+##### `runScriptCommand`<sup>Required</sup> <a name="runScriptCommand" id="@xpertss/projen-types.VueViteAppProject.property.runScriptCommand"></a>
+
+```typescript
+public readonly runScriptCommand: string;
+```
+
+- *Type:* string
+
+The command to use to run scripts (e.g. `yarn run` or `npm run` depends on the package manager).
+
+---
+
+##### `autoMerge`<sup>Optional</sup> <a name="autoMerge" id="@xpertss/projen-types.VueViteAppProject.property.autoMerge"></a>
+
+```typescript
+public readonly autoMerge: AutoMerge;
+```
+
+- *Type:* projen.github.AutoMerge
+
+Component that sets up mergify for merging approved pull requests.
+
+---
+
+##### `biome`<sup>Optional</sup> <a name="biome" id="@xpertss/projen-types.VueViteAppProject.property.biome"></a>
+
+```typescript
+public readonly biome: Biome;
+```
+
+- *Type:* projen.javascript.Biome
+
+---
+
+##### `buildWorkflow`<sup>Optional</sup> <a name="buildWorkflow" id="@xpertss/projen-types.VueViteAppProject.property.buildWorkflow"></a>
+
+```typescript
+public readonly buildWorkflow: BuildWorkflow;
+```
+
+- *Type:* projen.build.BuildWorkflow
+
+The PR build GitHub workflow.
+
+`undefined` if `buildWorkflow` is disabled.
+
+---
+
+##### `buildWorkflowJobId`<sup>Optional</sup> <a name="buildWorkflowJobId" id="@xpertss/projen-types.VueViteAppProject.property.buildWorkflowJobId"></a>
+
+```typescript
+public readonly buildWorkflowJobId: string;
+```
+
+- *Type:* string
+
+The job ID of the build workflow.
+
+---
+
+##### `jest`<sup>Optional</sup> <a name="jest" id="@xpertss/projen-types.VueViteAppProject.property.jest"></a>
+
+```typescript
+public readonly jest: Jest;
+```
+
+- *Type:* projen.javascript.Jest
+
+The Jest configuration (if enabled).
+
+---
+
+##### `maxNodeVersion`<sup>Optional</sup> <a name="maxNodeVersion" id="@xpertss/projen-types.VueViteAppProject.property.maxNodeVersion"></a>
+
+```typescript
+public readonly maxNodeVersion: string;
+```
+
+- *Type:* string
+
+Maximum node version supported by this package.
+
+The value indicates the package is incompatible with newer versions.
+
+---
+
+##### `minNodeVersion`<sup>Optional</sup> <a name="minNodeVersion" id="@xpertss/projen-types.VueViteAppProject.property.minNodeVersion"></a>
+
+```typescript
+public readonly minNodeVersion: string;
+```
+
+- *Type:* string
+
+The minimum node version required by this package to function.
+
+This value indicates the package is incompatible with older versions.
+
+---
+
+##### `npmignore`<sup>Optional</sup> <a name="npmignore" id="@xpertss/projen-types.VueViteAppProject.property.npmignore"></a>
+
+```typescript
+public readonly npmignore: IgnoreFile;
+```
+
+- *Type:* projen.IgnoreFile
+
+The .npmignore file.
+
+---
+
+##### `prettier`<sup>Optional</sup> <a name="prettier" id="@xpertss/projen-types.VueViteAppProject.property.prettier"></a>
+
+```typescript
+public readonly prettier: Prettier;
+```
+
+- *Type:* projen.javascript.Prettier
+
+---
+
+##### `release`<sup>Optional</sup> <a name="release" id="@xpertss/projen-types.VueViteAppProject.property.release"></a>
+
+```typescript
+public readonly release: Release;
+```
+
+- *Type:* projen.release.Release
+
+Release management.
+
+---
+
+##### `upgradeWorkflow`<sup>Optional</sup> <a name="upgradeWorkflow" id="@xpertss/projen-types.VueViteAppProject.property.upgradeWorkflow"></a>
+
+```typescript
+public readonly upgradeWorkflow: UpgradeDependencies;
+```
+
+- *Type:* projen.javascript.UpgradeDependencies
+
+The upgrade workflow.
+
+---
+
+##### `devTask`<sup>Required</sup> <a name="devTask" id="@xpertss/projen-types.VueViteAppProject.property.devTask"></a>
+
+```typescript
+public readonly devTask: Task;
+```
+
+- *Type:* projen.Task
+
+Starts the Vite dev server (`dev`).
+
+---
+
+##### `lintTask`<sup>Required</sup> <a name="lintTask" id="@xpertss/projen-types.VueViteAppProject.property.lintTask"></a>
+
+```typescript
+public readonly lintTask: Task;
+```
+
+- *Type:* projen.Task
+
+Lints everything, warnings included (`lint`).
+
+---
+
+##### `typecheckTask`<sup>Required</sup> <a name="typecheckTask" id="@xpertss/projen-types.VueViteAppProject.property.typecheckTask"></a>
+
+```typescript
+public readonly typecheckTask: Task;
+```
+
+- *Type:* projen.Task
+
+Type-checks the app, its tests and the tool configs (`typecheck`).
+
+---
+
+##### `sonarWorkflow`<sup>Optional</sup> <a name="sonarWorkflow" id="@xpertss/projen-types.VueViteAppProject.property.sonarWorkflow"></a>
+
+```typescript
+public readonly sonarWorkflow: SonarWorkflow;
+```
+
+- *Type:* <a href="#@xpertss/projen-types.SonarWorkflow">SonarWorkflow</a>
+
+Set only when `sonarHostUrl` is provided.
+
+---
+
+#### Constants <a name="Constants" id="Constants"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.VueViteAppProject.property.DEFAULT_TASK">DEFAULT_TASK</a></code> | <code>string</code> | The name of the default task (the task executed when `projen` is run without arguments). |
+
+---
+
+##### `DEFAULT_TASK`<sup>Required</sup> <a name="DEFAULT_TASK" id="@xpertss/projen-types.VueViteAppProject.property.DEFAULT_TASK"></a>
+
+```typescript
+public readonly DEFAULT_TASK: string;
+```
+
+- *Type:* string
+
+The name of the default task (the task executed when `projen` is run without arguments).
+
+Normally
+this task should synthesize the project files.
+
+---
+
 ### WorkflowChangeNoticeWorkflow <a name="WorkflowChangeNoticeWorkflow" id="@xpertss/projen-types.WorkflowChangeNoticeWorkflow"></a>
 
 - *Implements:* constructs.IConstruct, constructs.IDependable
@@ -29926,6 +31239,356 @@ public readonly sonarTokenSecret: string;
 
 - *Type:* string
 - *Default:* "SONAR_TOKEN"
+
+---
+
+### VueViteAppProjectOptions <a name="VueViteAppProjectOptions" id="@xpertss/projen-types.VueViteAppProjectOptions"></a>
+
+Options for {@link VueViteAppProject }.
+
+#### Initializer <a name="Initializer" id="@xpertss/projen-types.VueViteAppProjectOptions.Initializer"></a>
+
+```typescript
+import { VueViteAppProjectOptions } from '@xpertss/projen-types'
+
+const vueViteAppProjectOptions: VueViteAppProjectOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.sonarHostUrl">sonarHostUrl</a></code> | <code>string</code> | URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001). |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.sonarOrganization">sonarOrganization</a></code> | <code>string</code> | SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.sonarProjectKey">sonarProjectKey</a></code> | <code>string</code> | `sonar.projectKey`. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.sonarPullRequestGate">sonarPullRequestGate</a></code> | <code>boolean</code> | Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.sonarTokenSecret">sonarTokenSecret</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.publishCodeIndex">publishCodeIndex</a></code> | <code>boolean</code> | Generate the `codeindex` task and the `codeindex.yml` workflow, which on push to `main` regenerates the code index under `.xss/` when the push changed source files but not the index, and commits it straight to `main` as `chore: update code index`. The commit is pushed with the workflow's `GITHUB_TOKEN`, so it starts no further workflows (no build, Sonar scan or release); the workflow's bot must be allowed to push to `main`. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.name">name</a></code> | <code>string</code> | The npm package name, usually scoped (`@acme/web`). |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.copyrightOwner">copyrightOwner</a></code> | <code>string</code> | Copyright owner named in the `LICENSE`. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.copyrightPeriod">copyrightPeriod</a></code> | <code>string</code> | Copyright period named in the `LICENSE`. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.deps">deps</a></code> | <code>string[]</code> | More runtime dependencies, as `name@version`. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.description">description</a></code> | <code>string</code> | One-line description, for `package.json`. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.devDeps">devDeps</a></code> | <code>string[]</code> | More build dependencies, as `name@version`. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.devProxy">devProxy</a></code> | <code>{[ key: string ]: string}</code> | What the dev server passes on to a backend, as path prefix to URL. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.editorconfig">editorconfig</a></code> | <code>boolean</code> | Write a projen-managed `.editorconfig`. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.license">license</a></code> | <code>string</code> | SPDX identifier for the generated `LICENSE`. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.minMajorVersion">minMajorVersion</a></code> | <code>number</code> | The lowest major version to release. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.outdir">outdir</a></code> | <code>string</code> | Directory of the project. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.pathAlias">pathAlias</a></code> | <code>{[ key: string ]: string}</code> | Import aliases, as alias to directory. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.pinia">pinia</a></code> | <code>boolean</code> | Add `pinia`, installed in the sample app. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.projenCredentials">projenCredentials</a></code> | <code>projen.github.GithubCredentials</code> | How projen's own automation (the dependency-upgrade pull request) authenticates to the GitHub API. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.repositoryUrl">repositoryUrl</a></code> | <code>string</code> | The GitHub repo, as `https://github.com/<owner>/<repo>`. npm refuses a trusted publish whose `package.json` names another repo. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.vendorDirs">vendorDirs</a></code> | <code>string[]</code> | Directories of code taken over from another project. |
+| <code><a href="#@xpertss/projen-types.VueViteAppProjectOptions.property.vueRouter">vueRouter</a></code> | <code>boolean</code> | Add `vue-router`, and a router to the sample app. |
+
+---
+
+##### `sonarHostUrl`<sup>Optional</sup> <a name="sonarHostUrl" id="@xpertss/projen-types.VueViteAppProjectOptions.property.sonarHostUrl"></a>
+
+```typescript
+public readonly sonarHostUrl: string;
+```
+
+- *Type:* string
+
+URL of the org's SonarCloud instance (e.g. `https://sonarcloud.io`). When set, a `sonar.yml` SonarScanner workflow is generated; when omitted, no Sonar workflow is produced. Must be reachable from github.com-hosted (public) runners (AD-001).
+
+---
+
+##### `sonarOrganization`<sup>Optional</sup> <a name="sonarOrganization" id="@xpertss/projen-types.VueViteAppProjectOptions.property.sonarOrganization"></a>
+
+```typescript
+public readonly sonarOrganization: string;
+```
+
+- *Type:* string
+- *Default:* "xpertss"
+
+SonarCloud organization key (`sonar.organization`). Mandatory for the Scanner CLI on SonarCloud - it is not derived from the token, so a scan without it always fails.
+
+---
+
+##### `sonarProjectKey`<sup>Optional</sup> <a name="sonarProjectKey" id="@xpertss/projen-types.VueViteAppProjectOptions.property.sonarProjectKey"></a>
+
+```typescript
+public readonly sonarProjectKey: string;
+```
+
+- *Type:* string
+- *Default:* `${sonarOrganization}_${name}` (the org + project key SonarCloud uses, e.g. `xpertss_create-pull-request`)
+
+`sonar.projectKey`.
+
+---
+
+##### `sonarPullRequestGate`<sup>Optional</sup> <a name="sonarPullRequestGate" id="@xpertss/projen-types.VueViteAppProjectOptions.property.sonarPullRequestGate"></a>
+
+```typescript
+public readonly sonarPullRequestGate: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate.
+
+---
+
+##### `sonarTokenSecret`<sup>Optional</sup> <a name="sonarTokenSecret" id="@xpertss/projen-types.VueViteAppProjectOptions.property.sonarTokenSecret"></a>
+
+```typescript
+public readonly sonarTokenSecret: string;
+```
+
+- *Type:* string
+- *Default:* "SONAR_TOKEN"
+
+---
+
+##### `publishCodeIndex`<sup>Optional</sup> <a name="publishCodeIndex" id="@xpertss/projen-types.VueViteAppProjectOptions.property.publishCodeIndex"></a>
+
+```typescript
+public readonly publishCodeIndex: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Generate the `codeindex` task and the `codeindex.yml` workflow, which on push to `main` regenerates the code index under `.xss/` when the push changed source files but not the index, and commits it straight to `main` as `chore: update code index`. The commit is pushed with the workflow's `GITHUB_TOKEN`, so it starts no further workflows (no build, Sonar scan or release); the workflow's bot must be allowed to push to `main`.
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="@xpertss/projen-types.VueViteAppProjectOptions.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+The npm package name, usually scoped (`@acme/web`).
+
+---
+
+##### `copyrightOwner`<sup>Optional</sup> <a name="copyrightOwner" id="@xpertss/projen-types.VueViteAppProjectOptions.property.copyrightOwner"></a>
+
+```typescript
+public readonly copyrightOwner: string;
+```
+
+- *Type:* string
+- *Default:* "Xpert Software"
+
+Copyright owner named in the `LICENSE`.
+
+---
+
+##### `copyrightPeriod`<sup>Optional</sup> <a name="copyrightPeriod" id="@xpertss/projen-types.VueViteAppProjectOptions.property.copyrightPeriod"></a>
+
+```typescript
+public readonly copyrightPeriod: string;
+```
+
+- *Type:* string
+- *Default:* the current year
+
+Copyright period named in the `LICENSE`.
+
+---
+
+##### `deps`<sup>Optional</sup> <a name="deps" id="@xpertss/projen-types.VueViteAppProjectOptions.property.deps"></a>
+
+```typescript
+public readonly deps: string[];
+```
+
+- *Type:* string[]
+- *Default:* []
+
+More runtime dependencies, as `name@version`.
+
+---
+
+##### `description`<sup>Optional</sup> <a name="description" id="@xpertss/projen-types.VueViteAppProjectOptions.property.description"></a>
+
+```typescript
+public readonly description: string;
+```
+
+- *Type:* string
+- *Default:* none
+
+One-line description, for `package.json`.
+
+---
+
+##### `devDeps`<sup>Optional</sup> <a name="devDeps" id="@xpertss/projen-types.VueViteAppProjectOptions.property.devDeps"></a>
+
+```typescript
+public readonly devDeps: string[];
+```
+
+- *Type:* string[]
+- *Default:* []
+
+More build dependencies, as `name@version`.
+
+Naming one the type already
+adds replaces its version.
+
+---
+
+##### `devProxy`<sup>Optional</sup> <a name="devProxy" id="@xpertss/projen-types.VueViteAppProjectOptions.property.devProxy"></a>
+
+```typescript
+public readonly devProxy: {[ key: string ]: string};
+```
+
+- *Type:* {[ key: string ]: string}
+- *Default:* { "/api": "http://localhost:8080" }
+
+What the dev server passes on to a backend, as path prefix to URL.
+
+---
+
+##### `editorconfig`<sup>Optional</sup> <a name="editorconfig" id="@xpertss/projen-types.VueViteAppProjectOptions.property.editorconfig"></a>
+
+```typescript
+public readonly editorconfig: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Write a projen-managed `.editorconfig`.
+
+---
+
+##### `license`<sup>Optional</sup> <a name="license" id="@xpertss/projen-types.VueViteAppProjectOptions.property.license"></a>
+
+```typescript
+public readonly license: string;
+```
+
+- *Type:* string
+- *Default:* "MIT"
+
+SPDX identifier for the generated `LICENSE`.
+
+---
+
+##### `minMajorVersion`<sup>Optional</sup> <a name="minMajorVersion" id="@xpertss/projen-types.VueViteAppProjectOptions.property.minMajorVersion"></a>
+
+```typescript
+public readonly minMajorVersion: number;
+```
+
+- *Type:* number
+- *Default:* 0.x versions
+
+The lowest major version to release.
+
+While it is unset, versions stay
+below 1.0.0 and a breaking change raises the minor version.
+
+---
+
+##### `outdir`<sup>Optional</sup> <a name="outdir" id="@xpertss/projen-types.VueViteAppProjectOptions.property.outdir"></a>
+
+```typescript
+public readonly outdir: string;
+```
+
+- *Type:* string
+- *Default:* "."
+
+Directory of the project.
+
+---
+
+##### `pathAlias`<sup>Optional</sup> <a name="pathAlias" id="@xpertss/projen-types.VueViteAppProjectOptions.property.pathAlias"></a>
+
+```typescript
+public readonly pathAlias: {[ key: string ]: string};
+```
+
+- *Type:* {[ key: string ]: string}
+- *Default:* { "@": "src" }
+
+Import aliases, as alias to directory.
+
+Both TypeScript and Vite are
+configured from it.
+
+---
+
+##### `pinia`<sup>Optional</sup> <a name="pinia" id="@xpertss/projen-types.VueViteAppProjectOptions.property.pinia"></a>
+
+```typescript
+public readonly pinia: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Add `pinia`, installed in the sample app.
+
+---
+
+##### `projenCredentials`<sup>Optional</sup> <a name="projenCredentials" id="@xpertss/projen-types.VueViteAppProjectOptions.property.projenCredentials"></a>
+
+```typescript
+public readonly projenCredentials: GithubCredentials;
+```
+
+- *Type:* projen.github.GithubCredentials
+- *Default:* GitHub App using the `PROJEN_APP_ID` and   `PROJEN_APP_PRIVATE_KEY` secrets
+
+How projen's own automation (the dependency-upgrade pull request) authenticates to the GitHub API.
+
+---
+
+##### `repositoryUrl`<sup>Optional</sup> <a name="repositoryUrl" id="@xpertss/projen-types.VueViteAppProjectOptions.property.repositoryUrl"></a>
+
+```typescript
+public readonly repositoryUrl: string;
+```
+
+- *Type:* string
+- *Default:* `https://github.com/<scope>/<name>` for a scoped `name`; required for an unscoped one
+
+The GitHub repo, as `https://github.com/<owner>/<repo>`. npm refuses a trusted publish whose `package.json` names another repo.
+
+---
+
+##### `vendorDirs`<sup>Optional</sup> <a name="vendorDirs" id="@xpertss/projen-types.VueViteAppProjectOptions.property.vendorDirs"></a>
+
+```typescript
+public readonly vendorDirs: string[];
+```
+
+- *Type:* string[]
+- *Default:* []
+
+Directories of code taken over from another project.
+
+It is type-checked
+and linted like the rest, but free of the rules about formatting,
+naming and style. It must be TypeScript too.
+
+---
+
+##### `vueRouter`<sup>Optional</sup> <a name="vueRouter" id="@xpertss/projen-types.VueViteAppProjectOptions.property.vueRouter"></a>
+
+```typescript
+public readonly vueRouter: boolean;
+```
+
+- *Type:* boolean
+- *Default:* true
+
+Add `vue-router`, and a router to the sample app.
 
 ---
 

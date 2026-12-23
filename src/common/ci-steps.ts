@@ -1,5 +1,8 @@
 import { github } from 'projen';
 
+/** The Node major that {@link SETUP_NODE_STEP} installs. */
+export const WORKFLOW_NODE_VERSION = '24';
+
 /**
  * Node setup for workflows that run `npx projen`. Pinned, not `lts/*` - a
  * floating version can resolve a different npm than whatever generated the
@@ -9,7 +12,7 @@ import { github } from 'projen';
 export const SETUP_NODE_STEP: github.workflows.JobStep = {
   name: 'Setup Node',
   uses: 'actions/setup-node@v7',
-  with: { 'node-version': '24' },
+  with: { 'node-version': WORKFLOW_NODE_VERSION },
 };
 
 /**

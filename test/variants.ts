@@ -16,6 +16,7 @@ import {
   OpenApiContractProject,
   RpmBuildArch,
   RpmPackage,
+  VueViteAppProject,
 } from '../src';
 
 const JAVA = { name: 'acme', groupId: 'com.example', artifactId: 'acme' };
@@ -82,4 +83,5 @@ export const VARIANTS: Record<string, (outdir?: string) => Project> = {
     specs: [{ name: 'runner' }, { name: 'job' }],
     typescriptClient: { packageName: '@acme/api-client' },
   }),
+  'vue vite app': (outdir) => new VueViteAppProject({ outdir, name: '@acme/web', vendorDirs: ['vendor/widgets'], sonarHostUrl: 'https://sonar.example.org' }),
 };

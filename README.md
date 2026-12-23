@@ -19,6 +19,7 @@ Instead of hand-maintaining `pom.xml`, `cdk.json`, and GitHub workflows, you dec
 | `GitHubActionProject` | Reusable GitHub Action or Workflow | GitHub Releases | `build`, `test-dogfood`, `sonar`, `release` |
 | `ContainerImageProject` | Container images built from Containerfiles, with no application code | GHCR (signed, with provenance) | `image` (PR checks), `release`, `rebuild` (weekly), `reject-release` |
 | `DnfRepositorySiteProject` | A signed DNF repository that indexes other repos' GitHub Release RPMs, in channels | GitHub Pages | `site` (PR checks), `rebuild-index` |
+| `VueViteAppProject` | Vue 3 single-page app built with Vite, TypeScript only | npmjs.com (the built assets) | `build` (PR checks), `release` (push to `main`), `upgrade-main` (nightly PR), `codeindex` |
 
 The Java types are layered, so pick the lowest layer that does what you need:
 
@@ -41,7 +42,7 @@ All project types:
 
 - run a **drift check** in PR builds - a job that re-runs projen and fails if generated files were hand-edited. Edit `.projenrc.ts`, then run `npx projen`; never edit generated files directly.
 - authenticate core projen's own automation (self-mutation push, dependency-upgrade PRs) where a type generates those workflows with the org's **`builder` GitHub App** by default - a token is minted per-run and expires after an hour, so no long-lived PAT is required. Commits and PRs are attributed to `builder[bot]`. Switch to a different App (or custom secret names) or back to a PAT with the `projenCredentials` option. Nothing else - including the drift check's PR comment and the dogfood - needs a secret.
-- make all publishing **manual** (workflow_dispatch) rather than on every merge. The exception is the CDK types' `deploy`, which deploys the stacks on every push to `main` through the org-wide `gha-cdk-deploy` OIDC role (see [Deploying the CDK app](#deploying-the-cdk-app)).
+- make all publishing **manual** (workflow_dispatch) rather than on every merge. The exceptions are the `release` of `GitHubActionProject` and `VueViteAppProject`, which runs on every `feat:` or `fix:` pushed to `main`, and the CDK types' `deploy`, which deploys the stacks on every push to `main` through the org-wide `gha-cdk-deploy` OIDC role (see [Deploying the CDK app](#deploying-the-cdk-app)).
 - offer an opt-in SonarCloud scan (`sonar.yml`) on any type via `sonarHostUrl` (see [SonarCloud (opt-in)](#sonarcloud-opt-in)).
 
 ## Getting started
@@ -65,7 +66,8 @@ npx projen new --from @xpertss/projen-types cdk_infra --name my-project
 That writes a starter `.projenrc.ts`, synthesizes the whole scaffold and
 installs dependencies. The type names `projen new` accepts are `cdk_infra`,
 `cdk_app`, `java_maven`, `java_library`, `open_api_contract`, `java_app`,
-`java_spring_boot`, `java_service` and `git_hub_action`; pass a bogus one to have it list them.
+`java_spring_boot`, `java_service`, `git_hub_action`, `container_image`,
+`dnf_repository_site` and `vue_vite_app`; pass a bogus one to have it list them.
 Required options become flags: `--name` for every type, plus
 `--group-id`/`--artifact-id` (Java). Any other plainly-typed option can be
 passed the same way - `--sonar-host-url` (opt-in Sonar, all types),
@@ -732,6 +734,41 @@ The site lists every source's releases in two channels: **`stable`** at the root
 
 Setup, once: set Pages to deploy from **GitHub Actions**, commit the public key (`gpg --armor --export`), and give the `github-pages` environment a `main`-only branch rule and the signing secrets (see [Required GitHub secrets](#required-github-secrets)). Each source sets `indexRepo` to this repo, and the `release-dispatch` App must be installed on it with **Contents: write**. The sources must be public, or readable by the token in `sourceTokenSecret`.
 
+### VueViteAppProject
+
+A Vue 3 single-page app built with Vite, in **TypeScript only**. Its built assets are published to npmjs.com, for example for a server that bundles one pinned version.
+
+Scaffold it with the `vue_vite_app` type:
+
+```bash
+npx projen new --from @xpertss/projen-types vue_vite_app --name @acme/web
+```
+
+```typescript
+// .projenrc.ts
+import { VueViteAppProject } from '@xpertss/projen-types';
+
+const project = new VueViteAppProject({
+  name: '@acme/web',
+  description: 'The Acme web app',
+  repositoryUrl: 'https://github.com/acme/web',     // the default for this name
+  deps: ['marked@^18.0.0'],
+  devProxy: { '/api': 'http://localhost:8080' },    // the default
+  vendorDirs: ['vendor/widgets'],                   // code taken over from another project
+});
+
+project.synth();
+```
+
+`vueRouter` and `pinia` are on by default. `pathAlias` (default `{ '@': 'src' }`) sets the import aliases of TypeScript and Vite together.
+
+- **Tasks.** `npx projen dev` starts the dev server. `npx projen build` checks for JavaScript files, type-checks (`typecheck`), lints (`lint`; `npx projen lint --fix` repairs), builds into `dist/`, and runs the Vitest tests in jsdom with a coverage report. Tests are `*.test.ts` files in a `__tests__` directory.
+- **Generated and your own.** `vite.base.mts`, `eslint.base.mts`, `env.d.ts` and the `tsconfig` files are generated. `vite.config.mts` and `eslint.config.mts` extend them; those two, `index.html` and the sample app in `src/` are written once and are yours. The configs are `.mts` because `package.json` has no `"type": "module"`, which the projenrc runner does not support.
+- **TypeScript only.** `allowJs` is off, `<script>` needs `lang="ts"`, `any` is an error, and any `.js`, `.mjs`, `.cjs` or `.jsx` file fails the build. That includes `vendorDirs`, which are free only of the formatting, naming and style rules.
+- **`release.yml`** runs on every push to `main`. With a `feat:` or `fix:` commit since the last tag it publishes the new version, tags it and creates a GitHub Release; otherwise it publishes nothing. The package holds `dist/`, `package.json`, `LICENSE` and `README.md`. Versions stay below 1.0.0 until you set `minMajorVersion`.
+
+Setup, once: npm attaches a trusted publisher only to an existing package, so publish `0.0.0` by hand (`npx projen build`, then `npm publish`) and push the tag `v0.0.0` on that commit, so that the first release is a new version. Then, on npmjs.com, add the repo's `release.yml` workflow and the `npm` environment as the package's trusted publisher. Give the `npm` environment a deployment-branch rule of `main` only. No token is stored. Do this before the first `feat:` or `fix:` reaches `main`.
+
 ## Java version support
 
 `javaVersion` picks the Java line a Java project targets. It defaults to `21`; the supported lines are `17`, `21` and `25`, and any other value fails the synth with that list. **Nothing in the generated build is hard-coded to one Java line.** Everything that depends on it comes from one table in this package, grouped by line:
@@ -1037,15 +1074,15 @@ Most actions need exactly one `scenario` step. Actions with a re-run/no-op/idemp
 
 ## SonarCloud (opt-in)
 
-SonarCloud is a shared, **opt-in** capability on every project type (CDK, Java, and GitHub Action). Set `sonarHostUrl` on any type and it generates a `.github/workflows/sonar.yml` that runs a pinned, SHA-256-verified Sonar Scanner CLI and blocks the PR on the quality gate. Omit it and no `sonar.yml` is generated. The Maven build itself never runs a Sonar step.
+SonarCloud is a shared, **opt-in** capability on every project type (CDK, Java, GitHub Action and Vue). Set `sonarHostUrl` on any type and it generates a `.github/workflows/sonar.yml` that runs a pinned, SHA-256-verified Sonar Scanner CLI and blocks the PR on the quality gate. Omit it and no `sonar.yml` is generated. The Maven build itself never runs a Sonar step.
 
-Shared options (accepted by the CDK types, every Java type, and `GitHubActionProject`):
+Shared options (accepted by the CDK types, every Java type, `GitHubActionProject` and `VueViteAppProject`):
 
 | Option | Default | Description |
 | --- | --- | --- |
 | `sonarHostUrl` | - (required to enable) | URL of your SonarCloud instance (e.g. `https://sonarcloud.io`); must be reachable from github.com-hosted runners |
 | `sonarOrganization` | `xpertss` | SonarCloud org key (`sonar.organization`); required by the Scanner CLI, not derived from the token |
-| `sonarProjectKey` | `${sonarOrganization}_${name}` | `sonar.projectKey` - the org + project key SonarCloud uses (e.g. `xpertss_create-pull-request`) |
+| `sonarProjectKey` | `${sonarOrganization}_${name}` | `sonar.projectKey` - the org + project key SonarCloud uses (e.g. `xpertss_create-pull-request`); without the npm scope for `VueViteAppProject` |
 | `sonarTokenSecret` | `SONAR_TOKEN` | GitHub secret holding the Sonar token |
 | `sonarPullRequestGate` | `true` | Whether `sonar.yml` also runs on `pull_request` as a pass/fail gate |
 
@@ -1065,13 +1102,14 @@ Requires the `SONAR_TOKEN` secret (rename it with `sonarTokenSecret`).
 | Secret | Used by | Notes |
 | --- | --- | --- |
 | `AWS_ACCOUNT_ID` | CDK types | Account the `deploy` workflow assumes `gha-cdk-deploy` in; per-repo (public repos can't read org secrets) |
-| `PROJEN_APP_ID` / `PROJEN_APP_PRIVATE_KEY` | CDK/Java types (not the action types) | The `builder` GitHub App used by core projen's self-mutation and dependency-upgrade PRs; a short-lived token is minted per run. Override via `projenCredentials` |
+| `PROJEN_APP_ID` / `PROJEN_APP_PRIVATE_KEY` | CDK/Java types and `VueViteAppProject` (not the action types) | The `builder` GitHub App used by core projen's self-mutation and dependency-upgrade PRs; a short-lived token is minted per run. Override via `projenCredentials` |
 | `SONAR_TOKEN` | any type with `sonarHostUrl` set | SonarCloud scan in `sonar.yml`; override the secret name via `sonarTokenSecret` |
 | `DOCKER_USERNAME` / `DOCKER_PASSWORD` | `JavaServiceProject` | Docker image push |
 | `MAVEN_GPG_PRIVATE_KEY`, `MAVEN_GPG_PASSPHRASE`, `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD` | `JavaLibraryProject` | Intended to be **organization** secrets, shared by every library repo; the workflow reads the names and does not care whether they are repo- or org-level. Passed only to the publish step. The key must be the primary signing key, published to a keyserver; the user is the Central user token. |
 | `RPM_GPG_PRIVATE_KEY`, `RPM_GPG_PASSPHRASE` | `DeployableRelease` | **Environment** secrets of the `release` environment (required reviewers, `main` only), so only an approved release job can read them. The key is ASCII-armored. |
 | none | `GhcrImagePublish`, `ContainerImageProject` | The push uses the job's `GITHUB_TOKEN` (`packages: write`); cosign signing and the provenance attestation use the job's OIDC token (`id-token: write`, `attestations: write`) |
 | `RPM_GPG_PRIVATE_KEY`, `RPM_GPG_PASSPHRASE` | `DnfRepositorySiteProject` | The same release key, as **environment** secrets of `github-pages` (`main` only, no required reviewer: every release runs the rebuild). It signs `repomd.xml`; the RPMs were signed by their own releases. |
+| none | `VueViteAppProject` | npm trusted publishing uses the job's OIDC token (`id-token: write`) in the `npm` environment |
 | `RELEASE_DISPATCH_APP_ID`, `RELEASE_DISPATCH_APP_PRIVATE_KEY` | `DeployableRelease` with `indexRepo` | A GitHub App installed only on the index repo, with only **Contents: write**; the job mints a token for that repo per run |
 
 ## Customizing `.gitignore`

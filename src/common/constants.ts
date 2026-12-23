@@ -94,3 +94,36 @@ export const GRAALVM_MUSL_IMAGE =
 /** `native-image` with glibc 2.34 (multi-arch), for the other linkages. */
 export const GRAALVM_IMAGE =
   'ghcr.io/graalvm/native-image-community:25i6-25.0.5.1-ol9@sha256:7d303a2e4e267a65d26bb1f5df5ea647ce24f158b4ec2f908a661928b6764e3a';
+
+// The Vue/Vite app toolchain. Ranges, not exact pins: the generated repo's
+// lockfile pins them, and its nightly upgrade moves them within the range.
+
+/** Runtime dependencies of a Vue app. */
+export const VUE_VERSIONS = {
+  'vue': '^3.5.48',
+  'vue-router': '^5.7.6',
+  'pinia': '^4.1.1',
+} as const;
+
+/** Build, test and lint tools of a Vue app. */
+export const VUE_TOOLCHAIN: Record<string, string> = {
+  '@types/jsdom': '^30.0.0',
+  '@vitejs/plugin-vue': '^6.1.2',
+  '@vitest/coverage-v8': '^5.1.2',
+  '@vue/eslint-config-typescript': '^14.9.0',
+  '@vue/test-utils': '^2.6.0',
+  '@vue/tsconfig': '^0.9.1',
+  'eslint': '^10.17.0',
+  'eslint-plugin-vue': '^10.14.0',
+  'jiti': '^2.7.0',
+  'jsdom': '^31.3.0',
+  // typescript-eslint does not take TypeScript 6.1 or later yet
+  'typescript': '~6.0.3',
+  'typescript-eslint': '^8.77.0',
+  'vite': '^8.4.5',
+  'vitest': '^5.1.2',
+  'vue-tsc': '^3.4.4',
+};
+
+/** `publib`, which publishes the npm package from the release workflow. */
+export const PUBLIB_VERSION = '0.3.12';

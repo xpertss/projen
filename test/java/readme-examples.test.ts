@@ -9,7 +9,7 @@ import { synthSnapshot } from '../util';
 // drift from the API it documents.
 
 const ROOT = path.join(__dirname, '../..');
-const JAVA_TYPES = /\b(JavaMavenProject|JavaLibraryProject|OpenApiContractProject|JavaAppProject|JavaSpringBootProject|JavaServiceProject|ContainerImageProject|DnfRepositorySiteProject)\b/;
+const JAVA_TYPES = /\b(JavaMavenProject|JavaLibraryProject|OpenApiContractProject|JavaAppProject|JavaSpringBootProject|JavaServiceProject|ContainerImageProject|DnfRepositorySiteProject|VueViteAppProject)\b/;
 
 const examples = [...fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8').matchAll(/```typescript\n([\s\S]*?)```/g)]
   .map((m) => m[1])
@@ -68,6 +68,8 @@ test.each(examples.map((code, i) => [i, code]))('README Java example %i synthesi
     expect(synthesized?.['.projen/dnf-site.json'].sources.length).toBeGreaterThan(0);
   } else if ((code as string).includes('new ContainerImageProject(')) {
     expect(synthesized?.['.projen/images.json'].images.length).toBeGreaterThan(0);
+  } else if ((code as string).includes('new VueViteAppProject(')) {
+    expect(synthesized?.['vite.base.mts']).toContain('defineConfig');
   } else {
     expect(synthesized?.['pom.xml']).toContain('<modelVersion>4.0.0</modelVersion>');
   }

@@ -27,6 +27,7 @@ import {
   JavaMavenProject,
   JavaServiceProject,
   JavaSpringBootProject,
+  VueViteAppProject,
 } from '../src';
 import { synthSnapshot } from './util';
 
@@ -52,6 +53,7 @@ const TYPES: Array<[string, () => any]> = [
   ['JavaLibraryProject', () => new JavaLibraryProject({ ...JAVA_BASE, ...LIBRARY })],
   ['JavaAppProject', () => new JavaAppProject(JAVA_BASE)],
   ['GitHubActionProject', () => new GitHubActionProject({ name: 'action-creds', description: 'test' })],
+  ['VueViteAppProject', () => new VueViteAppProject({ name: '@acme/web-creds' })],
 ];
 
 test('every project type: no generated file references the old PROJEN_GITHUB_TOKEN PAT secret', () => {
@@ -71,15 +73,16 @@ test('every project type: no generated file references the old PROJEN_GITHUB_TOK
   ).toEqual({});
 });
 
-// Only the CDK types open a core-projen dependency-upgrade PR (they extend
-// `NodeProject`, which emits `upgrade.yml`); the Java and GitHub-Action
-// types emit no such PR, so this assertion applies to the CDK types alone.
-test('CDK types: the core-projen upgrade PR is minted with a GitHub App token', () => {
+// Only the types that extend `NodeProject` open a core-projen
+// dependency-upgrade PR; the Java and GitHub-Action types emit none.
+test('CDK and Vue types: the core-projen upgrade PR is minted with a GitHub App token', () => {
   for (const make of [
     () => new CdkInfraProject({ name: 'cdk-creds' }),
     () => new CdkAppProject({ name: 'cdk-app-creds' }),
+    () => new VueViteAppProject({ name: '@acme/web-creds' }),
   ]) {
-    const upgrade = synthSnapshot(make())['.github/workflows/upgrade.yml'];
+    const snapshot = synthSnapshot(make());
+    const upgrade = snapshot['.github/workflows/upgrade.yml'] ?? snapshot['.github/workflows/upgrade-main.yml'];
     const prSteps = upgrade.jobs.pr.steps;
 
     // The `Generate token` step is emitted by projen core (not this package).

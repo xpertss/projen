@@ -55,3 +55,6 @@ export * from './packaging/dnf-repository-site-project';
 export * from './containers/options';
 export * from './containers/ghcr-image-publish';
 export * from './containers/container-image-project';
+
+export * from './web/options';
+export * from './web/vue-vite-app-project';
