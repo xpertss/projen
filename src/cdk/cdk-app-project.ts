@@ -3,6 +3,7 @@ import { AppRuntimeScaffold } from './app-runtime-scaffold';
 import { CdkInfraProject } from './cdk-infra-project';
 import { DatabaseComponent } from './database-component';
 import { CdkAppProjectOptions } from './options';
+import { NPM_CI_STEP, SETUP_NODE_STEP } from '../common/ci-steps';
 import { noteWorkflowPurpose } from '../common/workflow-purpose';
 
 /**
@@ -25,6 +26,7 @@ export class CdkAppProject extends CdkInfraProject {
         task: this.testTask,
         triggers: { pullRequest: {}, workflowDispatch: {} },
         permissions: { contents: github.workflows.JobPermission.READ },
+        preBuildSteps: [SETUP_NODE_STEP, NPM_CI_STEP],
       });
       noteWorkflowPurpose(
         appBuildWorkflow.file,

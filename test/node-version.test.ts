@@ -30,3 +30,20 @@ test.each(Object.keys(VARIANTS))('%s: every workflow that sets up Node uses it',
   expect(versions.length).toBeGreaterThan(0);
   expect(new Set(versions)).toEqual(new Set([WORKFLOW_NODE_VERSION]));
 });
+
+test.each(Object.keys(VARIANTS))('%s: a job sets up Node and installs before it runs projen', (variant) => {
+  const files: Record<string, any> = synthSnapshot(VARIANTS[variant]());
+  const unprepared: string[] = [];
+  for (const [path, workflow] of Object.entries(files)) {
+    if (!path.startsWith('.github/workflows/')) continue;
+    for (const [id, job] of Object.entries<any>(workflow.jobs)) {
+      const steps: any[] = job.steps ?? [];
+      const projen = steps.findIndex((step) => /\bnpx projen\b/.test(step.run ?? ''));
+      const before = steps.slice(0, Math.max(projen, 0));
+      const ready = before.some((step) => step.uses?.startsWith('actions/setup-node'))
+        && before.some((step) => /\bnpm (ci|install)\b/.test(step.run ?? ''));
+      if (projen >= 0 && !ready) unprepared.push(`${path}: ${id}`);
+    }
+  }
+  expect(unprepared).toEqual([]);
+});
