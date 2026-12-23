@@ -160,6 +160,8 @@ describe('dispatch (D3)', () => {
     const names = stepNames(plain['.github/workflows/release.yml'].jobs.release);
     expect(names).not.toContain('Tell the index repo');
     expect(names[names.length - 1]).toBe('No index repo');
+    // true for a repo that is an index itself, too
+    expect(JSON.stringify(plain['.github/workflows/release.yml'])).toContain('No indexRepo is set, so no repository_dispatch was sent.');
     expect(plain['.github/workflows/release-promoted.yml']).toBeUndefined();
     expect(plain['.github/workflows/reject-release.yml']).toBeDefined();
   });

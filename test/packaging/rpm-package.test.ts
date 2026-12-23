@@ -99,7 +99,8 @@ describe('tasks', () => {
 
   test('rpm builds what the RPMs package (mvn package on Maven), then the RPMs', () => {
     expect(tasks['rpm:prepare'].steps).toEqual([{ exec: 'mvn -B package -DskipTests' }]);
-    expect(tasks.rpm.steps).toEqual([{ spawn: 'rpm:prepare' }, { spawn: 'rpm:build' }]);
+    // an exec, not a spawn, so that `rpm --dist el9` passes the option on
+    expect(tasks.rpm.steps).toEqual([{ spawn: 'rpm:prepare' }, { exec: `${script} build`, receiveArgs: true }]);
     expect(tasks['rpm:build'].steps).toEqual([{ exec: `${script} build`, receiveArgs: true }]);
   });
 

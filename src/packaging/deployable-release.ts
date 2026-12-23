@@ -430,7 +430,7 @@ export class DeployableRelease extends Component {
       return [{
         name: 'No index repo',
         ...when(),
-        run: 'echo "::notice::No indexRepo is set, so no index was told about this release."',
+        run: 'echo "::notice::No indexRepo is set, so no repository_dispatch was sent."',
       }];
     }
     const [owner, repo] = this.indexRepo.split('/');

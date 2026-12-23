@@ -91,10 +91,11 @@ export class RpmPackaging extends Component {
     });
     this.buildTask.exec(`node ${RPM_BUILD_SCRIPT} build`, { receiveArgs: true });
     const rpm = project.addTask('rpm', {
-      description: 'Build what the RPMs package, then the RPMs (unsigned), then rpmlint them',
+      description: 'Build what the RPMs package, then the RPMs (unsigned), then rpmlint them; --dist <d> for one dist',
     });
     rpm.spawn(this.prepareTask);
-    rpm.spawn(this.buildTask);
+    // Not a spawn of `rpm:build`: a spawned task does not get the arguments.
+    rpm.exec(`node ${RPM_BUILD_SCRIPT} build`, { receiveArgs: true });
     project.addTask('rpm:install-test', {
       description: 'Install each RPM into a clean container with dnf, then rpm -V it; --dist <d> for one dist',
     }).exec(`node ${RPM_BUILD_SCRIPT} install-test`, { receiveArgs: true });
