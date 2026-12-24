@@ -435,6 +435,29 @@ describe('workflows', () => {
     expect(JSON.stringify(upgrade)).not.toContain('pull-request');
   });
 
+  test('upgrade.yml waits out Maven Central throttling and keeps its own Maven cache', () => {
+    const snapshot = synthSnapshot(maven());
+    const steps = snapshot['.github/workflows/upgrade.yml'].jobs.upgrade.steps;
+    const report = steps.find((s: { name: string }) => s.name === 'Report available updates');
+    expect(report.env.MAVEN_ARGS).toBe(
+      '-Daether.transport.http.retryHandler.count=6 -Daether.transport.http.retryHandler.interval=10000',
+    );
+
+    const setupJava = (all: { name: string }[]): any => all.find((s) => s.name === 'Setup Java');
+    expect(setupJava(steps).with).toEqual({
+      'distribution': 'temurin',
+      'java-version': '21',
+      'cache': 'maven',
+      'cache-dependency-path': '**/pom.xml\n.projen/tasks.json',
+    });
+    // The key only tracks the versions plugin while its version is in the task file.
+    expect(JSON.stringify(snapshot['.projen/tasks.json'].tasks.upgrade)).toContain('versions-maven-plugin:');
+
+    // Only the report: the build keeps setup-java's default key.
+    const build = snapshot['.github/workflows/build.yml'].jobs.build.steps;
+    expect(setupJava(build).with['cache-dependency-path']).toBeUndefined();
+  });
+
   test('codeindex.yml indexes from the repo root into .xss/ and commits it straight to main', () => {
     for (const project of [maven(), reactor()]) {
       const snapshot = synthSnapshot(project);

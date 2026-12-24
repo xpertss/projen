@@ -2,6 +2,32 @@ import { Component, Task, github } from 'projen';
 import { NIGHTLY_UPGRADE_SCHEDULE } from '../../common/constants';
 import { noteWorkflowPurpose } from '../../common/workflow-purpose';
 
+/**
+ * Maven's own retries give up on a throttled (HTTP 429) download after 30
+ * seconds (5 + 10 + 15), which Maven Central's rate limit on shared GitHub
+ * runners often outlasts. Six retries from 10 seconds wait up to 3.5 minutes.
+ */
+const PATIENT_RETRY_ARGS = [
+  '-Daether.transport.http.retryHandler.count=6',
+  '-Daether.transport.http.retryHandler.interval=10000',
+].join(' ');
+
+/**
+ * Gives the report its own Maven cache. By default `setup-java` keys the cache
+ * on the poms alone, so the report would share the one the build saved, which
+ * lacks the versions plugin and is never updated. The task file holds that
+ * plugin's version, so a new version also starts a new cache.
+ */
+function withOwnMavenCache(step: github.workflows.JobStep): github.workflows.JobStep {
+  if (!step.uses?.startsWith('actions/setup-java')) {
+    return step;
+  }
+  return {
+    ...step,
+    with: { ...step.with, 'cache-dependency-path': '**/pom.xml\n.projen/tasks.json' },
+  };
+}
+
 export interface MavenUpgradeReportOptions {
   /** The task that prints the available updates. */
   readonly task: Task;
@@ -46,9 +72,10 @@ export class MavenUpgradeReport extends Component {
       permissions: { contents: github.workflows.JobPermission.READ },
       steps: [
         { name: 'Checkout', uses: 'actions/checkout@v7' },
-        ...options.setupSteps,
+        ...options.setupSteps.map(withOwnMavenCache),
         {
           name: 'Report available updates',
+          env: { MAVEN_ARGS: PATIENT_RETRY_ARGS },
           run: [
             'set -o pipefail',
             `npx projen ${options.task.name} | tee upgrade-report.txt`,
