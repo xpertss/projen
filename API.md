@@ -28580,7 +28580,10 @@ public readonly cdkDeployTargetRepo: string;
 The companion CDK infra/app repo (`owner/repo`) whose `deploy.yml` the `deploy-cdk` workflow dispatches.
 
 A plain string rather than a nested struct so that
-`projen new --from
+`projen new --from @xpertss/projen-types java_service` can pass it
+(`--cdk-deploy-target-repo owner/repo`): projen's CLI can only render
+options whose type is a string/number/boolean/array/enum, so a
+struct-typed option is invisible to it.
 
 ---
 
